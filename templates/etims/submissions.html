@@ -1,0 +1,13 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block actions %}{% if can_manage %}<a class="btn btn-d-ghost" href="{% url 'etims:settings' %}"><i class="bi bi-gear me-1" aria-hidden="true"></i>eTIMS settings</a>{% endif %}{% endblock %}
+{% block thead %}<th>Invoice</th><th>Type</th><th>eTIMS no.</th><th class="text-end">Amount</th><th>Status</th><th>KRA receipt</th><th>Sent</th><th></th>{% endblock %}
+{% block row %}
+<td><a class="fw-semibold" href="{% url 'dashboard:invoices_detail' obj.invoice.public_id %}">{{ obj.invoice.number }}</a><span class="d-cell-sub">{{ obj.invoice.client.display_name }}</span></td>
+<td>{{ obj.get_kind_display }}{% if obj.org_invc_no %}<span class="d-cell-sub">for no. {{ obj.org_invc_no }}</span>{% endif %}</td>
+<td>{{ obj.invc_no|default:"—" }}</td>
+<td class="num text-end">{{ obj.amount|money:obj.invoice.currency }}</td>
+<td>{% badge obj.status obj.get_status_display %}{% if obj.last_error %}<span class="d-cell-sub text-danger text-wrap" style="max-width:32ch">{{ obj.last_error }}</span>{% endif %}</td>
+<td>{% if obj.cu_invoice_no %}<code>{{ obj.cu_invoice_no }}</code>{% else %}—{% endif %}</td>
+<td class="text-nowrap">{{ obj.sent_at|date:"j M Y H:i"|default:"—" }}<span class="d-cell-sub">{{ obj.attempts }} attempt{{ obj.attempts|pluralize }}</span></td>
+<td class="text-end">{% if can_manage and obj.status == "failed" %}<form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="pk" value="{{ obj.pk }}"><button class="btn btn-sm btn-d-ghost" type="submit">Resend</button></form>{% endif %}</td>
+{% endblock %}

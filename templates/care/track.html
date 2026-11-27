@@ -1,0 +1,33 @@
+{% extends "base/base.html" %}{% load i18n %}
+{% block title %}{% trans "Track my request" %}{% endblock %}
+{% block meta_description %}{% trans "Check the progress of your Kelhonic quote request, call-back, job or payment report using the reference we sent you." %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+{% trans "Track my request" as heading %}{% trans "Enter the reference we sent you and the phone number you gave us." as lead %}
+{% include "partials/_page_header.html" with page="contact" heading=heading lead=lead crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container" style="max-width:760px">
+    <form method="get" class="kp-form-panel" novalidate>
+      <div class="row g-3">
+        <div class="col-md-7"><label class="form-label" for="{{ form.reference.id_for_label }}">{{ form.reference.label }}</label>{{ form.reference }}</div>
+        <div class="col-md-5"><label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>{{ form.phone }}</div>
+      </div>
+      <button class="btn btn-navy mt-3" type="submit">{% trans "Check status" %}</button>
+      <p class="form-text mt-3 mb-0">{% trans "Works for quote requests, call-backs, technician jobs, warranty claims and maintenance plans." %}</p>
+    </form>
+    {% if searched %}
+      {% if result %}
+      <div class="care-result mt-4" role="status">
+        <p class="care-result__ref">{{ result.reference }}</p>
+        <p class="care-result__status">{% trans result.status %}</p>
+        {% if result.detail %}<p class="mb-2">{{ result.detail }}</p>{% endif %}
+        <p class="small text-muted mb-0">{% blocktrans with d=result.updated|date:"j M Y, H:i" %}Last updated {{ d }}{% endblocktrans %}</p>
+        {% if result.link %}<a class="btn btn-outline-navy mt-3" href="{{ result.link }}">{% trans "Open the job card" %}</a>{% endif %}
+      </div>
+      {% else %}
+      <div class="kp-note mt-4" role="status">{% trans "We couldn't find a request with that reference and phone number. Check both and try again, or call us." %}</div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

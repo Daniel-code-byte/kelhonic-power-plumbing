@@ -1,0 +1,39 @@
+{% extends "base/base.html" %}{% load i18n site_tags care_tags %}
+{% block title %}{% trans "Maintenance plans" %}{% endblock %}
+{% block meta_description %}{% trans "Scheduled electrical and plumbing check-ups by verified Kelhonic technicians, billed once a year." %}{% endblock %}
+{% block content %}
+{% trans "Maintenance plans" as heading %}{% trans "Regular check-ups by verified technicians, so small faults are found before they become emergencies." as lead %}
+{% include "partials/_page_header.html" with page="services" heading=heading lead=lead crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container">
+    {% if countries|length > 1 %}
+    <nav class="care-countries mb-4" aria-label="{% trans 'Country' %}">
+      {% for c in countries %}<a class="btn {% if c.code == country %}btn-navy{% else %}btn-outline-navy{% endif %}" href="?country={{ c.code }}"{% if c.code == country %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    {% if plans %}
+    <div class="row g-4">
+      {% for p in plans %}
+      <div class="col-md-6 col-lg-4">
+        <article class="care-plan h-100">
+          <p class="care-plan__trade">{% if p.trade == "electrical" %}{% trans "Electrical" %}{% elif p.trade == "plumbing" %}{% trans "Plumbing" %}{% else %}{% trans "Electrical and plumbing" %}{% endif %}</p>
+          <h2 class="h4">{% if lang == "sw" and p.name_sw %}{{ p.name_sw }}{% else %}{{ p.name }}{% endif %}</h2>
+          <p>{% if lang == "sw" and p.summary_sw %}{{ p.summary_sw }}{% else %}{{ p.summary }}{% endif %}</p>
+          <p class="care-plan__price"><strong>{{ p.price_display }}</strong> {% trans "a year" %}{% if p.tax_note %} <small class="care-plan__tax">({% if LANGUAGE_CODE == "sw" %}pamoja na {{ p.country.tax_label }}{% else %}{{ p.tax_note }}{% endif %})</small>{% endif %}<span>{% blocktrans count n=p.visits_per_year %}{{ n }} visit a year{% plural %}{{ n }} visits a year{% endblocktrans %}</span></p>
+          <ul class="care-plan__list">{% for item in p|includes_for:lang %}<li>{{ item }}</li>{% endfor %}</ul>
+          <a class="btn btn-navy mt-auto" href="{% url 'care:plan' p.slug %}">{% trans "Request this plan" %}</a>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="kp-note">{% trans "Maintenance plans are not available in this country yet. Call us and we'll arrange regular visits for you." %}</div>
+    {% endif %}
+    <div class="row g-4 mt-4">
+      <div class="col-md-4"><h3 class="h5">{% trans "How it works" %}</h3><p>{% trans "Request a plan and we call you to agree the first visit. Your yearly invoice is issued when the plan starts, and you pay Kelhonic through the secure payment link." %}</p></div>
+      <div class="col-md-4"><h3 class="h5">{% trans "Each visit" %}</h3><p>{% trans "A verified technician inspects, tests and reports. You receive a digital job card to follow the visit and sign it off when you're satisfied." %}</p></div>
+      <div class="col-md-4"><h3 class="h5">{% trans "Repairs" %}</h3><p>{% trans "If a visit finds a fault that needs parts or extra work, we send you a quotation first. Nothing is done without your approval." %}</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

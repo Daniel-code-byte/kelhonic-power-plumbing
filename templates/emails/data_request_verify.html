@@ -1,0 +1,8 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ dr.full_name }},</p>
+<p>We received a request to <strong>{{ dr.get_kind_display|lower }}</strong> (reference {{ dr.reference }}). Please confirm it's yours:</p>
+<p style="margin:24px 0;"><a href="{{ verify_url }}" style="background:#102B50;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold;display:inline-block;">Confirm my request</a></p>
+<p>The link works for 3 days. If you didn't ask for this, ignore this email and nothing will happen.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

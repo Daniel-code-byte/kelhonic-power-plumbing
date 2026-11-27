@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Invoices{% endblock %}
+{% block content %}<h1 class="h3 mb-4">Invoices</h1>
+<section class="p-card">{% if invoices %}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Invoice</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Balance</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in invoices %}<tr><td><a class="fw-semibold" href="{% url 'portal:invoice_detail' i.public_id %}">{{ i.number }}</a><span class="d-cell-sub">Issued {{ i.issue_date|date:"j M Y" }}</span></td><td>{{ i.due_date|date:"j M Y" }}</td><td class="text-end">{{ i.total|money:i.currency }}</td><td class="text-end fw-semibold">{{ i.outstanding|money:i.currency }}</td><td>{% badge i.status i.get_status_display %}</td><td class="text-end">{% if i.outstanding > 0 and i.status != "cancelled" %}<a class="btn btn-sm btn-d-accent" href="{% url 'portal:invoice_detail' i.public_id %}">Pay</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="d-empty"><i class="bi bi-receipt" aria-hidden="true"></i><h3>No invoices</h3><p>Invoices we issue to you appear here.</p></div>{% endif %}</section>
+{% endblock %}

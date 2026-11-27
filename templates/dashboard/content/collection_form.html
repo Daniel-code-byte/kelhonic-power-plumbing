@@ -1,0 +1,8 @@
+{% extends "dashboard/generic/form.html" %}
+{% block after_form %}
+{% if obj %}
+<form method="post" class="mt-3" data-confirm="This permanently removes the item from the website." data-confirm-title="Delete this item?" data-confirm-button="Delete" data-confirm-danger="1">
+  {% csrf_token %}<input type="hidden" name="delete" value="1"><button type="submit" class="btn btn-sm btn-outline-danger">Delete this item</button>
+</form>
+{% endif %}
+{% endblock %}

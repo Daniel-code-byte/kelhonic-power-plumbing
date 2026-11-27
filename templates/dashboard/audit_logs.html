@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Audit logs{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>Audit logs</h1><p>A permanent, read-only record of sign-ins, account changes and business actions.</p></div></div>
+<section class="d-panel">
+  <form method="get" class="d-filters" data-auto-filter role="search">
+    <div class="d-search"><label class="form-label" for="q">User or record</label><input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="Search"></div>
+    <div><label class="form-label" for="f-action">Action</label>
+      <select class="form-select" id="f-action" name="action"><option value="">All actions</option>{% for v, l in actions %}<option value="{{ v }}" {% if f_action == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div><label class="form-label" for="f-from">From</label><input class="form-control" type="date" id="f-from" name="from" value="{{ f_from }}"></div>
+    <div><label class="form-label" for="f-to">To</label><input class="form-control" type="date" id="f-to" name="to" value="{{ f_to }}"></div>
+    <button class="btn btn-d-ghost" type="submit">Apply</button>
+    {% if q or f_action or f_from or f_to %}<a class="btn btn-link" href="{% url 'dashboard:audit_logs' %}">Clear</a>{% endif %}
+  </form>
+  {% if page_obj.object_list %}
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>IP address</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for e in page_obj %}
+            <tr>
+              <td class="text-nowrap num">{{ e.timestamp|date:"j M Y, H:i:s" }}</td>
+              <td>{{ e.username|default:"—" }}</td>
+              <td><span class="d-badge {% if e.action == 'login_failed' or e.action == 'lockout' or e.action == 'user_deactivated' %}d-badge--bad{% elif e.action == 'login' or e.action == 'approved' or e.action == 'payment_recorded' %}d-badge--ok{% else %}d-badge--neutral{% endif %}">{{ e.get_action_display }}</span></td>
+              <td>{{ e.object_repr|default:"—" }}{% if e.object_type %}<span class="d-cell-sub">{{ e.object_type }}</span>{% endif %}</td>
+              <td class="num text-muted-d">{{ e.ip_address|default:"—" }}</td>
+              <td>{% if e.details_pretty %}<details><summary class="small">View</summary><pre class="small mb-0 mt-1">{{ e.details_pretty }}</pre></details>{% else %}<span class="text-muted-d">—</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "dashboard/partials/_pagination.html" %}
+  {% else %}
+    <div class="d-empty"><i class="bi bi-journal-x" aria-hidden="true"></i><h3>No entries found</h3><p>Adjust the filters to see more of the audit trail.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{{ category|tr:"name" }}{% endblock %}
+{% block meta_description %}{% if LANGUAGE_CODE == "sw" and category.short_description_sw %}{{ category.short_description_sw|truncatechars:165 }}{% else %}{{ category.meta_description|default:category.short_description }}{% endif %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="services" heading=category|tr:"name" lead=category|tr:"tagline" crumbs=crumbs image=category.image %}
+
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        {% include "partials/_media.html" with image=category.image alt=category.image_alt|default:category.name icon=category.icon cls="kp-service__media mb-5" %}
+        <h2 class="kp-heading">{% trans "Overview" %}</h2>
+        <div class="kp-prose">{{ category|tr:"description"|linebreaks }}</div>
+
+        {% if services %}
+          <h2 class="kp-heading mt-5">{% trans "What we offer" %}</h2>
+          <div class="kp-offerings mb-5">
+            {% for s in services %}<div class="kp-offering"><i class="bi bi-check2" aria-hidden="true"></i>{{ s.name }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="row g-5">
+          {% if category.scope_list %}
+            <div class="col-md-6">
+              <h2 class="kp-heading h3">{% trans "Scope of work" %}</h2>
+              <ol class="kp-scope">{% for item in category.scope_list %}<li>{{ item }}</li>{% endfor %}</ol>
+            </div>
+          {% endif %}
+          {% if category.benefits_list %}
+            <div class="col-md-6">
+              <h2 class="kp-heading h3">{% trans "Benefits" %}</h2>
+              <ul class="kp-checklist">{% for item in category.benefits_list %}<li><i class="bi bi-check-circle" aria-hidden="true"></i>{{ item }}</li>{% endfor %}</ul>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if category.applications_list %}
+          <h2 class="kp-heading h3 mt-5">{% trans "Common project applications" %}</h2>
+          <ul class="kp-checklist">{% for item in category.applications_list %}<li><i class="bi bi-building" aria-hidden="true"></i>{{ item }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <aside class="kp-aside">
+          <h3>{% with t=category|tr:"short_title" %}{% blocktrans with title=t|lower %}Plan your {{ title }} project{% endblocktrans %}{% endwith %}</h3>
+          <p>{% trans "Share your requirements and our team will contact you to discuss scope and arrange a site assessment." %}</p>
+          <a class="btn btn-copper w-100" href="{% url 'enquiries:request' %}?service={{ category.slug }}">{% trans "Request a Quote" %}</a>
+          {% if other_categories %}
+            <ul class="kp-aside__links">
+              {% for o in other_categories %}<li><a href="{{ o.get_absolute_url }}"><span>{{ o|tr:"name" }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>{% endfor %}
+            </ul>
+          {% endif %}
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_projects %}
+<section class="kp-section kp-section--light">
+  <div class="container">
+    <h2 class="kp-heading mb-5">{% trans "Related projects" %}</h2>
+    <div class="row g-4">{% for project in related_projects %}<div class="col-md-6 col-lg-4">{% include "partials/_project_card.html" %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% include "partials/_cta.html" %}
+{% endblock %}

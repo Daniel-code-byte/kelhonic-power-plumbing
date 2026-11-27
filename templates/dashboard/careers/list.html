@@ -1,0 +1,10 @@
+{% extends "dashboard/generic/list.html" %}
+{% block thead %}<th>Vacancy</th><th>Location</th><th>Deadline</th><th class="num">Applications</th><th>Website</th><th></th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:careers_applications' obj.pk %}">{{ obj.title }}</a><span class="d-cell-sub">{{ obj.get_employment_type_display }}{% if obj.department %} · {{ obj.department }}{% endif %}</span></td>
+<td>{{ obj.work_location }}, {{ obj.country.name }}</td>
+<td class="num {% if obj.deadline and obj.deadline < today %}text-muted-d{% endif %}">{{ obj.deadline|date:"j M Y"|default:"Open" }}</td>
+<td class="num">{{ obj.n_apps }}</td>
+<td>{% if obj.is_open %}<span class="d-badge d-badge--ok">Live</span>{% elif obj.is_published %}<span class="d-badge d-badge--neutral">Closed</span>{% else %}<span class="d-badge d-badge--neutral">Hidden</span>{% endif %}</td>
+<td class="text-end text-nowrap"><a class="btn btn-sm btn-d-ghost" href="{% url 'dashboard:careers_edit' obj.pk %}">Edit</a> {% include "dashboard/partials/_delete_btn.html" with obj=obj small=True %}</td>
+{% endblock %}

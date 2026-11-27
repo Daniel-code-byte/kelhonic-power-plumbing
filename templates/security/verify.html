@@ -1,0 +1,11 @@
+{% extends "dashboard/auth/base_auth.html" %}
+{% block content %}
+<h2>Two-step sign-in</h2>
+<p class="text-muted-d mb-4">Open your authenticator app and enter the 6-digit code for Kelhonic. Lost your phone? Enter one of your recovery codes.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="mb-4">{% include "partials/_field.html" with field=form.code %}</div>
+  <button type="submit" class="btn btn-d-primary w-100 py-2">Verify and sign in</button>
+</form>
+<p class="small text-muted-d mt-4 mb-0">No phone and no recovery codes? Ask an administrator to reset two-step sign-in for your account. <a href="{% url 'dashboard:login' %}">Back to sign in</a></p>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% load dash %}{% delete_link obj as del_url %}{% if del_url %}<a class="btn btn-outline-danger{% if small %} btn-sm{% endif %}" href="{{ del_url }}"><i class="bi bi-trash{% if not small %} me-1{% endif %}" aria-hidden="true"></i>{% if not small %}Delete{% else %}<span class="visually-hidden">Delete</span>{% endif %}</a>{% endif %}

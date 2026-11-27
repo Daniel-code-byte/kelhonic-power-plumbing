@@ -1,0 +1,5 @@
+{% extends "portal/auth/base_auth.html" %}{% block title %}Link not valid{% endblock %}
+{% block auth %}<h1 class="h3">This link can't be used</h1>
+{% if reason == "linked" %}<p>Another portal account is already linked to this client record. Please contact us so we can help.</p>
+{% else %}<p>The confirmation link is invalid or has already been used. Try signing in, or register again to get a new link.</p>{% endif %}
+<a class="btn btn-d-primary" href="{% url 'portal:login' %}">Go to sign in</a>{% endblock %}

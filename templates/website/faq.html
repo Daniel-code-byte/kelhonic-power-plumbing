@@ -1,0 +1,38 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "Frequently Asked Questions" %}{% endblock %}
+{% block meta_description %}{% trans "Answers to common questions about Kelhonic quotations, payments, warranties, maintenance plans and electrical, plumbing and power work." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="faq" heading=_("Frequently asked questions") lead=_("Answers to common questions about our services, quotations and coverage.") crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        {% for category, items in grouped_faqs %}
+          <h2 class="kp-heading h3 {% if not forloop.first %}mt-5{% endif %}">{% trans category %}</h2>
+          <div class="accordion kp-accordion" id="faq-{{ forloop.counter }}">
+            {% for f in items %}
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ f.pk }}" aria-expanded="false" aria-controls="faq-{{ f.pk }}">{{ f|tr:"question" }}</button>
+                </h3>
+                <div id="faq-{{ f.pk }}" class="accordion-collapse collapse" data-bs-parent="#faq-{{ forloop.parentloop.counter }}">
+                  <div class="accordion-body">{{ f|tr:"answer"|linebreaks }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% empty %}
+          <div class="kp-empty"><i class="bi bi-question-circle" aria-hidden="true"></i><h3>{% trans "FAQs are being prepared" %}</h3><p>{% trans "Contact us with any question in the meantime." %}</p></div>
+        {% endfor %}
+      </div>
+      <div class="col-lg-4">
+        <aside class="kp-aside">
+          <h3>{% trans "Still have a question?" %}</h3>
+          <p>{% trans "Our team will be glad to help." %}</p>
+          <a class="btn btn-copper w-100" href="{% url 'website:contact' %}">{% trans "Contact us" %}</a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

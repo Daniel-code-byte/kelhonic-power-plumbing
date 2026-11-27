@@ -1,0 +1,2722 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Kelhonic Power & Plumbing website\n"
+"Language: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Skip to main content"
+msgstr "Ruka hadi maudhui makuu"
+
+msgid "Main navigation"
+msgstr "Menyu kuu"
+
+msgid "Open menu"
+msgstr "Fungua menyu"
+
+msgid "Language"
+msgstr "Lugha"
+
+msgid "Home"
+msgstr "Nyumbani"
+
+msgid "About Us"
+msgstr "Kuhusu Sisi"
+
+msgid "About us"
+msgstr "Kuhusu sisi"
+
+msgid "The company"
+msgstr "Kampuni"
+
+msgid "Our team"
+msgstr "Timu yetu"
+
+msgid "Our Team"
+msgstr "Timu Yetu"
+
+msgid "Services"
+msgstr "Huduma"
+
+msgid "All services"
+msgstr "Huduma zote"
+
+msgid "Projects"
+msgstr "Miradi"
+
+msgid "Industries"
+msgstr "Sekta"
+
+msgid "Tips"
+msgstr "Vidokezo"
+
+msgid "Careers"
+msgstr "Ajira"
+
+msgid "Contact Us"
+msgstr "Wasiliana Nasi"
+
+msgid "Contact us"
+msgstr "Wasiliana nasi"
+
+msgid "Contact"
+msgstr "Mawasiliano"
+
+msgid "Client portal"
+msgstr "Lango la wateja"
+
+msgid "Pay an invoice"
+msgstr "Lipa ankara"
+
+msgid "Pay an invoice online"
+msgstr "Lipa ankara mtandaoni"
+
+msgid "Get a Quote"
+msgstr "Pata Nukuu ya Bei"
+
+msgid "Get a quote"
+msgstr "Pata nukuu ya bei"
+
+msgid "Request a Quote"
+msgstr "Omba Nukuu ya Bei"
+
+msgid "Request a quote"
+msgstr "Omba nukuu ya bei"
+
+msgid "Request a Consultation"
+msgstr "Omba Ushauri"
+
+msgid "Dark mode"
+msgstr "Hali ya giza"
+
+msgid "Light mode"
+msgstr "Hali ya mwanga"
+
+msgid "Switch light or dark mode"
+msgstr "Badilisha hali ya mwanga au giza"
+
+msgid "A subsidiary of %(parent)s"
+msgstr "Kampuni tanzu ya %(parent)s"
+
+msgid "A subsidiary of %(parent)s."
+msgstr "Kampuni tanzu ya %(parent)s."
+
+msgid ""
+"%(name)s is a subsidiary of %(parent)s, delivering electrical, power, "
+"plumbing and drainage solutions across Kenya and Nigeria."
+msgstr ""
+"%(name)s ni kampuni tanzu ya %(parent)s, inayotoa suluhisho za umeme, "
+"nishati, mabomba na mifereji kote Kenya na Nigeria."
+
+msgid "Company"
+msgstr "Kampuni"
+
+msgid "Tips &amp; advice"
+msgstr "Vidokezo na ushauri"
+
+msgid "Tips & advice"
+msgstr "Vidokezo na ushauri"
+
+msgid "FAQs"
+msgstr "Maswali yanayoulizwa mara kwa mara"
+
+msgid "Install our app"
+msgstr "Sakinisha programu yetu"
+
+msgid "Kenya"
+msgstr "Kenya"
+
+msgid "Message us on WhatsApp"
+msgstr "Tuandikie kwenye WhatsApp"
+
+msgid "Head office"
+msgstr "Ofisi kuu"
+
+msgid "All contact details"
+msgstr "Mawasiliano yote"
+
+msgid "Reg."
+msgstr "Usajili"
+
+msgid "Privacy policy"
+msgstr "Sera ya faragha"
+
+msgid "Terms and conditions"
+msgstr "Sheria na masharti"
+
+msgid "Cookie policy"
+msgstr "Sera ya vidakuzi"
+
+msgid "Staff sign-in"
+msgstr "Kuingia kwa wafanyakazi"
+
+msgid "Breadcrumb"
+msgstr "Njia ya ukurasa"
+
+msgid "Cookie notice"
+msgstr "Taarifa ya vidakuzi"
+
+msgid ""
+"We use only essential cookies to keep forms, sign-in and payments secure. No"
+" tracking or advertising cookies."
+msgstr ""
+"Tunatumia vidakuzi muhimu pekee kulinda fomu, kuingia na malipo. Hatutumii "
+"vidakuzi vya kufuatilia wala vya matangazo."
+
+msgid "OK"
+msgstr "Sawa"
+
+msgid "Chat with us on WhatsApp"
+msgstr "Ongea nasi kwenye WhatsApp"
+
+msgid "Typically replies during business hours"
+msgstr "Kwa kawaida hujibu wakati wa saa za kazi"
+
+msgid "Close"
+msgstr "Funga"
+
+msgid ""
+"Hello! How can we help you today? Choose an option and we'll continue on "
+"WhatsApp."
+msgstr ""
+"Habari! Tunaweza kukusaidiaje leo? Chagua moja na tutaendelea kwenye "
+"WhatsApp."
+
+msgid ""
+"Hello Kelhonic Power & Plumbing, I would like a quotation for a project."
+msgstr "Habari Kelhonic Power & Plumbing, ningependa nukuu ya bei kwa mradi."
+
+msgid ""
+"Hello Kelhonic Power & Plumbing, I need to report an electrical or plumbing "
+"fault."
+msgstr ""
+"Habari Kelhonic Power & Plumbing, nataka kuripoti hitilafu ya umeme au "
+"mabomba."
+
+msgid "Hello Kelhonic Power & Plumbing, I'd like to book a site visit."
+msgstr ""
+"Habari Kelhonic Power & Plumbing, ningependa kupanga ziara ya kukagua eneo."
+
+msgid ""
+"Hello Kelhonic Power & Plumbing, I have a question about my invoice or "
+"payment."
+msgstr ""
+"Habari Kelhonic Power & Plumbing, nina swali kuhusu ankara au malipo yangu."
+
+msgid "Hello Kelhonic Power & Plumbing, I would like to make an enquiry."
+msgstr "Habari Kelhonic Power & Plumbing, ningependa kuuliza jambo."
+
+msgid "Report a fault"
+msgstr "Ripoti hitilafu"
+
+msgid "Book a site visit"
+msgstr "Panga ziara ya eneo"
+
+msgid "Invoice or payment"
+msgstr "Ankara au malipo"
+
+msgid "Something else"
+msgstr "Kitu kingine"
+
+msgid "Use the quote form"
+msgstr "Tumia fomu ya nukuu"
+
+msgid "Explore Our Services"
+msgstr "Gundua Huduma Zetu"
+
+msgid "Explore our services"
+msgstr "Gundua huduma zetu"
+
+msgid "Electrical &amp; power"
+msgstr "Umeme na nishati"
+
+msgid "Plumbing &amp; drainage"
+msgstr "Mabomba na mifereji"
+
+msgid "Kenya &amp; Nigeria"
+msgstr "Kenya na Nigeria"
+
+msgid "Service lines"
+msgstr "Nyanja za huduma"
+
+msgid "Kelhonic technicians at work"
+msgstr "Mafundi wa Kelhonic kazini"
+
+msgid ""
+"%(name)s is a subsidiary of %(parent)s, providing electrical, power, "
+"plumbing and drainage services."
+msgstr ""
+"%(name)s ni kampuni tanzu ya %(parent)s, inayotoa huduma za umeme, nishati, "
+"mabomba na mifereji."
+
+msgid "Power"
+msgstr "Umeme"
+
+msgid "Electrical installations, solar and backup systems"
+msgstr "Ufungaji wa umeme, sola na mifumo ya akiba"
+
+msgid "Plumbing"
+msgstr "Mabomba"
+
+msgid "Pipework, drainage and sanitary installations"
+msgstr "Mabomba, mifereji na vifaa vya usafi"
+
+msgid "More about us"
+msgstr "Zaidi kuhusu sisi"
+
+msgid "Four service lines, one accountable team"
+msgstr "Nyanja nne za huduma, timu moja inayowajibika"
+
+msgid ""
+"Each service line is delivered by technicians who work in that discipline "
+"every day, from new installations to repairs and maintenance."
+msgstr ""
+"Kila nyanja ya huduma hutekelezwa na mafundi wanaofanya kazi katika fani "
+"hiyo kila siku, kuanzia ufungaji mpya hadi ukarabati na matengenezo."
+
+msgid "Learn more about %(title)s"
+msgstr "Jifunze zaidi kuhusu %(title)s"
+
+msgid "Why clients choose Kelhonic"
+msgstr "Kwa nini wateja huchagua Kelhonic"
+
+msgid "What you can expect from us on every project, whatever its size."
+msgstr ""
+"Unachoweza kutarajia kutoka kwetu katika kila mradi, uwe mkubwa au mdogo."
+
+msgid "Industries we serve"
+msgstr "Sekta tunazohudumia"
+
+msgid "How we work with each sector"
+msgstr "Jinsi tunavyofanya kazi na kila sekta"
+
+msgid "Featured projects"
+msgstr "Miradi teule"
+
+msgid "View all projects"
+msgstr "Tazama miradi yote"
+
+msgid "Our project portfolio is being prepared"
+msgstr "Orodha ya miradi yetu inaandaliwa"
+
+msgid ""
+"Completed projects will be published here once documented and approved by "
+"our clients. In the meantime, tell us about your project."
+msgstr ""
+"Miradi iliyokamilika itachapishwa hapa baada ya kuandikwa na kuidhinishwa na"
+" wateja wetu. Kwa sasa, tueleze kuhusu mradi wako."
+
+msgid ""
+"Completed projects will be published here once documented and approved by "
+"our clients."
+msgstr ""
+"Miradi iliyokamilika itachapishwa hapa baada ya kuandikwa na kuidhinishwa na"
+" wateja wetu."
+
+msgid "How a project runs"
+msgstr "Jinsi mradi unavyoendeshwa"
+
+msgid ""
+"A clear path from your first enquiry to a tested, handed-over installation."
+msgstr ""
+"Njia iliyo wazi kuanzia ombi lako la kwanza hadi ufungaji uliojaribiwa na "
+"kukabidhiwa."
+
+msgid "What our clients say"
+msgstr "Wateja wetu wanasema nini"
+
+msgid "Our numbers"
+msgstr "Takwimu zetu"
+
+msgid "Trusted by"
+msgstr "Tunaaminiwa na"
+
+msgid "Licensed and accredited"
+msgstr "Tumepewa leseni na kuidhinishwa"
+
+msgid ""
+"Our work is carried out under the following licences and registrations."
+msgstr "Kazi yetu hufanywa chini ya leseni na usajili ufuatao."
+
+msgid "No."
+msgstr "Na."
+
+msgid "Valid until"
+msgstr "Halali hadi"
+
+msgid "Planning an Electrical or Plumbing Project?"
+msgstr "Unapanga Mradi wa Umeme au Mabomba?"
+
+msgid "Skilled technical personnel"
+msgstr "Wafanyakazi wa kiufundi wenye ujuzi"
+
+msgid ""
+"Electrical and plumbing work carried out by trained, competent technicians."
+msgstr ""
+"Kazi za umeme na mabomba hufanywa na mafundi waliofunzwa na wenye umahiri."
+
+msgid "Quality workmanship"
+msgstr "Ubora wa kazi"
+
+msgid ""
+"Installations completed neatly, to specification and with quality materials."
+msgstr ""
+"Ufungaji unakamilishwa kwa unadhifu, kwa vipimo sahihi na kwa vifaa bora."
+
+msgid "Safety-focused operations"
+msgstr "Kazi zinazozingatia usalama"
+
+msgid ""
+"Safe work practices on every site, for our team, your people and your "
+"property."
+msgstr ""
+"Mbinu salama za kazi katika kila eneo, kwa timu yetu, watu wako na mali "
+"yako."
+
+msgid "Reliable project execution"
+msgstr "Utekelezaji wa miradi unaotegemewa"
+
+msgid "Clear scheduling and communication from site assessment to handover."
+msgstr ""
+"Ratiba na mawasiliano ya wazi kuanzia tathmini ya eneo hadi makabidhiano."
+
+msgid "Transparent quotations"
+msgstr "Nukuu za bei zilizo wazi"
+
+msgid "Itemised quotations so you know exactly what you are paying for."
+msgstr "Nukuu za bei zenye kila kipengele ili ujue hasa unacholipia."
+
+msgid "Customer-focused service"
+msgstr "Huduma inayomlenga mteja"
+
+msgid "Responsive support and honest advice tailored to your site and budget."
+msgstr ""
+"Msaada wa haraka na ushauri wa kweli unaolingana na eneo na bajeti yako."
+
+msgid "Client enquiry"
+msgstr "Ombi la mteja"
+
+msgid "Share your requirements through our quote form, phone or WhatsApp."
+msgstr "Tueleze mahitaji yako kupitia fomu ya nukuu, simu au WhatsApp."
+
+msgid "Site assessment"
+msgstr "Tathmini ya eneo"
+
+msgid ""
+"We visit to understand site conditions, existing installations and "
+"constraints."
+msgstr "Tunatembelea eneo ili kuelewa hali yake, mifumo iliyopo na vikwazo."
+
+msgid "Technical evaluation"
+msgstr "Tathmini ya kiufundi"
+
+msgid "Our team defines the technical scope, materials and method of work."
+msgstr "Timu yetu inaainisha wigo wa kiufundi, vifaa na mbinu ya kazi."
+
+msgid "Quotation"
+msgstr "Nukuu ya bei"
+
+msgid "You receive a clear, itemised quotation for review."
+msgstr "Unapokea nukuu ya bei iliyo wazi na ya kina ili uipitie."
+
+msgid "Approval & scheduling"
+msgstr "Idhini na ratiba"
+
+msgid "Once approved, we agree a schedule and mobilise resources."
+msgstr "Baada ya idhini, tunakubaliana ratiba na kuandaa rasilimali."
+
+msgid "Project execution"
+msgstr "Utekelezaji wa mradi"
+
+msgid "Installation is carried out safely, with progress updates."
+msgstr "Ufungaji unafanywa kwa usalama, pamoja na taarifa za maendeleo."
+
+msgid "Inspection & handover"
+msgstr "Ukaguzi na makabidhiano"
+
+msgid "Works are tested, inspected and handed over with guidance."
+msgstr "Kazi hujaribiwa, hukaguliwa na kukabidhiwa pamoja na maelekezo."
+
+msgid ""
+"About %(name)s, a subsidiary of %(parent)s providing electrical, power, "
+"plumbing and drainage services."
+msgstr ""
+"Kuhusu %(name)s, kampuni tanzu ya %(parent)s inayotoa huduma za umeme, "
+"nishati, mabomba na mifereji."
+
+msgid "About Kelhonic Power & Plumbing"
+msgstr "Kuhusu Kelhonic Power & Plumbing"
+
+msgid "Company overview"
+msgstr "Muhtasari wa kampuni"
+
+msgid "Background and ownership"
+msgstr "Historia na umiliki"
+
+msgid "<strong>%(name)s</strong> operates under <strong>%(parent)s</strong>"
+msgstr ""
+"<strong>%(name)s</strong> inafanya kazi chini ya <strong>%(parent)s</strong>"
+
+msgid "visit the parent company"
+msgstr "tembelea kampuni mama"
+
+msgid "Our service lines"
+msgstr "Nyanja zetu za huduma"
+
+msgid "Four focused disciplines, delivered by one team."
+msgstr "Fani nne mahususi, zinazotekelezwa na timu moja."
+
+msgid "Mission and vision"
+msgstr "Dhamira na maono"
+
+msgid "Our mission"
+msgstr "Dhamira yetu"
+
+msgid "Our vision"
+msgstr "Maono yetu"
+
+msgid "Core values"
+msgstr "Maadili ya msingi"
+
+msgid "How we work"
+msgstr "Jinsi tunavyofanya kazi"
+
+msgid "Business approach"
+msgstr "Mtazamo wa kibiashara"
+
+msgid "Quality assurance"
+msgstr "Uhakikisho wa ubora"
+
+msgid "Health and safety"
+msgstr "Afya na usalama"
+
+msgid "Our offices"
+msgstr "Ofisi zetu"
+
+msgid ""
+"Headquartered in Nairobi, with a branch in Maralal serving Samburu and the "
+"north."
+msgstr ""
+"Makao makuu yako Nairobi, na tawi Maralal linalohudumia Samburu na "
+"kaskazini."
+
+msgid "The people behind Kelhonic"
+msgstr "Watu walio nyuma ya Kelhonic"
+
+msgid "Meet the founders who started %(name)s."
+msgstr "Wafahamu waanzilishi walioanzisha %(name)s."
+
+msgid "Meet the full team"
+msgstr "Ifahamu timu nzima"
+
+msgid "Headquarters"
+msgstr "Makao makuu"
+
+msgid "Branch"
+msgstr "Tawi"
+
+msgid "Map of %(name)s"
+msgstr "Ramani ya %(name)s"
+
+msgid "Get directions"
+msgstr "Pata maelekezo"
+
+msgid ""
+"Meet the founders and team behind %(name)s, a subsidiary of %(parent)s."
+msgstr ""
+"Wafahamu waanzilishi na timu ya %(name)s, kampuni tanzu ya %(parent)s."
+
+msgid "The founders and people behind Kelhonic Power & Plumbing Solutions."
+msgstr ""
+"Waanzilishi na watu walio nyuma ya Kelhonic Power & Plumbing Solutions."
+
+msgid "Founders"
+msgstr "Waanzilishi"
+
+msgid "Founder"
+msgstr "Mwanzilishi"
+
+msgid "Co-founder"
+msgstr "Mwanzilishi mwenza"
+
+msgid "Co-founding company"
+msgstr "Kampuni mwanzilishi mwenza"
+
+msgid "Team member"
+msgstr "Mwanatimu"
+
+msgid "Team profiles are on their way"
+msgstr "Wasifu wa timu unakuja hivi karibuni"
+
+msgid ""
+"We're preparing profiles of our founders and team. In the meantime, we're "
+"happy to talk."
+msgstr ""
+"Tunaandaa wasifu wa waanzilishi na timu yetu. Kwa sasa, tuko tayari "
+"kuzungumza nawe."
+
+msgid "Portrait of %(name)s"
+msgstr "Picha ya %(name)s"
+
+msgid "%(name)s logo"
+msgstr "Nembo ya %(name)s"
+
+msgid "Read full bio"
+msgstr "Soma wasifu kamili"
+
+msgid "Read more"
+msgstr "Soma zaidi"
+
+msgid "Our services"
+msgstr "Huduma zetu"
+
+msgid ""
+"Electrical, power, plumbing and drainage solutions for residential, "
+"commercial, industrial and institutional projects."
+msgstr ""
+"Suluhisho za umeme, nishati, mabomba na mifereji kwa miradi ya makazi, "
+"biashara, viwanda na taasisi."
+
+msgid ""
+"Electrical installation and maintenance, power and energy solutions, "
+"plumbing installation and repairs, and drainage and sanitary installations."
+msgstr ""
+"Ufungaji na matengenezo ya umeme, suluhisho za umeme na nishati, ufungaji na"
+" ukarabati wa mabomba, na mifereji na vifaa vya usafi."
+
+msgid "View service details"
+msgstr "Tazama maelezo ya huduma"
+
+msgid "Services are being updated"
+msgstr "Huduma zinasasishwa"
+
+msgid "Please contact us to discuss your requirements."
+msgstr "Tafadhali wasiliana nasi kujadili mahitaji yako."
+
+msgid "Our scope."
+msgstr "Wigo wetu."
+
+msgid ""
+"We focus on electrical, power and energy, plumbing, and drainage and "
+"sanitary works. We do not sell or deliver water, and we do not provide HVAC,"
+" ventilation, firefighting or general mechanical installations."
+msgstr ""
+"Tunajikita katika kazi za umeme, nishati, mabomba, na mifereji na vifaa vya "
+"usafi. Hatuuzi wala kusambaza maji, na hatutoi huduma za HVAC, uingizaji "
+"hewa, mifumo ya kuzima moto wala ufungaji wa mitambo kwa ujumla."
+
+msgid "Overview"
+msgstr "Muhtasari"
+
+msgid "What we offer"
+msgstr "Tunachotoa"
+
+msgid "Scope of work"
+msgstr "Wigo wa kazi"
+
+msgid "Benefits"
+msgstr "Faida"
+
+msgid "Common project applications"
+msgstr "Matumizi ya kawaida ya miradi"
+
+msgid "Plan your %(title)s project"
+msgstr "Panga mradi wako wa %(title)s"
+
+msgid ""
+"Share your requirements and our team will contact you to discuss scope and "
+"arrange a site assessment."
+msgstr ""
+"Tueleze mahitaji yako na timu yetu itawasiliana nawe kujadili wigo na "
+"kupanga tathmini ya eneo."
+
+msgid "Related projects"
+msgstr "Miradi inayohusiana"
+
+msgid "%(n)s service"
+msgid_plural "%(n)s services"
+msgstr[0] "Huduma %(n)s"
+msgstr[1] "Huduma %(n)s"
+
+msgid ""
+"Electrical and plumbing solutions shaped around how each sector uses its "
+"buildings."
+msgstr ""
+"Suluhisho za umeme na mabomba zinazoendana na jinsi kila sekta inavyotumia "
+"majengo yake."
+
+msgid "Make a %(sector)s enquiry"
+msgstr "Tuma ombi la sekta ya %(sector)s"
+
+msgid "Typical work"
+msgstr "Kazi za kawaida"
+
+msgid "Industry information is being updated"
+msgstr "Taarifa za sekta zinasasishwa"
+
+msgid "Contact us to discuss your sector's requirements."
+msgstr "Wasiliana nasi kujadili mahitaji ya sekta yako."
+
+msgid ""
+"A record of electrical, power, plumbing and drainage work delivered for our "
+"clients."
+msgstr ""
+"Kumbukumbu ya kazi za umeme, nishati, mabomba na mifereji tulizowafanyia "
+"wateja wetu."
+
+msgid ""
+"Electrical, solar and power, plumbing and drainage projects delivered by "
+"%(name)s."
+msgstr ""
+"Miradi ya umeme, sola na nishati, mabomba na mifereji iliyotekelezwa na "
+"%(name)s."
+
+msgid "Filter projects"
+msgstr "Chuja miradi"
+
+msgid "Service"
+msgstr "Huduma"
+
+msgid "Country"
+msgstr "Nchi"
+
+msgid "All countries"
+msgstr "Nchi zote"
+
+msgid "Showing %(a)s–%(b)s of %(n)s project"
+msgid_plural "Showing %(a)s–%(b)s of %(n)s projects"
+msgstr[0] "Inaonyesha %(a)s–%(b)s kati ya mradi %(n)s"
+msgstr[1] "Inaonyesha %(a)s–%(b)s kati ya miradi %(n)s"
+
+msgid "Project pages"
+msgstr "Kurasa za miradi"
+
+msgid "Previous"
+msgstr "Iliyotangulia"
+
+msgid "Next"
+msgstr "Inayofuata"
+
+msgid "No projects match these filters"
+msgstr "Hakuna miradi inayolingana na vichujio hivi"
+
+msgid ""
+"Try another service or country, or clear the filters to see all published "
+"projects."
+msgstr ""
+"Jaribu huduma au nchi nyingine, au ondoa vichujio ili kuona miradi yote "
+"iliyochapishwa."
+
+msgid "Clear filters"
+msgstr "Ondoa vichujio"
+
+msgid "Where we work"
+msgstr "Tunakofanya kazi"
+
+msgid "Our offices and completed projects across Kenya and Nigeria."
+msgstr "Ofisi zetu na miradi iliyokamilika kote Kenya na Nigeria."
+
+msgid "Offices"
+msgstr "Ofisi"
+
+msgid "Directions"
+msgstr "Maelekezo"
+
+msgid "View project"
+msgstr "Tazama mradi"
+
+msgid "Map of our offices and projects"
+msgstr "Ramani ya ofisi na miradi yetu"
+
+msgid "Project description"
+msgstr "Maelezo ya mradi"
+
+msgid "Before and after"
+msgstr "Kabla na baada"
+
+msgid "Drag the handle to compare."
+msgstr "Buruta kitufe kulinganisha."
+
+msgid "Before"
+msgstr "Kabla"
+
+msgid "After"
+msgstr "Baada"
+
+msgid "Compare before and after"
+msgstr "Linganisha kabla na baada"
+
+msgid "Project photographs"
+msgstr "Picha za mradi"
+
+msgid "Project details"
+msgstr "Maelezo ya mradi"
+
+msgid "Reference"
+msgstr "Nambari ya kumbukumbu"
+
+msgid "Location"
+msgstr "Mahali"
+
+msgid "Client"
+msgstr "Mteja"
+
+msgid "Status"
+msgstr "Hali"
+
+msgid "Completed"
+msgstr "Imekamilika"
+
+msgid "Request a similar project"
+msgstr "Omba mradi unaofanana"
+
+msgid "More %(title)s projects"
+msgstr "Miradi zaidi ya %(title)s"
+
+msgid "Planning"
+msgstr "Inapangwa"
+
+msgid "Awaiting Approval"
+msgstr "Inasubiri idhini"
+
+msgid "Awaiting Materials"
+msgstr "Inasubiri vifaa"
+
+msgid "In Progress"
+msgstr "Inaendelea"
+
+msgid "On Hold"
+msgstr "Imesitishwa kwa muda"
+
+msgid "Under Inspection"
+msgstr "Inakaguliwa"
+
+msgid "Cancelled"
+msgstr "Imefutwa"
+
+msgid "Speak to our team about electrical, power, plumbing or drainage work."
+msgstr ""
+"Zungumza na timu yetu kuhusu kazi za umeme, nishati, mabomba au mifereji."
+
+msgid "General enquiries"
+msgstr "Maswali ya jumla"
+
+msgid "Phone"
+msgstr "Simu"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Enquiries"
+msgstr "Maswali"
+
+msgid "Client support"
+msgstr "Msaada kwa wateja"
+
+msgid ""
+"Official contact details will be published here shortly. Please use the "
+"contact form below."
+msgstr ""
+"Mawasiliano rasmi yatachapishwa hapa hivi karibuni. Tafadhali tumia fomu ya "
+"mawasiliano hapa chini."
+
+msgid "Chat on WhatsApp"
+msgstr "Ongea kwenye WhatsApp"
+
+msgid "Email"
+msgstr "Barua pepe"
+
+msgid "Operating hours"
+msgstr "Saa za kazi"
+
+msgid ""
+"Our Nigeria office details will be published once the office is officially "
+"established."
+msgstr ""
+"Maelezo ya ofisi yetu ya Nigeria yatachapishwa ofisi itakapofunguliwa rasmi."
+
+msgid "Office details will be published shortly."
+msgstr "Maelezo ya ofisi yatachapishwa hivi karibuni."
+
+msgid "Send us a message"
+msgstr "Tutumie ujumbe"
+
+msgid ""
+"For project pricing, the <a href=\"%(qurl)s\">quote request form</a> "
+"captures everything our team needs."
+msgstr ""
+"Kwa bei ya mradi, <a href=\"%(qurl)s\">fomu ya kuomba nukuu</a> inakusanya "
+"kila kitu ambacho timu yetu inahitaji."
+
+msgid "Send message"
+msgstr "Tuma ujumbe"
+
+msgid ""
+"Our team replies to messages during business hours. For urgent electrical "
+"faults, switch off the supply at the main switch if it is safe to do so, and"
+" call us."
+msgstr ""
+"Timu yetu hujibu ujumbe wakati wa saa za kazi. Kwa hitilafu ya dharura ya "
+"umeme, zima umeme kwenye swichi kuu ikiwa ni salama kufanya hivyo, kisha "
+"utupigie simu."
+
+msgid ""
+"Request a quotation for electrical, power, plumbing or drainage work in "
+"Kenya or Nigeria."
+msgstr ""
+"Omba nukuu ya bei kwa kazi za umeme, nishati, mabomba au mifereji nchini "
+"Kenya au Nigeria."
+
+msgid ""
+"Tell us about your project. You'll receive an enquiry reference straight "
+"away, and our team will contact you to discuss the next steps."
+msgstr ""
+"Tueleze kuhusu mradi wako. Utapokea namba ya kumbukumbu ya ombi papo hapo, "
+"na timu yetu itawasiliana nawe kujadili hatua zinazofuata."
+
+msgid "Your details"
+msgstr "Taarifa zako"
+
+msgid "Project location"
+msgstr "Mahali pa mradi"
+
+msgid "Project requirements"
+msgstr "Mahitaji ya mradi"
+
+msgid ""
+"Read how we handle your information in our <a href=\"%(purl)s\">Privacy "
+"Policy</a>."
+msgstr ""
+"Soma jinsi tunavyoshughulikia taarifa zako katika <a href=\"%(purl)s\">Sera "
+"yetu ya Faragha</a>."
+
+msgid "Submit quote request"
+msgstr "Tuma ombi la nukuu"
+
+msgid "What happens next"
+msgstr "Kinachofuata"
+
+msgid "You receive an enquiry reference."
+msgstr "Unapokea namba ya kumbukumbu ya ombi."
+
+msgid "Our team reviews your requirements."
+msgstr "Timu yetu inapitia mahitaji yako."
+
+msgid "We contact you by your preferred method."
+msgstr "Tunawasiliana nawe kwa njia unayopendelea."
+
+msgid "Where needed, we arrange a site assessment."
+msgstr "Inapohitajika, tunapanga tathmini ya eneo."
+
+msgid "You receive an itemised quotation."
+msgstr "Unapokea nukuu ya bei yenye kila kipengele."
+
+msgid "Prefer WhatsApp?"
+msgstr "Unapendelea WhatsApp?"
+
+msgid "Request received"
+msgstr "Ombi limepokelewa"
+
+msgid "Your quote request has been received"
+msgstr "Ombi lako la nukuu limepokelewa"
+
+msgid ""
+"Thank you for contacting %(name)s. Keep this reference for any follow-up:"
+msgstr ""
+"Asante kwa kuwasiliana na %(name)s. Hifadhi namba hii ya kumbukumbu kwa "
+"ufuatiliaji:"
+
+msgid ""
+"Our team will review your request and contact you using your preferred "
+"contact method. If email is configured, a confirmation has been sent to your"
+" inbox."
+msgstr ""
+"Timu yetu itapitia ombi lako na kuwasiliana nawe kwa njia unayopendelea. "
+"Ikiwa barua pepe imewekwa, uthibitisho umetumwa kwenye kikasha chako."
+
+msgid "Back to home"
+msgstr "Rudi nyumbani"
+
+msgid "Full name"
+msgstr "Jina kamili"
+
+msgid "Company or organisation"
+msgstr "Kampuni au shirika"
+
+msgid "County or state"
+msgstr "Kaunti au jimbo"
+
+msgid "City"
+msgstr "Mji"
+
+msgid "Project type"
+msgstr "Aina ya mradi"
+
+msgid "Required service"
+msgstr "Huduma inayohitajika"
+
+msgid "Estimated budget"
+msgstr "Bajeti inayokadiriwa"
+
+msgid "Budget currency"
+msgstr "Sarafu ya bajeti"
+
+msgid "Preferred start date"
+msgstr "Tarehe unayopendelea kuanza"
+
+msgid "Preferred contact method"
+msgstr "Njia unayopendelea ya mawasiliano"
+
+msgid "Attachment"
+msgstr "Kiambatisho"
+
+msgid "Subject"
+msgstr "Mada"
+
+msgid "Message"
+msgstr "Ujumbe"
+
+msgid "Leave this field empty"
+msgstr "Acha sehemu hii wazi"
+
+msgid "Select country"
+msgstr "Chagua nchi"
+
+msgid "Select project type"
+msgstr "Chagua aina ya mradi"
+
+msgid "Select a service"
+msgstr "Chagua huduma"
+
+msgid "Currency"
+msgstr "Sarafu"
+
+msgid "Nigeria"
+msgstr "Nigeria"
+
+msgid "Other"
+msgstr "Nyingine"
+
+msgid "Residential"
+msgstr "Makazi"
+
+msgid "Commercial"
+msgstr "Biashara"
+
+msgid "Industrial"
+msgstr "Viwanda"
+
+msgid "Institutional"
+msgstr "Taasisi"
+
+msgid "Government"
+msgstr "Serikali"
+
+msgid "Phone call"
+msgstr "Simu ya sauti"
+
+msgid "Optional"
+msgstr "Si lazima"
+
+msgid "Optional. PDF, JPG, PNG or WEBP, max 10 MB."
+msgstr "Si lazima. PDF, JPG, PNG au WEBP, isizidi MB 10."
+
+msgid "Describe the scope, site conditions and any timelines."
+msgstr "Eleza wigo wa kazi, hali ya eneo na muda unaotarajia."
+
+msgid "+254… or +234…"
+msgstr "+254… au +234…"
+
+msgid ""
+"I consent to Kelhonic Power & Plumbing Solutions Limited processing the "
+"information above to respond to my enquiry, in line with the Privacy Policy."
+msgstr ""
+"Ninakubali Kelhonic Power & Plumbing Solutions Limited kuchakata taarifa "
+"zilizo hapo juu ili kujibu ombi langu, kwa mujibu wa Sera ya Faragha."
+
+msgid "I agree that my details may be used to respond to this message."
+msgstr "Ninakubali taarifa zangu zitumike kujibu ujumbe huu."
+
+msgid "Please confirm consent so we can process your enquiry."
+msgstr "Tafadhali thibitisha idhini ili tuweze kushughulikia ombi lako."
+
+msgid "Enter a valid phone number."
+msgstr "Weka namba sahihi ya simu."
+
+msgid "The preferred start date cannot be in the past."
+msgstr "Tarehe ya kuanza haiwezi kuwa iliyopita."
+
+msgid "Please give a little more detail (at least 20 characters)."
+msgstr "Tafadhali toa maelezo zaidi kidogo (angalau herufi 20)."
+
+msgid "Too many links in the description."
+msgstr "Kuna viungo vingi mno katika maelezo."
+
+msgid "Select the currency for your budget."
+msgstr "Chagua sarafu ya bajeti yako."
+
+msgid "Please write a slightly longer message."
+msgstr "Tafadhali andika ujumbe mrefu kidogo."
+
+msgid "Too many links in the message."
+msgstr "Kuna viungo vingi mno katika ujumbe."
+
+msgid "This field is required."
+msgstr "Sehemu hii inahitajika."
+
+msgid "Too many messages from your network. Please try again later."
+msgstr ""
+"Ujumbe mwingi mno kutoka kwenye mtandao wako. Tafadhali jaribu tena baadaye."
+
+msgid ""
+"Thank you. Your message has been received and our team will respond shortly."
+msgstr "Asante. Ujumbe wako umepokelewa na timu yetu itajibu hivi karibuni."
+
+msgid "Please correct the highlighted fields."
+msgstr "Tafadhali sahihisha sehemu zilizoangaziwa."
+
+msgid ""
+"Too many submissions from your network. Please try again later or contact us"
+" directly."
+msgstr ""
+"Maombi mengi mno kutoka kwenye mtandao wako. Tafadhali jaribu tena baadaye "
+"au wasiliana nasi moja kwa moja."
+
+msgid "Please correct the highlighted fields and submit again."
+msgstr "Tafadhali sahihisha sehemu zilizoangaziwa kisha utume tena."
+
+msgid "Frequently Asked Questions"
+msgstr "Maswali Yanayoulizwa Mara kwa Mara"
+
+msgid "Frequently asked questions"
+msgstr "Maswali yanayoulizwa mara kwa mara"
+
+msgid ""
+"Answers to common questions about our services, quotations and coverage."
+msgstr ""
+"Majibu ya maswali ya kawaida kuhusu huduma zetu, nukuu za bei na maeneo "
+"tunayohudumia."
+
+msgid "FAQs are being prepared"
+msgstr "Maswali yanaandaliwa"
+
+msgid "Contact us with any question in the meantime."
+msgstr "Kwa sasa, wasiliana nasi kwa swali lolote."
+
+msgid "Still have a question?"
+msgstr "Bado una swali?"
+
+msgid "Our team will be glad to help."
+msgstr "Timu yetu itafurahi kukusaidia."
+
+msgid "Coverage"
+msgstr "Maeneo tunayohudumia"
+
+msgid "Payments"
+msgstr "Malipo"
+
+msgid "Quotations"
+msgstr "Nukuu za bei"
+
+msgid "General"
+msgstr "Jumla"
+
+msgid ""
+"Join a team that takes pride in safe, quality electrical and plumbing work."
+msgstr "Jiunge na timu inayojivunia kazi salama na bora za umeme na mabomba."
+
+msgid "Open positions"
+msgstr "Nafasi zilizo wazi"
+
+msgid "View and apply"
+msgstr "Tazama na utume maombi"
+
+msgid "No open positions right now"
+msgstr "Hakuna nafasi zilizo wazi kwa sasa"
+
+msgid ""
+"New vacancies are published here as soon as they open. Please check back."
+msgstr ""
+"Nafasi mpya huchapishwa hapa mara zinapofunguliwa. Tafadhali angalia tena "
+"baadaye."
+
+msgid "Working with us"
+msgstr "Kufanya kazi nasi"
+
+msgid ""
+"We look for people who share our core values: professionalism, integrity, "
+"safety first and quality workmanship."
+msgstr ""
+"Tunatafuta watu wanaoshiriki maadili yetu ya msingi: weledi, uadilifu, "
+"usalama kwanza na ubora wa kazi."
+
+msgid "Electrical and plumbing technical roles"
+msgstr "Nafasi za kiufundi za umeme na mabomba"
+
+msgid "Projects in Kenya and Nigeria"
+msgstr "Miradi nchini Kenya na Nigeria"
+
+msgid "Safety-focused site culture"
+msgstr "Utamaduni wa kazi unaozingatia usalama"
+
+msgid "Apply by"
+msgstr "Tuma maombi kabla ya"
+
+msgid "About the role"
+msgstr "Kuhusu nafasi hii"
+
+msgid "Responsibilities"
+msgstr "Majukumu"
+
+msgid "Requirements"
+msgstr "Mahitaji"
+
+msgid "Apply for this position"
+msgstr "Omba nafasi hii"
+
+msgid "Submit application"
+msgstr "Tuma maombi"
+
+msgid "Applications closed"
+msgstr "Maombi yamefungwa"
+
+msgid "The deadline for this position has passed."
+msgstr "Muda wa mwisho wa nafasi hii umepita."
+
+msgid "See open positions"
+msgstr "Tazama nafasi zilizo wazi"
+
+msgid "Full-time"
+msgstr "Muda wote"
+
+msgid "Part-time"
+msgstr "Muda mfupi"
+
+msgid "Contract"
+msgstr "Mkataba"
+
+msgid "Internship"
+msgstr "Mafunzo kazini"
+
+msgid "Industrial attachment"
+msgstr "Mafunzo ya vitendo viwandani"
+
+msgid "Professional experience"
+msgstr "Uzoefu wa kikazi"
+
+msgid "Qualifications"
+msgstr "Sifa za kitaaluma"
+
+msgid "CV / résumé"
+msgstr "CV / wasifu"
+
+msgid "Cover letter"
+msgstr "Barua ya maombi"
+
+msgid "PDF, DOC or DOCX, max 10 MB."
+msgstr "PDF, DOC au DOCX, isizidi MB 10."
+
+msgid "Roles held, years in each and key responsibilities."
+msgstr "Nafasi ulizoshika, miaka katika kila moja na majukumu makuu."
+
+msgid "Certificates, diplomas, degrees and trade licences."
+msgstr "Vyeti, stashahada, shahada na leseni za ufundi."
+
+msgid ""
+"I consent to my personal data being processed for recruitment purposes, in "
+"line with the Privacy Policy."
+msgstr ""
+"Ninakubali taarifa zangu binafsi zichakatwe kwa madhumuni ya uajiri, kwa "
+"mujibu wa Sera ya Faragha."
+
+msgid "%(m)s min read"
+msgid_plural "%(m)s min read"
+msgstr[0] "Dakika %(m)s za kusoma"
+msgstr[1] "Dakika %(m)s za kusoma"
+
+msgid "Share"
+msgstr "Shiriki"
+
+msgid "Need a professional?"
+msgstr "Unahitaji mtaalamu?"
+
+msgid ""
+"Our technicians handle electrical, solar, plumbing and drainage work across "
+"Kenya."
+msgstr ""
+"Mafundi wetu hushughulikia kazi za umeme, sola, mabomba na mifereji kote "
+"Kenya."
+
+msgid "More tips"
+msgstr "Vidokezo zaidi"
+
+msgid "Practical electrical, solar, plumbing and drainage tips from %(name)s."
+msgstr ""
+"Vidokezo vya vitendo kuhusu umeme, sola, mabomba na mifereji kutoka "
+"%(name)s."
+
+msgid ""
+"Practical guidance on electrical safety, power, plumbing and drainage from "
+"our team."
+msgstr ""
+"Mwongozo wa vitendo kuhusu usalama wa umeme, nishati, mabomba na mifereji "
+"kutoka kwa timu yetu."
+
+msgid "Filter by topic"
+msgstr "Chuja kwa mada"
+
+msgid "All topics"
+msgstr "Mada zote"
+
+msgid "Pages"
+msgstr "Kurasa"
+
+msgid "Articles are on their way"
+msgstr "Makala zinakuja hivi karibuni"
+
+msgid "Our team is preparing practical tips. Meanwhile, ask us anything."
+msgstr "Timu yetu inaandaa vidokezo vya vitendo. Kwa sasa, tuulize chochote."
+
+msgid "Electrical"
+msgstr "Umeme"
+
+msgid "Power & solar"
+msgstr "Nishati na sola"
+
+msgid "Drainage"
+msgstr "Mifereji"
+
+msgid "Safety"
+msgstr "Usalama"
+
+msgid "Company news"
+msgstr "Habari za kampuni"
+
+msgid "Find a technician"
+msgstr "Tafuta fundi"
+
+msgid "Find a technician near you"
+msgstr "Tafuta fundi karibu nawe"
+
+msgid "Find an electrician near you"
+msgstr "Tafuta fundi umeme karibu nawe"
+
+msgid "Find a plumber near you"
+msgstr "Tafuta fundi bomba karibu nawe"
+
+msgid "Find an electrician"
+msgstr "Tafuta fundi umeme"
+
+msgid "Find a plumber"
+msgstr "Tafuta fundi bomba"
+
+msgid ""
+"Find a verified Kelhonic electrician or plumber near you in Kenya or "
+"Nigeria, see who is available now, and call or WhatsApp them directly."
+msgstr ""
+"Tafuta fundi umeme au fundi bomba wa Kelhonic aliyethibitishwa karibu nawe "
+"Kenya au Nigeria, ona aliye tayari sasa, kisha mpigie simu au mwandikie "
+"WhatsApp moja kwa moja."
+
+msgid "Need an electrician or plumber today?"
+msgstr "Unahitaji fundi umeme au fundi bomba leo?"
+
+msgid ""
+"See verified Kelhonic technicians near you, who is free right now, and call "
+"or WhatsApp them directly."
+msgstr ""
+"Ona mafundi wa Kelhonic waliothibitishwa karibu nawe, aliye huru sasa hivi, "
+"kisha mpigie simu au mwandikie WhatsApp moja kwa moja."
+
+msgid "Who do you need?"
+msgstr "Unamhitaji nani?"
+
+msgid "Type of technician"
+msgstr "Aina ya fundi"
+
+msgid "Electrician"
+msgstr "Fundi umeme"
+
+msgid "Plumber"
+msgstr "Fundi bomba"
+
+msgid "Electrician & plumber"
+msgstr "Fundi umeme na bomba"
+
+msgid "Verified Kelhonic employee"
+msgstr "Mfanyakazi wa Kelhonic aliyethibitishwa"
+
+msgid "%(d)s km away"
+msgstr "km %(d)s kutoka hapa"
+
+msgid "Available"
+msgstr "Yupo tayari"
+
+msgid "Busy"
+msgstr "Ana kazi"
+
+msgid "Offline"
+msgstr "Hapatikani"
+
+msgid "Call %(name)s"
+msgstr "Piga %(name)s"
+
+msgid "Call"
+msgstr "Piga"
+
+msgid "WhatsApp %(name)s"
+msgstr "Mwandikie %(name)s WhatsApp"
+
+msgid "Use my location"
+msgstr "Tumia mahali nilipo"
+
+msgid "State"
+msgstr "Jimbo"
+
+msgid "County"
+msgstr "Kaunti"
+
+msgid "Choose county"
+msgstr "Chagua kaunti"
+
+msgid "Choose state"
+msgstr "Chagua jimbo"
+
+msgid "Town or neighbourhood"
+msgstr "Mji au mtaa"
+
+msgid "Choose town or neighbourhood"
+msgstr "Chagua mji au mtaa"
+
+msgid "Or type a town"
+msgstr "Au andika jina la mji"
+
+msgid "Or type a town, e.g. Kitengela"
+msgstr "Au andika mji, mf. Kitengela"
+
+msgid "Distance"
+msgstr "Umbali"
+
+msgid "%(r)s km"
+msgstr "km %(r)s"
+
+msgid "Availability"
+msgstr "Upatikanaji"
+
+msgid "Everyone"
+msgstr "Wote"
+
+msgid "Available now"
+msgstr "Walio tayari sasa"
+
+msgid "Show technicians"
+msgstr "Onyesha mafundi"
+
+msgid "%(n)s Kelhonic technician"
+msgid_plural "%(n)s Kelhonic technicians"
+msgstr[0] "Fundi %(n)s wa Kelhonic"
+msgstr[1] "Mafundi %(n)s wa Kelhonic"
+
+msgid "near %(place_label)s"
+msgstr "karibu na %(place_label)s"
+
+msgid "your location"
+msgstr "mahali ulipo"
+
+msgid "No technicians found"
+msgstr "Hakuna mafundi waliopatikana"
+
+msgid "%(n)s available now"
+msgid_plural "%(n)s available now"
+msgstr[0] "%(n)s yupo tayari sasa"
+msgstr[1] "%(n)s wapo tayari sasa"
+
+msgid "Positions on the map are approximate."
+msgstr "Maeneo kwenye ramani ni ya makadirio."
+
+msgid "View"
+msgstr "Muonekano"
+
+msgid "List"
+msgstr "Orodha"
+
+msgid "Map"
+msgstr "Ramani"
+
+msgid "Map of nearby technicians"
+msgstr "Ramani ya mafundi walio karibu"
+
+msgid "View profile"
+msgstr "Tazama wasifu"
+
+msgid "km away"
+msgstr "km kutoka hapa"
+
+msgid "You are here"
+msgstr "Uko hapa"
+
+msgid "No Kelhonic plumber covers this area yet"
+msgstr "Bado hakuna fundi bomba wa Kelhonic katika eneo hili"
+
+msgid "No Kelhonic electrician covers this area yet"
+msgstr "Bado hakuna fundi umeme wa Kelhonic katika eneo hili"
+
+msgid "No Kelhonic technician covers this area yet"
+msgstr "Bado hakuna fundi wa Kelhonic katika eneo hili"
+
+msgid ""
+"We are growing our team across Kenya and Nigeria. Our office can still "
+"arrange a visit or advise you."
+msgstr ""
+"Tunaongeza timu yetu kote Kenya na Nigeria. Ofisi yetu bado inaweza kupanga "
+"ziara au kukushauri."
+
+msgid "Request a visit"
+msgstr "Omba ziara"
+
+msgid "WhatsApp our office"
+msgstr "Iandikie ofisi yetu WhatsApp"
+
+msgid "Call our office"
+msgstr "Piga simu ofisini kwetu"
+
+msgid "Search a wider area"
+msgstr "Tafuta eneo pana zaidi"
+
+msgid "Choose"
+msgstr "Chagua"
+
+msgid "Electrician or plumber, and where you are."
+msgstr "Fundi umeme au fundi bomba, na mahali ulipo."
+
+msgid "See who's free"
+msgstr "Ona aliye huru"
+
+msgid "Verified Kelhonic staff near you, with live availability."
+msgstr ""
+"Wafanyakazi wa Kelhonic waliothibitishwa karibu nawe, pamoja na hali yao ya "
+"sasa."
+
+msgid "Call or WhatsApp"
+msgstr "Piga simu au WhatsApp"
+
+msgid "Talk to the technician directly. No sign-up needed."
+msgstr "Zungumza na fundi moja kwa moja. Huhitaji kujisajili."
+
+msgid "Pay Kelhonic, not cash"
+msgstr "Lipa Kelhonic, si pesa taslimu"
+
+msgid "You get an official payment link and receipt."
+msgstr "Unapata kiungo rasmi cha malipo na risiti."
+
+msgid "How Kelhonic protects you"
+msgstr "Jinsi Kelhonic inavyokulinda"
+
+msgid "Every technician here is employed and verified by Kelhonic."
+msgstr "Kila fundi hapa ameajiriwa na kuthibitishwa na Kelhonic."
+
+msgid ""
+"Never pay a technician in cash or to a personal number. Pay only through "
+"Kelhonic's official payment link."
+msgstr ""
+"Usimlipe fundi pesa taslimu wala kwa namba yake binafsi. Lipa tu kupitia "
+"kiungo rasmi cha malipo cha Kelhonic."
+
+msgid "Check a receipt is genuine"
+msgstr "Hakiki kama risiti ni halali"
+
+msgid "Report a payment request"
+msgstr "Ripoti ombi la malipo"
+
+msgid ""
+"Hello %(name)s, I found you on Kelhonic's Find a Technician page. I need "
+"help with a job."
+msgstr ""
+"Habari %(name)s, nimekupata kwenye ukurasa wa Tafuta Fundi wa Kelhonic. "
+"Nahitaji msaada na kazi."
+
+msgid ""
+"%(name)s is a verified Kelhonic technician. See availability and call or "
+"WhatsApp directly."
+msgstr ""
+"%(name)s ni fundi wa Kelhonic aliyethibitishwa. Ona upatikanaji wake na "
+"mpigie simu au mwandikie WhatsApp moja kwa moja."
+
+msgid "Back to results"
+msgstr "Rudi kwenye matokeo"
+
+msgid "Photo of %(name)s"
+msgstr "Picha ya %(name)s"
+
+msgid "Call now"
+msgstr "Piga sasa"
+
+msgid "Not taking new work right now. You can still leave a message."
+msgstr "Hachukui kazi mpya kwa sasa. Bado unaweza kuacha ujumbe."
+
+msgid "About"
+msgstr "Kuhusu"
+
+msgid "Areas covered"
+msgstr "Maeneo anayohudumia"
+
+msgid "Travels up to %(r)s km"
+msgstr "Husafiri hadi km %(r)s"
+
+msgid "Reviews from paid Kelhonic jobs"
+msgstr "Maoni kutoka kazi za Kelhonic zilizolipwa"
+
+msgid "%(r)s out of 5"
+msgstr "%(r)s kati ya 5"
+
+msgid "%(n)s review"
+msgid_plural "%(n)s reviews"
+msgstr[0] "Maoni %(n)s"
+msgstr[1] "Maoni %(n)s"
+
+msgid "%(n)s year of experience"
+msgid_plural "%(n)s years of experience"
+msgstr[0] "Uzoefu wa mwaka %(n)s"
+msgstr[1] "Uzoefu wa miaka %(n)s"
+
+msgid "How paying works"
+msgstr "Jinsi malipo yanavyofanya kazi"
+
+msgid "Call or WhatsApp and describe the job."
+msgstr "Piga simu au WhatsApp na ueleze kazi."
+
+msgid "The technician assesses it and sends the price to Kelhonic."
+msgstr "Fundi anaitathmini na kutuma bei kwa Kelhonic."
+
+msgid "Kelhonic approves it and sends you an official payment link."
+msgstr "Kelhonic inaidhinisha na kukutumia kiungo rasmi cha malipo."
+
+msgid "You pay Kelhonic online and get a receipt right away."
+msgstr "Unalipa Kelhonic mtandaoni na kupata risiti papo hapo."
+
+msgid "Work starts once your payment is confirmed."
+msgstr "Kazi inaanza malipo yako yakithibitishwa."
+
+msgid ""
+"Never pay a technician in cash or to a personal M-Pesa or bank account. If "
+"you're asked to, please tell us."
+msgstr ""
+"Usimlipe fundi pesa taslimu wala kwa M-Pesa au akaunti yake binafsi ya "
+"benki. Ukiombwa kufanya hivyo, tafadhali tuambie."
+
+msgid "Check a receipt"
+msgstr "Hakiki risiti"
+
+msgid "Confirm that a Kelhonic Power & Plumbing receipt is genuine."
+msgstr "Thibitisha kwamba risiti ya Kelhonic Power & Plumbing ni halali."
+
+msgid "Is this receipt genuine?"
+msgstr "Je, risiti hii ni halali?"
+
+msgid ""
+"Enter the receipt number (it starts with KPP-PAY) or scan the QR code on the"
+" receipt."
+msgstr ""
+"Weka namba ya risiti (inaanza na KPP-PAY) au skani msimbo wa QR ulio kwenye "
+"risiti."
+
+msgid "Receipt number"
+msgstr "Namba ya risiti"
+
+msgid "Amount on the receipt (optional)"
+msgstr "Kiasi kilicho kwenye risiti (si lazima)"
+
+msgid "Check receipt"
+msgstr "Hakiki risiti"
+
+msgid "Genuine Kelhonic receipt"
+msgstr "Risiti halali ya Kelhonic"
+
+msgid "Receipt"
+msgstr "Risiti"
+
+msgid "Amount"
+msgstr "Kiasi"
+
+msgid "Date"
+msgstr "Tarehe"
+
+msgid "Invoice"
+msgstr "Ankara"
+
+msgid "Paid by"
+msgstr "Imelipwa na"
+
+msgid "The amount doesn't match our records"
+msgstr "Kiasi hakilingani na kumbukumbu zetu"
+
+msgid "We can't find this receipt"
+msgstr "Hatuwezi kupata risiti hii"
+
+msgid ""
+"Don't rely on this receipt. Please contact Kelhonic before paying anything "
+"else or starting any work. Our team has been alerted."
+msgstr ""
+"Usiitegemee risiti hii. Tafadhali wasiliana na Kelhonic kabla ya kulipa "
+"chochote kingine au kuanza kazi yoyote. Timu yetu imearifiwa."
+
+msgid "Report it"
+msgstr "Iripoti"
+
+msgid ""
+"Kelhonic receipts are only issued after payment reaches the company through "
+"an invoice or official payment link."
+msgstr ""
+"Risiti za Kelhonic hutolewa tu baada ya malipo kufika kwa kampuni kupitia "
+"ankara au kiungo rasmi cha malipo."
+
+msgid "Were you asked to pay a technician directly? Tell us."
+msgstr "Uliombwa kumlipa fundi moja kwa moja? Tuambie."
+
+msgid "Too many checks from your network. Please try again later."
+msgstr ""
+"Ukaguzi mwingi mno kutoka kwenye mtandao wako. Tafadhali jaribu tena "
+"baadaye."
+
+msgid ""
+"Kelhonic technicians must never collect money for official jobs. If someone "
+"asked you to pay them directly, or anything about a payment worries you, "
+"tell management here. Reports go straight to the directors."
+msgstr ""
+"Mafundi wa Kelhonic hawaruhusiwi kamwe kupokea pesa kwa kazi rasmi. Ikiwa "
+"mtu alikuomba umlipe moja kwa moja, au jambo lolote kuhusu malipo linakutia "
+"wasiwasi, waambie wasimamizi hapa. Ripoti huenda moja kwa moja kwa "
+"wakurugenzi."
+
+msgid "Send report"
+msgstr "Tuma ripoti"
+
+msgid "Your name"
+msgstr "Jina lako"
+
+msgid "Your phone number"
+msgstr "Namba yako ya simu"
+
+msgid "Technician's name (if known)"
+msgstr "Jina la fundi (kama unalijua)"
+
+msgid "Amount asked for (if any)"
+msgstr "Kiasi kilichoombwa (kama kipo)"
+
+msgid "What happened?"
+msgstr "Nini kilitokea?"
+
+msgid "Too many reports from your network. Please call us instead."
+msgstr ""
+"Ripoti nyingi mno kutoka kwenye mtandao wako. Tafadhali tupigie simu badala "
+"yake."
+
+msgid "Thank you. Your report %(ref)s has reached Kelhonic management."
+msgstr "Asante. Ripoti yako %(ref)s imefika kwa wasimamizi wa Kelhonic."
+
+msgid "Rate your technician"
+msgstr "Mpe fundi wako alama"
+
+msgid "How did %(name)s do?"
+msgstr "%(name)s alifanyaje kazi?"
+
+msgid "Job %(ref)s"
+msgstr "Kazi %(ref)s"
+
+msgid "Thank you for your review."
+msgstr "Asante kwa maoni yako."
+
+msgid "This job can be reviewed once it is paid and completed."
+msgstr "Kazi hii inaweza kupewa maoni baada ya kulipwa na kukamilika."
+
+msgid "Your rating"
+msgstr "Alama yako"
+
+msgid "Your first name"
+msgstr "Jina lako la kwanza"
+
+msgid "Comments (optional)"
+msgstr "Maoni (si lazima)"
+
+msgid "Send review"
+msgstr "Tuma maoni"
+
+msgid "Please try again later."
+msgstr "Tafadhali jaribu tena baadaye."
+
+msgid "Get the Kelhonic app"
+msgstr "Pata programu ya Kelhonic"
+
+msgid "Find a technician in one tap, even on a slow connection."
+msgstr "Tafuta fundi kwa kugusa mara moja, hata mtandao ukiwa wa polepole."
+
+msgid "Tap the Share button, then 'Add to Home Screen'."
+msgstr "Gusa kitufe cha Shiriki, kisha 'Add to Home Screen'."
+
+msgid "Install"
+msgstr "Sakinisha"
+
+msgid "Page not found"
+msgstr "Ukurasa haukupatikana"
+
+msgid "This page could not be found"
+msgstr "Ukurasa huu haukupatikana"
+
+msgid ""
+"The link may be out of date, or the page may have moved. Use the links below"
+" to continue."
+msgstr ""
+"Huenda kiungo kimepitwa na wakati au ukurasa umehamishwa. Tumia viungo "
+"vilivyo hapa chini kuendelea."
+
+msgid "Go to the homepage"
+msgstr "Nenda ukurasa wa nyumbani"
+
+msgid "View services"
+msgstr "Tazama huduma"
+
+msgid "Request not understood"
+msgstr "Ombi halikueleweka"
+
+msgid "We couldn't process that request"
+msgstr "Hatukuweza kushughulikia ombi hilo"
+
+msgid ""
+"The page may have been open for too long, or the link was incomplete. Please"
+" go back and try again."
+msgstr ""
+"Huenda ukurasa ulikaa wazi muda mrefu sana, au kiungo hakikukamilika. "
+"Tafadhali rudi nyuma ujaribu tena."
+
+msgid "Kelhonic Assistant"
+msgstr "Msaidizi wa Kelhonic"
+
+msgid "Automated help, any time"
+msgstr "Msaada wa kiotomatiki, wakati wowote"
+
+msgid "Start over"
+msgstr "Anza upya"
+
+msgid "Conversation"
+msgstr "Mazungumzo"
+
+msgid "Type your message"
+msgstr "Andika ujumbe wako"
+
+msgid "Type your question…"
+msgstr "Andika swali lako…"
+
+msgid "Send"
+msgstr "Tuma"
+
+msgid ""
+"Automated assistant. Never share card numbers, PINs or passwords in chat."
+msgstr ""
+"Msaidizi wa kiotomatiki. Usishiriki kamwe nambari za kadi, PIN au nywila "
+"kwenye mazungumzo."
+
+msgid "Open the chat assistant"
+msgstr "Fungua msaidizi wa mazungumzo"
+
+msgid "Ask us"
+msgstr "Tuulize"
+
+msgid "Request a call back"
+msgstr "Omba tukupigie"
+
+msgid ""
+"Leave your number and one of our advisors will call you. No charge, no "
+"obligation."
+msgstr ""
+"Acha nambari yako na mmoja wa washauri wetu atakupigia. Bila malipo, bila "
+"sharti."
+
+msgid ""
+"Leave your number and a Kelhonic advisor will call you back about "
+"electrical, power, plumbing or drainage work."
+msgstr ""
+"Acha nambari yako na mshauri wa Kelhonic atakupigia kuhusu kazi za umeme, "
+"nishati, mabomba au mifereji."
+
+msgid "Phone number"
+msgstr "Nambari ya simu"
+
+msgid "Email (optional)"
+msgstr "Barua pepe (si lazima)"
+
+msgid "Town or area (optional)"
+msgstr "Mji au eneo (si lazima)"
+
+msgid "What is it about?"
+msgstr "Ni kuhusu nini?"
+
+msgid "When should we call?"
+msgstr "Tukupigie lini?"
+
+msgid "Anything we should know before we call? (optional)"
+msgstr "Kuna jambo tunalopaswa kujua kabla ya kukupigia? (si lazima)"
+
+msgid "A quote for new work"
+msgstr "Nukuu ya kazi mpya"
+
+msgid "A fault or repair"
+msgstr "Hitilafu au matengenezo"
+
+msgid "Booking a technician"
+msgstr "Kumpata fundi"
+
+msgid "An invoice or payment"
+msgstr "Ankara au malipo"
+
+msgid "An ongoing project"
+msgstr "Mradi unaoendelea"
+
+msgid "A complaint"
+msgstr "Malalamiko"
+
+msgid "As soon as possible"
+msgstr "Haraka iwezekanavyo"
+
+msgid "Morning (8am to 12pm)"
+msgstr "Asubuhi (saa 2 hadi saa 6)"
+
+msgid "Afternoon (12pm to 5pm)"
+msgstr "Mchana (saa 6 hadi saa 11 jioni)"
+
+msgid "Choose one"
+msgstr "Chagua moja"
+
+msgid "I agree that Kelhonic may call me about this request."
+msgstr "Nakubali Kelhonic inipigie kuhusu ombi hili."
+
+msgid "Please enter a valid phone number, e.g. +254 712 345 678."
+msgstr "Tafadhali weka nambari sahihi ya simu, mfano +254 712 345 678."
+
+msgid "Please enter your name."
+msgstr "Tafadhali weka jina lako."
+
+msgid "Add your email if you'd like a confirmation."
+msgstr "Weka barua pepe yako ukitaka uthibitisho."
+
+msgid "Call me back"
+msgstr "Nipigie"
+
+msgid "Prefer to call us now?"
+msgstr "Ungependa kutupigia sasa?"
+
+msgid "Our team is available now"
+msgstr "Timu yetu inapatikana sasa"
+
+msgid ""
+"We're closed right now. Leave your number and we'll call you when we open."
+msgstr "Tumefunga sasa hivi. Acha nambari yako nasi tutakupigia tukifungua."
+
+msgid "Emergency?"
+msgstr "Dharura?"
+
+msgid ""
+"If anyone is hurt, or there is fire, smoke, sparking or a gas smell, make "
+"the area safe if you can and call emergency services first: Kenya 999 or "
+"112, Nigeria 112."
+msgstr ""
+"Kama mtu ameumia, au kuna moto, moshi, cheche au harufu ya gesi, fanya eneo "
+"kuwa salama ukiweza na upige simu ya dharura kwanza: Kenya 999 au 112, "
+"Nigeria 112."
+
+msgid ""
+"Too many requests from your network. Please try again later, or call us."
+msgstr ""
+"Maombi mengi kutoka kwa mtandao wako. Tafadhali jaribu tena baadaye, au "
+"tupigie."
+
+msgid "We'll call you back"
+msgstr "Tutakupigia"
+
+msgid "Thank you. We'll call you back."
+msgstr "Asante. Tutakupigia."
+
+msgid "We'll call <strong>%(phone)s</strong>. Please keep your phone nearby."
+msgstr "Tutapiga <strong>%(phone)s</strong>. Tafadhali weka simu yako karibu."
+
+msgid "Or ask us to call you"
+msgstr "Au tuombe tukupigie"
+
+msgid "Talk to our team"
+msgstr "Ongea na timu yetu"
+
+msgid "Call Kenya"
+msgstr "Piga Kenya"
+
+msgid "Ask us to call you back"
+msgstr "Omba tukupigie"
+
+msgid "Leave your number. Free, no obligation."
+msgstr "Acha nambari yako. Bila malipo, bila sharti."
+
+msgid ""
+"Emergency? Make the area safe and call 999 or 112 (Kenya), 112 (Nigeria)."
+msgstr ""
+"Dharura? Fanya eneo kuwa salama na upige 999 au 112 (Kenya), 112 (Nigeria)."
+
+msgid "Call us"
+msgstr "Tupigie"
+
+msgid "Request a maintenance plan"
+msgstr "Omba mpango wa matengenezo"
+
+msgid "Send my request"
+msgstr "Tuma ombi langu"
+
+msgid ""
+"Nothing is charged now. We call you to agree the first visit, then issue the"
+" yearly invoice."
+msgstr ""
+"Hakuna malipo sasa. Tutakupigia kukubaliana ziara ya kwanza, kisha tutatoa "
+"ankara ya mwaka."
+
+msgid "a year"
+msgstr "kwa mwaka"
+
+msgid "All payments go to Kelhonic only. Never pay a technician directly."
+msgstr ""
+"Malipo yote hufanywa kwa Kelhonic pekee. Usimlipe fundi moja kwa moja."
+
+msgid "%(n)s visit a year"
+msgid_plural "%(n)s visits a year"
+msgstr[0] "Ziara %(n)s kwa mwaka"
+msgstr[1] "Ziara %(n)s kwa mwaka"
+
+msgid "Maintenance plans"
+msgstr "Mipango ya matengenezo"
+
+msgid ""
+"Scheduled electrical and plumbing check-ups by verified Kelhonic "
+"technicians, billed once a year."
+msgstr ""
+"Ukaguzi wa umeme na mabomba uliopangwa na mafundi waliothibitishwa wa "
+"Kelhonic, hulipwa mara moja kwa mwaka."
+
+msgid ""
+"Regular check-ups by verified technicians, so small faults are found before "
+"they become emergencies."
+msgstr ""
+"Ukaguzi wa mara kwa mara na mafundi waliothibitishwa, ili hitilafu ndogo "
+"zigunduliwe kabla hazijawa dharura."
+
+msgid "Electrical and plumbing"
+msgstr "Umeme na mabomba"
+
+msgid "Request this plan"
+msgstr "Omba mpango huu"
+
+msgid ""
+"Maintenance plans are not available in this country yet. Call us and we'll "
+"arrange regular visits for you."
+msgstr ""
+"Mipango ya matengenezo bado haipatikani katika nchi hii. Tupigie na "
+"tutakupangia ziara za mara kwa mara."
+
+msgid "How it works"
+msgstr "Jinsi inavyofanya kazi"
+
+msgid ""
+"Request a plan and we call you to agree the first visit. Your yearly invoice"
+" is issued when the plan starts, and you pay Kelhonic through the secure "
+"payment link."
+msgstr ""
+"Omba mpango na tutakupigia kukubaliana ziara ya kwanza. Ankara yako ya mwaka"
+" hutolewa mpango unapoanza, na unalipa Kelhonic kupitia kiungo salama cha "
+"malipo."
+
+msgid "Each visit"
+msgstr "Kila ziara"
+
+msgid ""
+"A verified technician inspects, tests and reports. You receive a digital job"
+" card to follow the visit and sign it off when you're satisfied."
+msgstr ""
+"Fundi aliyethibitishwa hukagua, hupima na kutoa ripoti. Unapokea kadi ya "
+"kazi ya kidijitali kufuatilia ziara na kuithibitisha ukiridhika."
+
+msgid "Repairs"
+msgstr "Marekebisho"
+
+msgid ""
+"If a visit finds a fault that needs parts or extra work, we send you a "
+"quotation first. Nothing is done without your approval."
+msgstr ""
+"Ziara ikigundua hitilafu inayohitaji vipuri au kazi zaidi, tunakutumia nukuu"
+" kwanza. Hakuna kinachofanywa bila idhini yako."
+
+msgid "Track my request"
+msgstr "Fuatilia ombi langu"
+
+msgid "Enter the reference we sent you and the phone number you gave us."
+msgstr ""
+"Weka nambari ya kumbukumbu tuliyokutumia na nambari ya simu uliyotupa."
+
+msgid "Check status"
+msgstr "Angalia hali"
+
+msgid ""
+"Works for quote requests, call-backs, technician jobs, warranty claims and "
+"maintenance plans."
+msgstr ""
+"Inafanya kazi kwa maombi ya nukuu, maombi ya kupigiwa simu, kazi za mafundi,"
+" madai ya dhamana na mipango ya matengenezo."
+
+msgid "Last updated %(d)s"
+msgstr "Ilisasishwa %(d)s"
+
+msgid "Open the job card"
+msgstr "Fungua kadi ya kazi"
+
+msgid ""
+"We couldn't find a request with that reference and phone number. Check both "
+"and try again, or call us."
+msgstr ""
+"Hatukupata ombi lenye nambari hiyo ya kumbukumbu na simu. Kagua zote mbili "
+"ujaribu tena, au utupigie."
+
+msgid "%(n)s job done"
+msgid_plural "%(n)s jobs done"
+msgstr[0] "Kazi %(n)s imekamilika"
+msgstr[1] "Kazi %(n)s zimekamilika"
+
+msgid "Skill"
+msgstr "Ujuzi"
+
+msgid "Any skill"
+msgstr "Ujuzi wowote"
+
+msgid "Sort by"
+msgstr "Panga kwa"
+
+msgid "Nearest"
+msgstr "Walio karibu zaidi"
+
+msgid "Top rated"
+msgstr "Waliokadiriwa juu"
+
+msgid "Most jobs done"
+msgstr "Waliokamilisha kazi nyingi"
+
+msgid "Job card %(ref)s"
+msgstr "Kadi ya kazi %(ref)s"
+
+msgid "Kelhonic job card"
+msgstr "Kadi ya kazi ya Kelhonic"
+
+msgid "Electrical work"
+msgstr "Kazi ya umeme"
+
+msgid "Plumbing work"
+msgstr "Kazi ya mabomba"
+
+msgid "Progress"
+msgstr "Maendeleo"
+
+msgid "This job has been closed. Please contact us if you still need help."
+msgstr ""
+"Kazi hii imefungwa. Tafadhali wasiliana nasi ikiwa bado unahitaji msaada."
+
+msgid "Approve the price"
+msgstr "Idhinisha bei"
+
+msgid "I accept this price"
+msgstr "Nakubali bei hii"
+
+msgid "Pay Kelhonic securely"
+msgstr "Lipa Kelhonic kwa usalama"
+
+msgid ""
+"Invoice %(inv)s: %(cur)s %(total)s. Pay only through this link. Our "
+"technicians never collect cash or mobile money."
+msgstr ""
+"Ankara %(inv)s: %(cur)s %(total)s. Lipa kupitia kiungo hiki pekee. Mafundi "
+"wetu kamwe hawapokei pesa taslimu wala pesa za simu."
+
+msgid "Pay now"
+msgstr "Lipa sasa"
+
+msgid "Paid in full on %(d)s. Thank you."
+msgstr "Imelipwa kikamilifu tarehe %(d)s. Asante."
+
+msgid "Is the work done to your satisfaction?"
+msgstr "Je, kazi imefanywa kwa kuridhisha kwako?"
+
+msgid "Photo of the finished work"
+msgstr "Picha ya kazi iliyokamilika"
+
+msgid "Yes, confirm the work is done"
+msgstr "Ndiyo, thibitisha kazi imekamilika"
+
+msgid "Confirmed by %(name)s on %(d)s."
+msgstr "Imethibitishwa na %(name)s tarehe %(d)s."
+
+msgid "How did we do?"
+msgstr "Tumefanyaje?"
+
+msgid "Your review helps other customers and our team."
+msgstr "Maoni yako yanasaidia wateja wengine na timu yetu."
+
+msgid "Leave a review"
+msgstr "Acha maoni"
+
+msgid "Progress photo"
+msgstr "Picha ya maendeleo"
+
+msgid "Updates from your technician will appear here."
+msgstr "Taarifa kutoka kwa fundi wako zitaonekana hapa."
+
+msgid "Problem with the work? Claim under warranty"
+msgstr "Tatizo na kazi? Dai chini ya dhamana"
+
+msgid "Something not right? Tell us"
+msgstr "Kuna kitu si sawa? Tuambie"
+
+msgid "Send to the Kelhonic office"
+msgstr "Tuma kwa ofisi ya Kelhonic"
+
+msgid "Your technician"
+msgstr "Fundi wako"
+
+msgid "Visit: %(d)s"
+msgstr "Ziara: %(d)s"
+
+msgid "Job details"
+msgstr "Maelezo ya kazi"
+
+msgid "Customer"
+msgstr "Mteja"
+
+msgid "Requested"
+msgstr "Imeombwa"
+
+msgid "Warranty"
+msgstr "Dhamana"
+
+msgid "until %(d)s"
+msgstr "hadi %(d)s"
+
+msgid ""
+"All payments go to Kelhonic only. If anyone asks you to pay them directly, "
+"please"
+msgstr ""
+"Malipo yote hufanywa kwa Kelhonic pekee. Mtu yeyote akikuomba umlipe moja "
+"kwa moja, tafadhali"
+
+msgid "report it"
+msgstr "ripoti"
+
+msgid "Print or save as PDF"
+msgstr "Chapisha au hifadhi kama PDF"
+
+msgid "Book again"
+msgstr "Weka nafasi tena"
+
+msgid "%(n)s month on workmanship"
+msgid_plural "%(n)s months on workmanship"
+msgstr[0] "Mwezi %(n)s wa dhamana ya kazi"
+msgstr[1] "Miezi %(n)s ya dhamana ya kazi"
+
+msgid "Checked by Kelhonic"
+msgstr "Imekaguliwa na Kelhonic"
+
+msgid "Valid until %(d)s"
+msgstr "Halali hadi %(d)s"
+
+msgid "Checked %(d)s"
+msgstr "Imekaguliwa %(d)s"
+
+msgid "Skills"
+msgstr "Ujuzi"
+
+msgid "%(n)s Kelhonic job completed"
+msgid_plural "%(n)s Kelhonic jobs completed"
+msgstr[0] "Kazi %(n)s ya Kelhonic imekamilika"
+msgstr[1] "Kazi %(n)s za Kelhonic zimekamilika"
+
+msgid "Show map"
+msgstr "Onyesha ramani"
+
+msgid "Open in Google Maps"
+msgstr "Fungua kwenye Google Maps"
+
+msgid ""
+"The map is provided by Google, which may set its own cookies when it loads."
+msgstr ""
+"Ramani hutolewa na Google, ambayo inaweza kuweka vidakuzi vyake inapopakia."
+
+msgid "Areas we serve"
+msgstr "Maeneo tunayohudumia"
+
+msgid ""
+"Towns where verified Kelhonic electricians and plumbers work in Kenya and "
+"Nigeria."
+msgstr ""
+"Miji ambapo mafundi umeme na mafundi bomba waliothibitishwa wa Kelhonic "
+"hufanya kazi nchini Kenya na Nigeria."
+
+msgid ""
+"Towns where verified Kelhonic technicians work today. Choose a town to see "
+"who is near and available."
+msgstr ""
+"Miji ambapo mafundi waliothibitishwa wa Kelhonic wanafanya kazi leo. Chagua "
+"mji kuona walio karibu na walio tayari."
+
+msgid "No towns listed yet. Our office can still arrange a visit."
+msgstr ""
+"Bado hakuna miji iliyoorodheshwa. Ofisi yetu bado inaweza kupanga ziara."
+
+msgid "Ask us to call you"
+msgstr "Tuombe tukupigie"
+
+msgid "About this area"
+msgstr "Kuhusu eneo hili"
+
+msgid "about {n} min away"
+msgstr "takriban dakika {n} kufika"
+
+msgid "{km} km by road"
+msgstr "km {km} kwa barabara"
+
+msgid "Location updated {t}"
+msgstr "Mahali palisasishwa {t}"
+
+msgid "Your technician arrived at {t}."
+msgstr "Fundi wako alifika saa {t}."
+
+msgid "Waiting for the technician’s phone to share a location…"
+msgstr "Inasubiri simu ya fundi ishiriki mahali…"
+
+msgid "Your technician has arrived"
+msgstr "Fundi wako amefika"
+
+msgid "Your technician is on the way"
+msgstr "Fundi wako yuko njiani"
+
+msgid "Your technician arrived at %(t)s."
+msgstr "Fundi wako alifika saa %(t)s."
+
+msgid "Map showing the technician and your site"
+msgstr "Ramani inayoonyesha fundi na eneo lako"
+
+msgid ""
+"Location is shared only while they travel to you and is deleted when they "
+"arrive. Times are estimates."
+msgstr ""
+"Mahali hushirikiwa tu wakati wanasafiri kuja kwako na hufutwa wanapofika. "
+"Muda ni makadirio."
+
+msgid "verified, available today"
+msgstr "waliothibitishwa, wanapatikana leo"
+
+msgid ""
+"Verified Kelhonic %(trades)s serving %(town)s, %(region)s. See who is "
+"available now, call or WhatsApp them, and pay safely through Kelhonic."
+msgstr ""
+"%(trades)s waliothibitishwa wa Kelhonic wanaohudumia %(town)s, %(region)s. "
+"Ona walio tayari sasa, wapigie au wa-WhatsApp, na ulipe kwa usalama kupitia "
+"Kelhonic."
+
+msgid "Near %(town)s"
+msgstr "Karibu na %(town)s"
+
+msgid ""
+"Positions are approximate. Call or WhatsApp a technician directly, or let us"
+" arrange the visit."
+msgstr ""
+"Maeneo ni ya kukadiria. Mpigie fundi au mtumie WhatsApp moja kwa moja, au "
+"tuache tupange ziara."
+
+msgid "See all %(n)s on the map"
+msgstr "Ona wote %(n)s kwenye ramani"
+
+msgid "See them on the map"
+msgstr "Waone kwenye ramani"
+
+msgid "What our %(trades)s do in %(town)s"
+msgstr "Kazi wanazofanya %(trades)s wetu katika %(town)s"
+
+msgid "Questions people ask"
+msgstr "Maswali ambayo watu huuliza"
+
+msgid "%(trades)s in nearby towns"
+msgstr "%(trades)s katika miji jirani"
+
+msgid "Plumbers in %(town)s"
+msgstr "Mafundi bomba katika %(town)s"
+
+msgid "Electricians in %(town)s"
+msgstr "Mafundi umeme katika %(town)s"
+
+msgid "%(n)s verified Kelhonic %(one)s covers %(town)s, %(region)s."
+msgid_plural "%(n)s verified Kelhonic %(many)s cover %(town)s, %(region)s."
+msgstr[0] ""
+"%(n)s %(one)s aliyethibitishwa wa Kelhonic anahudumia %(town)s, %(region)s."
+msgstr[1] ""
+"%(n)s %(many)s waliothibitishwa wa Kelhonic wanahudumia %(town)s, "
+"%(region)s."
+
+msgid "%(n)s is available right now."
+msgid_plural "%(n)s are available right now."
+msgstr[0] "%(n)s anapatikana sasa hivi."
+msgstr[1] "%(n)s wanapatikana sasa hivi."
+
+msgid "%(trade)s in %(town)s"
+msgstr "%(trade)s katika %(town)s"
+
+msgid "How quickly can a technician get to %(town)s?"
+msgstr "Fundi anaweza kufika %(town)s kwa haraka kiasi gani?"
+
+msgid ""
+"Technicians marked “Available now” can usually come the same day. Call or "
+"WhatsApp them from this page, or ask us to call you back."
+msgstr ""
+"Mafundi walioonyeshwa “Wanapatikana sasa” kwa kawaida wanaweza kuja siku "
+"hiyo hiyo. Wapigie au wa-WhatsApp kutoka ukurasa huu, au tuombe tukupigie."
+
+msgid "How much will the job cost?"
+msgstr "Kazi itagharimu kiasi gani?"
+
+msgid ""
+"The technician checks the job first and sends a price. Kelhonic's office "
+"approves it and sends you an invoice before work starts, so you know the "
+"full cost up front."
+msgstr ""
+"Fundi hukagua kazi kwanza na kutuma bei. Ofisi ya Kelhonic huidhinisha na "
+"kukutumia ankara kabla kazi kuanza, ili ujue gharama kamili mapema."
+
+msgid "How do I pay?"
+msgstr "Ninalipaje?"
+
+msgid ""
+"Only through your Kelhonic invoice or payment link: card, bank or mobile "
+"money. Our technicians never collect cash or mobile money directly."
+msgstr ""
+"Kupitia ankara yako ya Kelhonic au kiungo cha malipo pekee: kadi, benki au "
+"pesa za simu. Mafundi wetu kamwe hawapokei pesa taslimu wala pesa za simu "
+"moja kwa moja."
+
+msgid "Are the technicians verified?"
+msgstr "Je, mafundi wamethibitishwa?"
+
+msgid ""
+"Every technician listed is a Kelhonic employee whose identity and "
+"qualifications have been checked by our office."
+msgstr ""
+"Kila fundi aliyeorodheshwa ni mfanyakazi wa Kelhonic ambaye utambulisho na "
+"sifa zake zimekaguliwa na ofisi yetu."
+
+msgid "electrician"
+msgstr "fundi umeme"
+
+msgid "Electricians"
+msgstr "Mafundi umeme"
+
+msgid "plumber"
+msgstr "fundi bomba"
+
+msgid "Plumbers"
+msgstr "Mafundi bomba"
+
+msgid ""
+"Electrical, power, plumbing and drainage solutions across Kenya and Nigeria."
+msgstr ""
+"Huduma za umeme, nishati, mabomba na mifereji nchini Kenya na Nigeria."
+
+msgid "Get help"
+msgstr "Pata msaada"
+
+msgid "head office"
+msgstr "ofisi kuu"
+
+msgid "Privacy"
+msgstr "Faragha"
+
+msgid "Terms"
+msgstr "Masharti"
+
+msgid "Cookies"
+msgstr "Vidakuzi"
+
+msgid "Powered by"
+msgstr "Inaendeshwa na"
+
+msgid "Review us on Google"
+msgstr "Tupe maoni kwenye Google"
+
+msgid ""
+"Tell other people in your area about your experience, good or bad. It takes "
+"a minute."
+msgstr ""
+"Waeleze watu wa eneo lako jinsi huduma ilivyokuwa, iwe nzuri au mbaya. "
+"Inachukua dakika moja."
+
+msgid "Write a Google review"
+msgstr "Andika maoni kwenye Google"
+
+msgid "Would you also share it on Google?"
+msgstr "Je, ungependa pia kuyashiriki kwenye Google?"
+
+msgid ""
+"Whatever you thought of the work, a Google review helps people near you "
+"decide. It takes a minute."
+msgstr ""
+"Vyovyote ulivyoiona kazi, maoni yako kwenye Google huwasaidia watu walio "
+"karibu nawe kuamua. Inachukua dakika moja."
+
+msgid "Highest rated"
+msgstr "Waliokadiriwa juu zaidi"
+
+msgid "Refunds"
+msgstr "Kurejeshewa pesa"
+
+msgid "Your data"
+msgstr "Data yako"
+
+msgid "Your data: see, correct or delete it"
+msgstr "Data yako: iangalie, irekebishe au ifute"
+
+msgid ""
+"Ask Kelhonic for a copy of your personal data, or to correct or delete it. "
+"We confirm your email, then reply within the legal deadline."
+msgstr ""
+"Omba Kelhonic nakala ya data yako binafsi, au uombe irekebishwe au ifutwe. "
+"Tunathibitisha barua pepe yako, kisha tunajibu ndani ya muda wa kisheria."
+
+msgid "See, correct or delete the personal data we hold about you."
+msgstr "Angalia, rekebisha au futa data binafsi tuliyo nayo kukuhusu."
+
+msgid "Send request"
+msgstr "Tuma ombi"
+
+msgid ""
+"We email you a link. Open it to confirm the request is yours. This stops "
+"anyone asking about someone else's data."
+msgstr ""
+"Tunakutumia kiungo kwa barua pepe. Kifungue ili kuthibitisha kuwa ombi ni "
+"lako. Hii inazuia mtu yeyote kuomba data ya mtu mwingine."
+
+msgid ""
+"We reply within %(a)s days for a copy of your data and within %(d)s days for"
+" corrections, deletion or objections."
+msgstr ""
+"Tunajibu ndani ya siku %(a)s kwa nakala ya data yako na ndani ya siku %(d)s "
+"kwa marekebisho, kufuta au pingamizi."
+
+msgid "There's no charge."
+msgstr "Hakuna malipo."
+
+msgid ""
+"We can't delete invoices, receipts or quotations, because tax law requires "
+"us to keep them. We'll tell you exactly what we kept and why."
+msgstr ""
+"Hatuwezi kufuta ankara, risiti au nukuu za bei, kwa sababu sheria ya kodi "
+"inatutaka tuzihifadhi. Tutakueleza hasa tulichohifadhi na kwa nini."
+
+msgid ""
+"Not happy with our answer? You can complain to the Office of the Data "
+"Protection Commissioner (Kenya) or the Nigeria Data Protection Commission."
+msgstr ""
+"Hujaridhika na jibu letu? Unaweza kulalamika kwa Ofisi ya Kamishna wa Ulinzi"
+" wa Data (Kenya) au Tume ya Ulinzi wa Data ya Nigeria."
+
+msgid "Read our privacy policy"
+msgstr "Soma sera yetu ya faragha"
+
+msgid "Check your email"
+msgstr "Angalia barua pepe yako"
+
+msgid ""
+"We've sent you a link. Open it within 3 days to confirm your request. Our "
+"deadline to answer starts when you confirm."
+msgstr ""
+"Tumekutumia kiungo. Kifungue ndani ya siku 3 ili kuthibitisha ombi lako. "
+"Muda wetu wa kujibu unaanza ukithibitisha."
+
+msgid ""
+"No email? Check your spam folder, or contact us and mention 'data request'."
+msgstr ""
+"Hujapata barua pepe? Angalia folda ya barua taka, au wasiliana nasi na utaje"
+" 'ombi la data'."
+
+msgid "Request confirmed"
+msgstr "Ombi limethibitishwa"
+
+msgid "Link expired"
+msgstr "Kiungo kimeisha muda"
+
+msgid "Your request is confirmed"
+msgstr "Ombi lako limethibitishwa"
+
+msgid "Keep this reference:"
+msgstr "Hifadhi nambari hii ya kumbukumbu:"
+
+msgid "We'll reply by email by %(due)s."
+msgstr "Tutakujibu kwa barua pepe kufikia %(due)s."
+
+msgid "This link has expired"
+msgstr "Kiungo hiki kimeisha muda"
+
+msgid "Confirmation links work for 3 days. Please send your request again."
+msgstr ""
+"Viungo vya kuthibitisha hufanya kazi kwa siku 3. Tafadhali tuma ombi lako "
+"tena."
+
+msgid "Start again"
+msgstr "Anza upya"
+
+msgid "Email preferences"
+msgstr "Mapendeleo ya barua pepe"
+
+msgid "You're unsubscribed"
+msgstr "Umejiondoa"
+
+msgid ""
+"We won't send review requests to %(email)s again. You'll still get invoices,"
+" receipts, quotations and updates about your own jobs."
+msgstr ""
+"Hatutatuma tena maombi ya maoni kwa %(email)s. Bado utapokea ankara, risiti,"
+" nukuu za bei na taarifa kuhusu kazi zako."
+
+msgid "Unsubscribe from review requests?"
+msgstr "Ujiondoe kwenye maombi ya maoni?"
+
+msgid ""
+"After a job, we sometimes email %(email)s to ask how it went. You can stop "
+"these emails. Invoices, receipts and job updates will still be sent."
+msgstr ""
+"Baada ya kazi, wakati mwingine tunatuma barua pepe kwa %(email)s kuuliza "
+"ilivyokwenda. Unaweza kusimamisha barua pepe hizi. Ankara, risiti na taarifa"
+" za kazi bado zitatumwa."
+
+msgid "Unsubscribe"
+msgstr "Jiondoe"
+
+msgid "Company details"
+msgstr "Maelezo ya kampuni"
+
+msgid "Registered name"
+msgstr "Jina lililosajiliwa"
+
+msgid "Registration number"
+msgstr "Nambari ya usajili"
+
+msgid "KRA PIN"
+msgstr "PIN ya KRA"
+
+msgid "A member of %(parent)s."
+msgstr "Mwanachama wa %(parent)s."
+
+msgid "I am 18 or older."
+msgstr "Nina umri wa miaka 18 au zaidi."
+
+msgid "Please confirm you are 18 or older."
+msgstr "Tafadhali thibitisha kuwa una umri wa miaka 18 au zaidi."
+
+msgid "See a copy of my data"
+msgstr "Nione nakala ya data yangu"
+
+msgid "Correct my data"
+msgstr "Rekebisha data yangu"
+
+msgid "Delete my data"
+msgstr "Futa data yangu"
+
+msgid "Stop or limit how my data is used"
+msgstr "Simamisha au punguza jinsi data yangu inavyotumika"
+
+msgid "What would you like us to do?"
+msgstr "Ungependa tufanye nini?"
+
+msgid "Your full name"
+msgstr "Jina lako kamili"
+
+msgid "Your email address"
+msgstr "Barua pepe yako"
+
+msgid "Phone number we may have (optional)"
+msgstr "Nambari ya simu tunayoweza kuwa nayo (si lazima)"
+
+msgid "Details (optional)"
+msgstr "Maelezo (si lazima)"
+
+msgid "We'll send a link to this address to confirm it's you."
+msgstr "Tutatuma kiungo kwa anwani hii ili kuthibitisha kuwa ni wewe."
+
+msgid "Helps us find records where we only have your phone number."
+msgstr "Hutusaidia kupata kumbukumbu ambazo tuna nambari yako ya simu pekee."
+
+msgid ""
+"For corrections, tell us what's wrong. For other requests, anything that "
+"helps us find your records."
+msgstr ""
+"Kwa marekebisho, tueleze kilicho na kosa. Kwa maombi mengine, chochote "
+"kitakachotusaidia kupata kumbukumbu zako."
+
+msgid ""
+"This policy is written in English. If anything is unclear, call or email us "
+"and we will explain it in Kiswahili."
+msgstr ""
+"Sera hii imeandikwa kwa Kiingereza. Ikiwa kuna jambo lisiloeleweka, tupigie "
+"simu au tutumie barua pepe na tutakueleza kwa Kiswahili."
+
+msgid "Effective %(d)s."
+msgstr "Inaanza kutumika %(d)s."
+
+msgid "Last updated %(d)s."
+msgstr "Ilisasishwa mwisho %(d)s."
+
+msgid ""
+"Electrical, power, energy, plumbing and drainage work for homes, businesses,"
+" industry, schools, health facilities, hotels, builders and government."
+msgstr ""
+"Kazi za umeme, nishati, mabomba na mifereji kwa nyumba, biashara, viwanda, "
+"shule, vituo vya afya, hoteli, wajenzi na serikali."
+
+msgid ""
+"Call, email or visit Kelhonic Power & Plumbing in Nairobi or Maralal. Phone "
+"numbers for Kenya and Nigeria, office hours, directions and company details."
+msgstr ""
+"Piga simu, tuma barua pepe au tutembelee Nairobi au Maralal. Nambari za simu"
+" za Kenya na Nigeria, saa za kazi, maelekezo na maelezo ya kampuni."
+
+msgid ""
+"Answers to common questions about Kelhonic quotations, payments, warranties,"
+" maintenance plans and electrical, plumbing and power work."
+msgstr ""
+"Majibu ya maswali ya kawaida kuhusu nukuu za bei, malipo, dhamana, mipango "
+"ya matengenezo na kazi za umeme, mabomba na nishati za Kelhonic."
+
+msgid ""
+"Open jobs at Kelhonic Power & Plumbing for electricians, plumbers, engineers"
+" and office staff in Kenya and Nigeria. Apply online."
+msgstr ""
+"Nafasi za kazi Kelhonic Power & Plumbing kwa mafundi umeme, mafundi bomba, "
+"wahandisi na wafanyakazi wa ofisi nchini Kenya na Nigeria. Omba mtandaoni."
+
+msgid ""
+"how Kelhonic Power & Plumbing Solutions Limited handles this for customers "
+"in Kenya and Nigeria."
+msgstr ""
+"jinsi Kelhonic Power & Plumbing Solutions Limited inavyoshughulikia jambo "
+"hili kwa wateja nchini Kenya na Nigeria."
+
+msgid ""
+"Check the progress of your Kelhonic quote request, call-back, job or payment"
+" report using the reference we sent you."
+msgstr ""
+"Fuatilia hatua ya ombi lako la nukuu ya bei, simu ya kurudishwa, kazi au "
+"ripoti ya malipo kwa Kelhonic ukitumia nambari ya kumbukumbu tuliyokutumia."
+
+msgid ""
+"Asked to pay a Kelhonic technician in cash or to a personal number? Report "
+"it here so our finance team can check and follow up."
+msgstr ""
+"Umeombwa kumlipa fundi wa Kelhonic pesa taslimu au kwa nambari ya binafsi? "
+"Ripoti hapa ili timu yetu ya fedha iangalie na kufuatilia."

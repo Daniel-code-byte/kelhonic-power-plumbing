@@ -1,0 +1,12 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Technician</th><th>Trade</th><th>Service areas</th><th>Public</th><th>Status now</th><th></th>{% endblock %}
+{% block row %}
+<td><div class="d-flex align-items-center gap-2">{% if obj.public_photo %}<img src="{{ obj.public_photo.url }}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover">{% else %}<span class="d-avatar">{{ obj.initials }}</span>{% endif %}
+  <div><span class="d-cell-main">{{ obj.display_name }}</span><span class="d-cell-sub">{{ obj.employee.employee_number }} · {{ obj.call_phone }}</span></div></div></td>
+<td>{{ obj.get_profession_display }}</td>
+<td>{% for a in obj.areas.all %}{{ a.town.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-danger">None — not searchable</span>{% endfor %}</td>
+<td>{% if obj.is_public %}<span class="d-badge d-badge--ok">Visible</span>{% else %}<span class="d-badge d-badge--warn">Hidden</span><span class="d-cell-sub">{% if not obj.is_approved %}Not verified{% elif not obj.consent_given %}No consent{% elif not obj.is_listed %}Unlisted{% else %}Not active staff{% endif %}</span>{% endif %}
+  {% if not obj.public_photo %}<span class="d-cell-sub">No photo</span>{% endif %}</td>
+<td>{% badge obj.live_status obj.get_live_status_display %}</td>
+<td class="text-end">{% can "manage_network" as cm %}{% if cm %}<a class="btn btn-sm btn-d-ghost" href="{% url 'netdash:pro_edit' obj.public_id %}">Edit</a>{% endif %} <a class="btn btn-sm btn-d-ghost" href="{% url 'netdash:verification' obj.public_id %}">Verification{% with n=obj.pending_quals %}{% if n %} <span class="badge text-bg-warning">{{ n }}</span>{% endif %}{% endwith %}</a>{% if obj.is_public %} <a class="btn btn-sm btn-link" href="{{ obj.get_absolute_url }}" target="_blank" rel="noopener">Public page</a>{% endif %} {% include "dashboard/partials/_delete_btn.html" with obj=obj small=True %}</td>
+{% endblock %}

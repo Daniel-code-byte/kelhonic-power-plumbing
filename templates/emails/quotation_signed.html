@@ -1,0 +1,11 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ sig.signer_name }},</p>
+<p>Thank you. Quotation <strong>{{ quotation.number }}</strong> for <strong>{{ quotation.project_title }}</strong> has been signed and accepted. Your signed copy is attached.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;margin:16px 0;">
+<tr><td style="padding:9px 13px;background:#F5F7FA;width:40%;">Total</td><td style="padding:9px 13px;font-weight:bold;">{{ quotation.currency.symbol }} {{ quotation.grand_total|floatformat:2 }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Signed by</td><td style="padding:9px 13px;">{{ sig.signer_name }}{% if sig.signer_title %}, {{ sig.signer_title }}{% endif %}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Signed on</td><td style="padding:9px 13px;">{{ sig.signed_at|date:"j F Y, H:i" }}</td></tr></table>
+<p>Our team will contact you to schedule the work. If you didn't sign this quotation, please reply to this email straight away.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

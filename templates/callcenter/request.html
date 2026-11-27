@@ -1,0 +1,49 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "Request a call back" %}{% endblock %}
+{% block meta_description %}{% trans "Leave your number and a Kelhonic advisor will call you back about electrical, power, plumbing or drainage work." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="contact" heading=_("Request a call back") lead=_("Leave your number and one of our advisors will call you. No charge, no obligation.") crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="kp-callquick d-lg-none mb-4">
+          <p class="mb-2 fw-semibold">{% trans "Prefer to call us now?" %}</p>
+          <div class="d-flex flex-wrap gap-2">
+            {% if site.primary_phone %}<a class="btn btn-navy" href="{{ site.primary_phone|tel_link }}"><i class="bi bi-telephone-fill me-2" aria-hidden="true"></i>{{ site.primary_phone }}</a>{% endif %}
+            {% if site.whatsapp_number %}<a class="btn kp-whatsapp" href="{{ site.whatsapp_number|whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>WhatsApp</a>{% endif %}
+          </div>
+        </div>
+        <form method="post" class="kp-form-panel" novalidate data-submit-once>
+          {% csrf_token %}
+          {% include "partials/_honeypot.html" %}
+          <div class="row g-3">
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.full_name %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.country %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.location %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.topic %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.preferred_time %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.message %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.email %}<div class="form-text">{% trans "Add your email if you'd like a confirmation." %}</div></div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.consent %}</div>
+          </div>
+          <button type="submit" class="btn btn-navy mt-4" data-loading><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label"><i class="bi bi-telephone-inbound me-2" aria-hidden="true"></i>{% trans "Call me back" %}</span></button>
+        </form>
+      </div>
+      <div class="col-lg-5">
+        <div class="kp-office">
+          <h2 class="h3"><i class="bi bi-telephone" style="color:var(--kp-copper-dark)" aria-hidden="true"></i>{% trans "Prefer to call us now?" %}</h2>
+          <p class="mb-2">{% if open_now %}<span class="kp-callnow kp-callnow--open">{% trans "Our team is available now" %}</span>{% else %}<span class="kp-callnow">{% trans "We're closed right now. Leave your number and we'll call you when we open." %}</span>{% endif %}</p>
+          <dl>
+            {% if site.primary_phone %}<dt>{% trans "Kenya" %}</dt><dd><a href="{{ site.primary_phone|tel_link }}">{{ site.primary_phone }}</a>{% if site.secondary_phone %}<br><a href="{{ site.secondary_phone|tel_link }}">{{ site.secondary_phone }}</a>{% endif %}</dd>{% endif %}
+            {% for c in countries %}{% if c.code != "KE" and c.phone %}<dt>{{ c.name }}</dt><dd><a href="{{ c.phone|tel_link }}">{{ c.phone }}</a>{% if c.phone_secondary %}<br><a href="{{ c.phone_secondary|tel_link }}">{{ c.phone_secondary }}</a>{% endif %}</dd>{% endif %}{% endfor %}
+          </dl>
+          {% if site.whatsapp_number %}<a class="btn kp-whatsapp mt-2" href="{{ site.whatsapp_number|whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{% trans "Chat on WhatsApp" %}</a>{% endif %}
+        </div>
+        <div class="kp-note mt-4"><strong>{% trans "Emergency?" %}</strong> {% trans "If anyone is hurt, or there is fire, smoke, sparking or a gas smell, make the area safe if you can and call emergency services first: Kenya 999 or 112, Nigeria 112." %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

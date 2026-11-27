@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="fw">
+  <div class="d-pagehead"><div><h1>My profile</h1><p>This is what customers see on Find a Technician.{% if pro.is_public %} <a href="{{ pro.get_absolute_url }}" target="_blank" rel="noopener">View my public page</a>{% endif %}</p></div></div>
+  <form method="post" class="d-panel" novalidate>{% csrf_token %}<input type="hidden" name="action" value="profile">
+    <div class="d-panel__head"><h2>About me</h2></div>
+    <div class="d-panel__body"><div class="row g-3">
+      <div class="col-12">{% include "partials/_field.html" with field=form.headline %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.bio %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.years_experience %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.whatsapp_phone %}</div>
+      <div class="col-12 fp-skills">{% include "partials/_field.html" with field=form.skills %}</div>
+    </div></div>
+    <div class="px-3 pb-3"><button class="btn btn-d-primary w-100" type="submit">Save profile</button></div>
+  </form>
+
+  <section class="d-panel mt-4"><div class="d-panel__head"><h2>My licences and certificates</h2></div>
+    <ul class="fw-jobs">{% for q in quals %}<li><span><span><strong>{{ q.title }}</strong><small>{{ q.get_kind_display }}{% if q.expires_on %} · until {{ q.expires_on|date:"j M Y" }}{% endif %}{% if q.status == "rejected" and q.note %} · {{ q.note }}{% endif %}</small></span>{% if q.is_expired %}<span class="d-badge d-badge--bad">Expired</span>{% else %}{% badge q.status q.get_status_display %}{% endif %}</span></li>
+    {% empty %}<li><span class="text-muted-d">Nothing yet. Add your licence or certificate below.</span></li>{% endfor %}</ul></section>
+
+  <form method="post" enctype="multipart/form-data" class="d-panel mt-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="qualification">
+    <div class="d-panel__head"><h2>Add a licence or certificate</h2><small>The office checks it before it shows</small></div>
+    <div class="d-panel__body"><div class="row g-3">
+      <div class="col-md-6">{% include "partials/_field.html" with field=qform.kind %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=qform.issuer %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=qform.title %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=qform.number %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=qform.issued_on %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=qform.expires_on %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=qform.document %}</div>
+    </div></div>
+    <div class="px-3 pb-3"><button class="btn btn-d-ghost w-100" type="submit">Send for verification</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+{% if sw %}
+<p>Habari {{ req.full_name }},</p>
+<p>Tulijaribu kukupigia mara kadhaa kwenye {{ req.phone }} kuhusu ombi lako ({{ req.reference }}) lakini hatukukupata.</p>
+<p>Tafadhali tupigie{% if site.primary_phone %} kwa {{ site.primary_phone }}{% endif %}, tuandikie WhatsApp, au omba tena tukupigie kwenye tovuti yetu.</p>
+<p>Wako,<br>{{ site.company_name }}</p>
+{% else %}
+<p>Dear {{ req.full_name }},</p>
+<p>We tried to call you several times on {{ req.phone }} about your request ({{ req.reference }}) but couldn't reach you.</p>
+<p>Please call us{% if site.primary_phone %} on {{ site.primary_phone }}{% endif %}, message us on WhatsApp, or ask for another call back on our website.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endif %}
+{% endblock %}

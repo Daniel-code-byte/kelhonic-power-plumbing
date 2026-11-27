@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Payment reconciliation{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Payment reconciliation</h1><p>Checks Paystack checkouts, receipts, refunds, invoices, paid jobs and technician payouts against each other. Last {{ days }} days.</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <form method="get" class="d-flex gap-2 m-0" data-auto-filter><label class="visually-hidden" for="days">Period</label>
+      <select class="form-select bi-select" id="days" name="days">{% for d in day_options %}<option value="{{ d }}" {% if d == days %}selected{% endif %}>Last {{ d }} days</option>{% endfor %}</select></form>
+    <form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="recheck"><button class="btn btn-d-accent" type="submit"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Re-check with Paystack</button></form>
+  </div>
+</div>
+<section class="d-panel">
+  {% if items %}
+  <ul class="rec-list">
+    {% for i in items %}<li class="rec-item rec-item--{{ i.severity }}">
+      <i class="bi bi-{% if i.severity == 'bad' %}exclamation-octagon{% else %}exclamation-triangle{% endif %}" aria-hidden="true"></i>
+      <div class="flex-grow-1"><strong>{{ i.title }}</strong><p class="mb-0 small">{{ i.detail }}</p></div>
+      {% if i.link and i.link != "?recheck=1" %}<a class="btn btn-sm btn-d-ghost" href="{{ i.link }}">Open</a>{% endif %}
+    </li>{% endfor %}
+  </ul>
+  {% else %}
+  <div class="d-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><h3>Everything adds up</h3><p>No unmatched online payments, duplicate transaction codes, or payouts on unpaid jobs in this period.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

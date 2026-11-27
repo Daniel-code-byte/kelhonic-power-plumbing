@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Roles & permissions{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Roles &amp; permissions</h1>
+  <p>Permissions are defined in code and enforced by the server on every request, so they cannot be changed by editing the database. Assign roles to people from the Users page.</p></div>
+</div>
+<section class="d-panel">
+  <div class="table-responsive">
+    <table class="table d-matrix">
+      <thead>
+        <tr><th scope="col">Permission</th>{% for r in role_list %}<th scope="col" class="rot">{{ r.name }}<span class="d-cell-sub fw-normal">{{ r.active_users }} active</span></th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in perm_rows %}
+          <tr><th scope="row" class="fw-normal">{{ row.label }}</th>
+            {% for cell in row.cells %}<td class="c">{% if cell %}<i class="bi bi-check-lg" aria-label="Allowed"></i>{% else %}<i class="bi bi-dash" aria-label="Not allowed"></i>{% endif %}</td>{% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

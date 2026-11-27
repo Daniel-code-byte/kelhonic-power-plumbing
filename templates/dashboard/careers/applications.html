@@ -1,0 +1,9 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block actions %}<a class="btn btn-d-ghost" href="{% url 'dashboard:careers_edit' v.pk %}">Edit vacancy</a>
+<form method="post" action="{% url 'dashboard:careers_archive' v.pk %}" data-confirm="The vacancy will be removed from the website. Applications are kept." data-confirm-button="Archive">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Archive</button></form>{% endblock %}
+{% block thead %}<th>Applicant</th><th>Country</th><th>Status</th><th>Received</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:careers_application' obj.public_id %}">{{ obj.full_name }}</a><span class="d-cell-sub">{{ obj.reference }} · {{ obj.email }}</span></td>
+<td>{{ obj.get_country_display }}</td><td>{% badge obj.status obj.get_status_display %}</td>
+<td class="num text-muted-d">{{ obj.created_at|date:"j M Y" }}</td>
+{% endblock %}

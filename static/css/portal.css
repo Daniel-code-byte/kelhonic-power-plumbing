@@ -1,0 +1,40 @@
+/* Client portal: light, calm, task-focused. Shares tokens with the dashboard. */
+.p-body { background: var(--d-bg); min-height: 100vh; display: flex; flex-direction: column; }
+.p-body main { flex: 1; }
+.p-top { background: var(--d-navy); color: #fff; }
+.p-top > .container { min-height: 60px; }
+.p-brand { display: flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; }
+.p-brand strong { display: block; line-height: 1.1; } .p-brand small { color: var(--d-silver); font-size: .76rem; }
+.p-nav { background: var(--d-navy-deep); overflow-x: auto; }
+.p-nav ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; white-space: nowrap; }
+.p-nav a { display: block; padding: .7rem .9rem; color: #C3CDD9; text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; }
+.p-nav a:hover { color: #fff; } .p-nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--d-copper); }
+.p-card { background: #fff; border: 1px solid var(--d-line); border-radius: 6px; color: var(--d-ink); }
+a.p-card { text-decoration: none; } a.p-card:hover { border-color: var(--d-navy); }
+.p-card__head { padding: .9rem 1rem; border-bottom: 1px solid var(--d-line); margin: 0; font-weight: 600; }
+.p-row { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-bottom: 1px solid var(--d-line); }
+.p-row:last-child { border-bottom: 0; }
+.p-stat { display: block; background: #fff; border: 1px solid var(--d-line); border-radius: 6px; padding: 1rem; text-decoration: none; color: var(--d-ink); height: 100%; }
+.p-stat span { display: block; font-size: .82rem; color: var(--d-muted); }
+.p-stat strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.p-stat:hover { border-color: var(--d-navy); }
+.p-cta { border-color: var(--d-copper); background: #FFF9EF; }
+.p-pay__amount { font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--d-navy); }
+.p-foot { border-top: 1px solid var(--d-line); background: #fff; padding: 1.1rem 0; color: var(--d-muted); }
+.p-foot a { color: var(--d-blue); }
+
+/* Receipt dialog & detailed receipt */
+.p-receipt-sum { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; background: #FFF9EF; border: 1px solid var(--d-copper); border-radius: 6px; }
+.p-receipt__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; border-bottom: 3px solid var(--d-copper); }
+.p-receipt__stamp { padding: 1rem 1.5rem 0; display: flex; align-items: center; gap: .75rem; }
+.p-receipt__stamp h2 { font-size: 1.35rem; margin: 0; }
+.p-receipt__body { padding: 1rem 1.5rem 1.25rem; margin: 0; }
+.p-receipt__body h3 { font-size: .8rem; color: var(--d-muted); font-weight: 600; margin-bottom: .35rem; }
+.p-receipt__dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .9rem; margin: 0; }
+.p-receipt__dl dt { color: var(--d-muted); font-weight: 500; } .p-receipt__dl dd { margin: 0; }
+.p-receipt__paid td { background: #E3F3EA !important; font-weight: 700; font-size: 1.05rem; }
+.p-receipt__foot { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--d-line); }
+@media print { .p-top, .p-foot, .d-messages { display: none !important; } .p-body { background: #fff; } .p-receipt { border: 0; } }
+
+/* KP-WRAP: long links, emails and codes wrap instead of pushing the page sideways on phones */
+body { overflow-wrap: break-word; }

@@ -1,0 +1,15 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block actions %}<form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="scan"><button class="btn btn-d-accent" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Scan now</button></form>{% endblock %}
+{% block thead %}<th>Alert</th><th>Severity</th><th>Raised</th><th>Status</th><th class="text-end">Action</th>{% endblock %}
+{% block row %}
+<td><strong>{% if obj.link %}<a href="{{ obj.link }}">{{ obj.title }}</a>{% else %}{{ obj.title }}{% endif %}</strong><span class="d-cell-sub text-wrap" style="max-width:46ch">{{ obj.detail }}</span>{% if obj.note %}<span class="d-cell-sub"><em>{{ obj.note }}</em>{% if obj.handled_by %} — {{ obj.handled_by.get_full_name|default:obj.handled_by.username }}{% endif %}</span>{% endif %}</td>
+<td><span class="d-badge d-badge--{% if obj.severity == 'high' %}bad{% elif obj.severity == 'medium' %}warn{% else %}neutral{% endif %}">{{ obj.get_severity_display }}</span></td>
+<td class="text-nowrap">{{ obj.created_at|date:"j M Y" }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+<td class="text-end">{% if obj.is_open %}
+  <form method="post" action="{% url 'security:alert_update' obj.pk %}" class="d-flex gap-1 justify-content-end m-0">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label class="visually-hidden" for="n{{ obj.pk }}">Note</label><input class="form-control form-control-sm" id="n{{ obj.pk }}" name="note" placeholder="Note" style="width:9rem">
+    {% if obj.status == "open_flag" %}<button class="btn btn-sm btn-d-ghost" name="status" value="investigating">Investigating</button>{% endif %}
+    <button class="btn btn-sm btn-d-ghost" name="status" value="resolved">Resolved</button>
+    <button class="btn btn-sm btn-d-ghost" name="status" value="dismissed">Not a problem</button></form>{% endif %}</td>
+{% endblock %}

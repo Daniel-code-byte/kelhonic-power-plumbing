@@ -1,0 +1,16 @@
+{% load static i18n %}{% load static %}{# Args: points (list of dicts), heading, lead #}
+{% if points %}
+<section class="kp-section kp-section--light" aria-labelledby="map-title">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div><h2 id="map-title" class="kp-heading mb-2">{% if heading %}{{ heading }}{% else %}{% trans "Where we work" %}{% endif %}</h2>{% if lead %}<p class="text-muted-kp mb-0">{{ lead }}</p>{% endif %}</div>
+      <ul class="kp-map-legend"><li><span class="kp-pin kp-pin--office"><span></span></span>{% trans "Offices" %}</li><li><span class="kp-pin kp-pin--project"><span></span></span>{% trans "Projects" %}</li></ul>
+    </div>
+    <div id="kp-map" class="kp-map" data-label-directions="{% trans 'Directions' %}" data-label-project="{% trans 'View project' %}" role="region" aria-label="{% trans 'Map of our offices and projects' %}"></div>
+    {{ points|json_script:"kp-map-data" }}
+  </div>
+</section>
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'js/kp-map.js' %}" defer></script>
+{% endif %}

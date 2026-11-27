@@ -1,0 +1,8 @@
+{
+  "name": "kelhonic-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Build step for the 3D home-page hero. Output is committed to static/js/kp-hero3d.js.",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.187.0" }
+}

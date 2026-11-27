@@ -1,0 +1,8 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ ticket.client.name }},</p>
+<p>We've replied to your support request <strong>{{ ticket.reference }}</strong> — "{{ ticket.subject }}":</p>
+<p style="padding:12px 14px;background:#F5F7FA;border-left:3px solid #164B79;white-space:pre-line;">{{ body }}</p>
+<p style="margin:24px 0;"><a href="{{ site_url }}/portal/support/{{ ticket.public_id }}/" style="background:#102B50;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold;display:inline-block;">Reply in the portal</a></p>
+<p>Kind regards,<br>Kelhonic support</p>
+{% endblock %}

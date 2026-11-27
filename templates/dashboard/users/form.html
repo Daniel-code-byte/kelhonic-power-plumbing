@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if is_new %}Add user{% else %}Edit user{% endif %}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div>
+    <h1>{% if is_new %}Add user{% else %}{{ target.get_full_name|default:target.username }}{% endif %}</h1>
+    <p>{% if is_new %}The new user signs in with a temporary password and must set their own straight away.{% else %}Edit profile details and role. Role changes take effect on the user's next page load and are recorded in the audit log.{% endif %}</p>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="post" class="d-panel" novalidate data-submit-once>
+      {% csrf_token %}
+      <div class="d-panel__body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.first_name %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.last_name %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.username %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.email %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.country %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=form.role %}</div>
+          {% if is_new %}
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.password1 %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.password2 %}</div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="d-flex gap-2 justify-content-end px-3 py-3 border-top bg-light">
+        <a class="btn btn-d-ghost" href="{% url 'dashboard:users' %}">Cancel</a>
+        <button type="submit" class="btn btn-d-primary">{% if is_new %}Create user{% else %}Save changes{% endif %}</button>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <aside class="d-panel">
+      <div class="d-panel__head"><h2>About roles</h2></div>
+      <div class="d-panel__body small">
+        <p>Each role grants a fixed set of permissions, checked by the server on every request.</p>
+        <p class="mb-0"><a class="fw-semibold" href="{% url 'dashboard:roles' %}">See what each role can do</a></p>
+      </div>
+    </aside>
+    {% if not is_new %}
+    <aside class="d-panel mt-3">
+      <div class="d-panel__head"><h2>Account</h2></div>
+      <div class="d-panel__body small">
+        <dl class="mb-0">
+          <dt>Status</dt><dd>{% if target.is_active %}Active{% else %}Deactivated{% endif %}</dd>
+          <dt>Joined</dt><dd>{{ target.date_joined|date:"j M Y" }}</dd>
+          <dt>Last sign-in</dt><dd class="mb-0">{% if target.last_login %}{{ target.last_login|date:"j M Y, H:i" }}{% else %}Never{% endif %}</dd>
+        </dl>
+      </div>
+    </aside>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

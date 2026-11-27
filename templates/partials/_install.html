@@ -1,0 +1,9 @@
+{% load i18n static %}
+<div class="kf-install" data-install-banner hidden role="dialog" aria-labelledby="kf-install-title">
+  <img src="{% static 'images/icons/icon-192.png' %}" alt="" width="40" height="40">
+  <p><strong id="kf-install-title">{% trans "Get the Kelhonic app" %}</strong>
+    <span data-install-text>{% trans "Find a technician in one tap, even on a slow connection." %}</span>
+    <span data-install-ios hidden>{% trans "Tap the Share button, then 'Add to Home Screen'." %}</span></p>
+  <button type="button" data-install-app hidden>{% trans "Install" %}</button>
+  <button type="button" data-install-close aria-label="{% trans 'Close' %}">&times;</button>
+</div>

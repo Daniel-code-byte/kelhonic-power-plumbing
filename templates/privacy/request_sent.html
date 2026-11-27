@@ -1,0 +1,16 @@
+{% extends "base/base.html" %}{% load i18n %}
+{% block title %}{% trans "Check your email" %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="kp-section">
+  <div class="container" style="max-width:760px">
+    <div class="kp-form-panel text-center">
+      <i class="bi bi-envelope-check" style="font-size:3.5rem;color:#1F7A4A" aria-hidden="true"></i>
+      <h1 class="h2 mt-3">{% trans "Check your email" %}</h1>
+      <p class="lead mx-auto">{% trans "We've sent you a link. Open it within 3 days to confirm your request. Our deadline to answer starts when you confirm." %}</p>
+      <p class="text-muted-kp">{% trans "No email? Check your spam folder, or contact us and mention 'data request'." %}</p>
+      <a class="btn btn-outline-navy mt-3" href="{% url 'website:home' %}">{% trans "Back to home" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

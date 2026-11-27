@@ -1,0 +1,7 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p style="font-size:17px;font-weight:bold;margin-top:0;">Website contact message</p>
+<p><strong>From:</strong> {{ msg.full_name }} &lt;{{ msg.email }}&gt;{% if msg.phone %}, {{ msg.phone }}{% endif %} ({{ msg.get_country_display }})<br>
+<strong>Subject:</strong> {{ msg.subject }}</p>
+<p>{{ msg.message|linebreaksbr }}</p>
+{% endblock %}

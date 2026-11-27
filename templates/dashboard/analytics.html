@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}{% load static dash %}
+{% block title %}Business analytics{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Business analytics</h1><p>From {{ start|date:"j M Y" }} to today{% if country %}, {% for c in countries %}{% if c.code == country %}{{ c.name }}{% endif %}{% endfor %} only{% endif %}. Each currency is shown on its own and never converted.</p></div>
+  <div class="d-flex flex-wrap gap-2"><a class="btn btn-d-ghost" href="{% url 'dashboard:reports' %}"><i class="bi bi-table me-1" aria-hidden="true"></i>Detailed reports</a></div>
+</div>
+<form method="get" class="d-filters px-0 mb-3" data-auto-filter>
+  <div><label class="form-label visually-hidden" for="a-period">Period</label><select class="form-select bi-select" id="a-period" name="period">{% for v, l in periods %}<option value="{{ v }}" {% if v == period %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div><label class="form-label visually-hidden" for="a-country">Country</label><select class="form-select bi-select" id="a-country" name="country"><option value="">All countries</option>{% for c in countries %}<option value="{{ c.code }}" {% if c.code == country %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <button class="btn btn-d-ghost" type="submit">Apply</button>
+</form>
+
+{% for m in money %}
+<section class="mb-4" aria-label="{{ m.code }} figures">
+  <h2 class="h6 text-muted-d mb-2">{{ m.code }}</h2>
+  <div class="d-ledger">
+    <div class="d-ledger__cell"><div class="d-ledger__label">Net revenue</div><div class="d-ledger__value">{{ m.symbol }} {{ m.net|floatformat:"0g" }}</div></div>
+    <div class="d-ledger__cell"><div class="d-ledger__label">Invoiced</div><div class="d-ledger__value">{{ m.symbol }} {{ m.invoiced|floatformat:"0g" }}</div></div>
+    <div class="d-ledger__cell"><div class="d-ledger__label">Collection rate</div><div class="d-ledger__value">{% if m.collection_rate is not None %}{{ m.collection_rate }}%{% else %}—{% endif %}</div></div>
+    <div class="d-ledger__cell{% if m.outstanding %} d-ledger__cell--accent{% endif %}"><div class="d-ledger__label">Still to collect</div><div class="d-ledger__value">{{ m.symbol }} {{ m.outstanding|floatformat:"0g" }}</div></div>
+    <div class="d-ledger__cell"><div class="d-ledger__label">Median days to pay</div><div class="d-ledger__value">{% if m.days_to_pay is not None %}{{ m.days_to_pay }}{% else %}—{% endif %}</div></div>
+    <div class="d-ledger__cell"><div class="d-ledger__label">Refunded</div><div class="d-ledger__value">{{ m.symbol }} {{ m.refunded|floatformat:"0g" }}</div></div>
+  </div>
+</section>
+{% empty %}
+<div class="d-panel mb-4"><div class="d-empty"><i class="bi bi-graph-up" aria-hidden="true"></i><h3>No payments or invoices in this period</h3><p>Figures appear as invoices are issued and payments are recorded.</p></div></div>
+{% endfor %}
+
+{% if charts %}
+<div class="row g-4 mb-4">
+  {% if money %}<div class="col-xl-7"><section class="d-panel h-100"><div class="d-panel__head"><h2>Net revenue by month</h2><small>Payments less refunds</small></div><div class="d-panel__body"><div class="d-chart d-chart--tall"><canvas id="a-revenue" role="img" aria-label="Line chart of net revenue per month for each currency"></canvas></div></div></section></div>{% endif %}
+  {% if charts.jobs %}<div class="col-xl-5"><section class="d-panel h-100"><div class="d-panel__head"><h2>Technician jobs by month</h2></div><div class="d-panel__body"><div class="d-chart d-chart--tall"><canvas id="a-jobs" role="img" aria-label="Bar chart of technician jobs logged and completed per month"></canvas></div></div></section></div>{% endif %}
+</div>
+{% endif %}
+
+{% if money %}
+<div class="row g-4 mb-4">
+  {% for m in money %}
+  <div class="col-xl-4 col-md-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>Revenue by service</h2><small>{{ m.code }}</small></div>
+    <div class="d-panel__body">{% for name, v in m.lines %}<div class="bi-bar"><div class="bi-bar__label"><span>{{ name }}</span><span>{{ m.symbol }} {{ v|floatformat:"0g" }}</span></div><div class="bi-bar__track"><span style="width:{% widthratio v m.received 100 %}%"></span></div></div>{% empty %}<p class="text-muted-d mb-0">No payments.</p>{% endfor %}</div></section></div>
+  <div class="col-xl-4 col-md-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>How customers paid</h2><small>{{ m.code }}</small></div>
+    <div class="d-panel__body">{% for name, v in m.channels %}<div class="bi-bar"><div class="bi-bar__label"><span>{{ name }}</span><span>{{ m.symbol }} {{ v|floatformat:"0g" }}</span></div><div class="bi-bar__track"><span style="width:{% widthratio v m.received 100 %}%"></span></div></div>{% empty %}<p class="text-muted-d mb-0">No payments.</p>{% endfor %}</div></section></div>
+  {% if m.countries|length > 1 %}<div class="col-xl-4 col-md-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>By country</h2><small>{{ m.code }}</small></div>
+    <div class="d-panel__body">{% for name, v in m.countries %}<div class="bi-bar"><div class="bi-bar__label"><span>{{ name }}</span><span>{{ m.symbol }} {{ v|floatformat:"0g" }}</span></div><div class="bi-bar__track"><span style="width:{% widthratio v m.received 100 %}%"></span></div></div>{% endfor %}</div></section></div>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-xl-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>Technician job funnel</h2><small>{{ jobs_total }} job{{ jobs_total|pluralize }}{% if lost %} · {{ lost }} rejected or cancelled{% endif %}</small></div>
+    <div class="d-panel__body">{% if jobs_total %}{% for name, n in funnel %}<div class="bi-bar"><div class="bi-bar__label"><span>{{ name }}</span><span>{{ n }}</span></div><div class="bi-bar__track bi-bar__track--navy"><span style="width:{% widthratio n funnel_top 100 %}%"></span></div></div>{% endfor %}
+      {% else %}<p class="text-muted-d mb-0">No technician jobs in this period.</p>{% endif %}</div></section></div>
+  <div class="col-xl-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>Turnaround</h2><small>Median time between steps</small></div>
+    <div class="table-responsive"><table class="table align-middle mb-0"><tbody>
+      {% for name, t in turnaround %}<tr><td>{{ name }}</td><td class="text-end fw-semibold text-nowrap">{{ t.label }}</td><td class="text-end text-muted-d small text-nowrap">{{ t.n }} job{{ t.n|pluralize }}</td></tr>{% endfor %}
+    </tbody></table></div></section></div>
+  {% if top %}<div class="col-12"><section class="d-panel"><div class="d-panel__head"><h2>Top technicians</h2><a class="small" href="{% url 'netdash:performance' %}">All technicians</a></div>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Technician</th><th class="text-end">Finished</th><th class="text-end">On time</th><th class="text-end">Rating</th><th class="text-end">Score</th></tr></thead><tbody>
+      {% for r in top %}<tr><td><a href="{% url 'netdash:performance_pro' r.pro.public_id %}">{{ r.pro.display_name }}</a></td><td class="text-end">{{ r.done }}</td><td class="text-end">{% if r.on_time_rate is not None %}{{ r.on_time_rate }}%{% else %}—{% endif %}</td><td class="text-end">{{ r.rating|default:"—" }}</td><td class="text-end">{{ r.score|default:"—" }}</td></tr>{% endfor %}
+    </tbody></table></div><p class="small text-muted-d px-3 py-2 mb-0">Last 90 days.</p></section></div>{% endif %}
+</div>
+{% if charts %}{{ charts|json_script:"analytics-data" }}{% endif %}
+{% endblock %}
+{% block extra_js %}{% if charts %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/analytics-charts.js' %}"></script>
+{% endif %}{% endblock %}

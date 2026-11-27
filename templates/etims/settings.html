@@ -1,0 +1,69 @@
+{% extends "dashboard/base.html" %}
+{% block title %}KRA eTIMS{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>KRA eTIMS {% if cfg.is_ready %}<span class="d-badge d-badge--ok">On · {{ cfg.get_environment_display }}</span>{% elif cfg.enabled %}<span class="d-badge d-badge--warn">Not activated</span>{% else %}<span class="d-badge d-badge--neutral">Off</span>{% endif %}</h1>
+    <p>Issued Kenyan invoices are sent to KRA through the Online Sales Control Unit (OSCU). Cancellations and refunds send a credit note.</p></div>
+  <div class="d-flex flex-wrap gap-2"><a class="btn btn-d-ghost" href="{% url 'etims:submissions' %}"><i class="bi bi-list-check me-1" aria-hidden="true"></i>Submissions</a></div>
+</div>
+<section class="d-ledger mb-4" aria-label="Submissions">
+  <div class="d-ledger__cell"><div class="d-ledger__label">Accepted by KRA</div><div class="d-ledger__value">{{ counts.sent }}</div></div>
+  <div class="d-ledger__cell{% if counts.pending %} d-ledger__cell--accent{% endif %}"><div class="d-ledger__label">Waiting to send</div><div class="d-ledger__value">{{ counts.pending }}</div></div>
+  <div class="d-ledger__cell{% if counts.failed %} d-ledger__cell--accent{% endif %}"><div class="d-ledger__label">Rejected</div><div class="d-ledger__value"><a href="{% url 'etims:submissions' %}?status=failed">{{ counts.failed }}</a></div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Next eTIMS invoice no.</div><div class="d-ledger__value">{{ cfg.next_invoice_no }}</div></div>
+</section>
+<div class="row g-4">
+  <div class="col-xl-7">
+    <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="save">
+      <div class="d-panel__head"><h2>1. Your KRA details</h2><small>From your OSCU approval</small></div>
+      <div class="d-panel__body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.kra_pin %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.branch_id %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.device_serial %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.environment %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.default_item_class %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.zero_rate_tax_type %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.unpaid_payment_type %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.credit_note_reason %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=form.enabled %}</div>
+        </div>
+        <p class="small text-muted-d mt-3 mb-0">Payment-type and refund-reason codes come from KRA's code list. Confirm them in KRA's sandbox before going live; after step 3 the downloaded codes are listed under the form.</p>
+      </div>
+      <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Save</button></div>
+    </form>
+
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>4. Items reported to KRA</h2><a class="small" href="{% url 'etims:item_new' %}">Add item</a></div>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Item</th><th>KRA class</th><th>Code</th><th></th></tr></thead>
+        <tbody>{% for it in items %}<tr>
+          <td><a href="{% url 'etims:item_edit' it.pk %}" class="fw-semibold">{{ it.name }}</a>{% if it.is_default %} <span class="d-badge d-badge--neutral">Default</span>{% endif %}<span class="d-cell-sub">{{ it.keywords|truncatechars:60 }}</span></td>
+          <td>{{ it.item_class|default:"—" }}</td>
+          <td>{% if it.registered_at %}<code>{{ it.item_code }}</code>{% else %}<span class="d-badge d-badge--warn">Not registered</span>{% endif %}</td>
+          <td class="text-end">{% if not it.registered_at %}<form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="register"><input type="hidden" name="item" value="{{ it.pk }}"><button class="btn btn-sm btn-d-ghost" type="submit" {% if not cfg.cmc_key_encrypted %}disabled title="Activate the device first"{% endif %}>Register</button></form>{% endif %}</td>
+        </tr>{% endfor %}</tbody></table></div>
+      <p class="small text-muted-d px-3 py-2 mb-0">Each invoice line is reported under the first item whose keywords appear in its description, otherwise the default item.</p>
+    </section>
+  </div>
+  <div class="col-xl-5">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>2. Activate the device</h2></div>
+      <div class="d-panel__body">
+        {% if cfg.initialized_at %}<p class="mb-2">Activated {{ cfg.initialized_at|date:"j M Y H:i" }}. CU ID <code>{{ cfg.sdc_id|default:"—" }}</code>{% if cfg.mrc_no %} · MRC <code>{{ cfg.mrc_no }}</code>{% endif %}</p>
+        <p class="small text-muted-d mb-0">KRA issues the communication key once. It is stored encrypted and never shown.</p>
+        {% else %}<p class="small text-muted-d">Save your PIN, branch and device serial first. Activation fetches the communication key from KRA.</p>
+        <form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="init"><button class="btn btn-d-primary" type="submit" {% if not cfg.kra_pin or not cfg.device_serial %}disabled{% endif %}>Activate with KRA</button></form>{% endif %}
+      </div></section>
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>3. Download KRA codes</h2></div>
+      <div class="d-panel__body">
+        <p class="small text-muted-d">{% if cfg.codes_fetched_at %}{{ codes_count }} codes and {{ classes_count }} item classes, downloaded {{ cfg.codes_fetched_at|date:"j M Y" }}.{% else %}Payment types, units, refund reasons and item classes come from KRA.{% endif %}</p>
+        <form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="codes"><button class="btn btn-d-ghost" type="submit" {% if not cfg.cmc_key_encrypted %}disabled title="Activate the device first"{% endif %}>Download codes</button></form>
+      </div></section>
+    <section class="d-panel"><div class="d-panel__head"><h2>Waiting submissions</h2></div>
+      <div class="d-panel__body">
+        <p class="small text-muted-d">Invoices wait when KRA can't be reached. The daily job resends them; you can also send now.</p>
+        <form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="retry"><button class="btn btn-d-ghost" type="submit" {% if not counts.pending %}disabled{% endif %}>Send waiting now</button></form>
+      </div></section>
+  </div>
+</div>
+{% endblock %}

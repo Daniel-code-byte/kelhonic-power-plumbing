@@ -1,0 +1,16 @@
+{% load static i18n %}{% if stats %}
+<section class="kp-stats" aria-label="{% trans 'Our numbers' %}">
+  <div class="container">
+    <dl class="kp-stats__grid">
+      {% for s in stats %}
+        <div class="kp-stat">
+          <i class="bi bi-{{ s.icon }}" aria-hidden="true"></i>
+          <dd class="kp-stat__value">{{ s.prefix }}<span data-count-to="{{ s.value }}">{{ s.value }}</span>{{ s.suffix }}</dd>
+          <dt class="kp-stat__label">{% if LANGUAGE_CODE == "sw" and s.label_sw %}{{ s.label_sw }}{% else %}{{ s.label }}{% endif %}</dt>
+        </div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+
+{% endif %}

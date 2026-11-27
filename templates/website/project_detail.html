@@ -1,0 +1,58 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block meta_description %}{{ project.summary|default:project.description|truncatechars:155 }}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="projects" heading=project.title lead=project.summary crumbs=crumbs image=project.display_image %}
+
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        {% include "partials/_media.html" with image=project.display_image alt=project.title icon=project.category.icon cls="kp-service__media mb-5" %}
+        <h2 class="kp-heading">{% trans "Project description" %}</h2>
+        <div class="kp-prose">{{ project.description|linebreaks }}</div>
+        {% if before and after %}
+          <h2 class="kp-heading mt-5">{% trans "Before and after" %}</h2>
+          <p class="text-muted-kp">{% trans "Drag the handle to compare." %}</p>
+          <div class="kp-ba" style="--pos:50%">
+            <img src="{{ after.image.url }}" alt="{% trans "After" %}: {{ after.caption|default:project.title }}" class="kp-ba__img" loading="lazy">
+            <div class="kp-ba__before"><img src="{{ before.image.url }}" alt="{% trans "Before" %}: {{ before.caption|default:project.title }}" class="kp-ba__img" loading="lazy"></div>
+            <span class="kp-ba__label kp-ba__label--before">{% trans "Before" %}</span><span class="kp-ba__label kp-ba__label--after">{% trans "After" %}</span>
+            <input type="range" min="0" max="100" value="50" aria-label="{% trans 'Compare before and after' %}">
+            <span class="kp-ba__handle" aria-hidden="true"></span>
+          </div>
+        {% endif %}
+        {% if gallery %}
+          <h2 class="kp-heading mt-5">{% trans "Project photographs" %}</h2>
+          <div class="kp-gallery">
+            {% for img in gallery %}<a href="{{ img.image.url }}" data-lightbox data-caption="{{ img.caption|default:project.title }}"><img src="{{ img.image.url }}" alt="{{ img.caption|default:project.title }}" loading="lazy"></a>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="col-lg-4">
+        <aside class="kp-office">
+          <h3 class="h4">{% trans "Project details" %}</h3>
+          <dl>
+            <dt>{% trans "Reference" %}</dt><dd>{{ project.reference }}</dd>
+            <dt>{% trans "Service" %}</dt><dd><a href="{{ project.category.get_absolute_url }}">{{ project.category|tr:"name" }}</a></dd>
+            <dt>{% trans "Location" %}</dt><dd>{{ project.location }}, {{ project.country.name }}</dd>
+            {% if project.public_client_name %}<dt>{% trans "Client" %}</dt><dd>{{ project.public_client_name }}</dd>{% endif %}
+            <dt>{% trans "Status" %}</dt><dd>{% trans project.get_status_display %}</dd>
+            {% if project.completion_date %}<dt>{% trans "Completed" %}</dt><dd>{{ project.completion_date|date:"F Y" }}</dd>{% endif %}
+          </dl>
+          <a class="btn btn-copper w-100 mt-4" href="{% url 'enquiries:request' %}?service={{ project.category.slug }}">{% trans "Request a similar project" %}</a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% if related %}
+<section class="kp-section kp-section--light">
+  <div class="container">
+    <h2 class="kp-heading mb-5">{% with t=project.category|tr:"short_title" %}{% blocktrans with title=t|lower %}More {{ title }} projects{% endblocktrans %}{% endwith %}</h2>
+    <div class="row g-4">{% for project in related %}<div class="col-md-6 col-lg-4">{% include "partials/_project_card.html" %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% load static %}<script src="{% static 'js/kp-gallery.js' %}" defer></script>
+{% endblock %}

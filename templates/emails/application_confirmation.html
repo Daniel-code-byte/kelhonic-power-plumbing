@@ -1,0 +1,7 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ application.full_name }},</p>
+<p>Thank you for applying for the position of <strong>{{ vacancy.title }}</strong>. We have received your application (reference <strong>{{ application.reference }}</strong>).</p>
+<p>Our HR team will review applications after the closing date. Shortlisted candidates will be contacted directly.</p>
+<p>Kind regards,<br>HR &amp; Administration<br>{{ site.company_name }}</p>
+{% endblock %}

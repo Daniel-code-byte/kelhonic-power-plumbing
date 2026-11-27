@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ q.number }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ q.number }} {% badge q.status q.get_status_display %}</h1><p>{{ q.project_title }} · {{ q.client }}{% if q.revision %} · revision {{ q.revision }}{% endif %}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-d-ghost" href="{% url 'dashboard:quotations_pdf' q.public_id %}?view=1" target="_blank" rel="noopener"><i class="bi bi-printer me-1" aria-hidden="true"></i>View / print PDF</a>
+    <a class="btn btn-d-ghost" href="{% url 'dashboard:quotations_pdf' q.public_id %}"><i class="bi bi-download me-1" aria-hidden="true"></i>Download</a>
+    {% include "dashboard/partials/_delete_btn.html" with obj=q %}
+    {% if q.is_editable %}{% can "manage_quotations" as mq %}{% if mq %}<a class="btn btn-d-primary" href="{% url 'dashboard:quotations_edit' q.public_id %}">Edit draft</a>{% endif %}{% endif %}
+  </div>
+</div>
+{% if actions or can_convert or can_invoice %}
+<section class="d-panel mb-4"><div class="d-panel__body d-flex flex-wrap gap-2 align-items-center">
+  <strong class="me-2">Next step:</strong>
+  {% for key, label, cls, note in actions %}
+    <form method="post" action="{% url 'dashboard:quotations_action' q.public_id key %}" {% if key in "reject return reopen expire" %}data-confirm="{{ note|default:'Please confirm this change.' }}" data-confirm-title="{{ label }}?" data-confirm-button="{{ label }}"{% elif note %}data-confirm="{{ note }}" data-confirm-title="{{ label }}?" data-confirm-button="{{ label }}"{% endif %}>{% csrf_token %}
+      {% if key == "reopen" or key == "return" %}<input type="hidden" name="reason" value="">{% endif %}
+      <button class="btn btn-sm {{ cls }}" type="submit">{{ label }}</button>
+    </form>
+  {% endfor %}
+  {% if can_convert %}<form method="post" action="{% url 'dashboard:quotations_to_project' q.public_id %}">{% csrf_token %}<button class="btn btn-sm btn-d-accent" type="submit"><i class="bi bi-kanban me-1" aria-hidden="true"></i>Convert to project</button></form>{% endif %}
+  {% if can_invoice %}<form method="post" action="{% url 'dashboard:quotations_to_invoice' q.public_id %}">{% csrf_token %}<button class="btn btn-sm btn-d-ghost" type="submit"><i class="bi bi-receipt me-1" aria-hidden="true"></i>Create invoice</button></form>{% endif %}
+</div></section>
+{% endif %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="d-panel">
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>#</th><th>Description</th><th class="text-end">Qty</th><th>Unit</th><th class="text-end">Unit price</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>{% for i in items %}<tr><td>{{ forloop.counter }}</td><td>{{ i.description }}</td><td class="num text-end">{{ i.quantity|floatformat:2 }}</td><td>{{ i.unit }}</td><td class="num text-end">{{ i.unit_price|money:q.currency }}</td><td class="num text-end">{{ i.line_total|money:q.currency }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="text-muted-d">No line items yet.</td></tr>{% endfor %}</tbody>
+        <tfoot class="small">
+          <tr><td colspan="5" class="text-end">Subtotal</td><td class="num text-end">{{ q.subtotal|money:q.currency }}</td></tr>
+          {% if q.discount %}<tr><td colspan="5" class="text-end">Discount</td><td class="num text-end">− {{ q.discount|money:q.currency }}</td></tr>{% endif %}
+          <tr><td colspan="5" class="text-end">{{ q.country.tax_label }} ({{ q.tax_rate }}%)</td><td class="num text-end">{{ q.tax_amount|money:q.currency }}</td></tr>
+          <tr><td colspan="5" class="text-end fw-semibold">Total</td><td class="num text-end fw-semibold fs-6">{{ q.grand_total|money:q.currency }}</td></tr>
+        </tfoot>
+      </table></div>
+    </section>
+    {% if q.service_description %}<section class="d-panel mt-4"><div class="d-panel__head"><h2>Scope of work</h2></div><div class="d-panel__body" style="white-space:pre-line">{{ q.service_description }}</div></section>{% endif %}
+    {% if revisions %}<section class="d-panel mt-4"><div class="d-panel__head"><h2>Revision history</h2></div><ul class="d-feed">{% for r in revisions %}<li><span class="d-feed__icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span><div>Revision {{ r.revision_number }} — total {{ r.snapshot.currency }} {{ r.snapshot.grand_total }}<span class="d-cell-sub">{{ r.reason|default:"No reason given" }} · {{ r.changed_by.get_full_name|default:"—" }}</span></div><time>{{ r.created_at|date:"j M Y" }}</time></li>{% endfor %}</ul></section>{% endif %}
+  </div>
+  <div class="col-lg-4">
+    <section class="d-panel"><div class="d-panel__head"><h2>Details</h2></div>
+      <dl class="d-panel__body small mb-0">
+        <dt>Client</dt><dd><a href="{% url 'dashboard:clients_detail' q.client.public_id %}">{{ q.client }}</a><br>{{ q.client.email }}</dd>
+        {% if q.enquiry %}{% can "view_enquiries" as can_enq %}<dt>Enquiry</dt><dd><a {% if can_enq %}href="{% url 'dashboard:enquiries_detail' q.enquiry.public_id %}"{% endif %}>{{ q.enquiry.reference }}</a></dd>{% endif %}
+        <dt>Service</dt><dd>{{ q.service_category.name }}</dd>
+        <dt>Location</dt><dd>{{ q.project_location }}, {{ q.country.name }}</dd>
+        <dt>Issued / expires</dt><dd>{{ q.issue_date|date:"j M Y" }} → {{ q.expiry_date|date:"j M Y" }}</dd>
+        <dt>Prepared by</dt><dd>{{ q.prepared_by.get_full_name|default:"—" }}</dd>
+        <dt>Approved by</dt><dd>{% if q.approved_by %}{{ q.approved_by.get_full_name }} on {{ q.approved_at|date:"j M Y" }}{% else %}—{% endif %}</dd>
+        {% if q.sent_at %}<dt>Sent</dt><dd>{{ q.sent_at|date:"j M Y, H:i" }}</dd>{% endif %}
+        {% if q.responded_at %}<dt>Client responded</dt><dd>{{ q.responded_at|date:"j M Y, H:i" }}</dd>{% endif %}
+        {% for p in projects %}<dt>Project</dt><dd><a href="{% url 'dashboard:projects_detail' p.public_id %}">{{ p.reference }}</a></dd>{% endfor %}
+        {% can "manage_invoices" "view_financials" as can_inv %}{% for i in invoices %}<dt>Invoice</dt><dd>{% if can_inv %}<a href="{% url 'dashboard:invoices_detail' i.public_id %}">{{ i.number }}</a>{% else %}{{ i.number }}{% endif %} {% badge i.status i.get_status_display %}</dd>{% endfor %}
+      </dl>
+    </section>
+    {% if sig %}<section class="d-panel mt-4"><div class="d-panel__head"><h2>Client signature</h2></div><div class="d-panel__body">{% include "quotations/_signature_record.html" %}{% if sig.ip_address %}<p class="small text-muted-d mt-2 mb-0">IP address {{ sig.ip_address }} · {{ sig.user_agent|truncatechars:90 }}</p>{% endif %}</div></section>
+    {% elif sign_url %}<section class="d-panel mt-4"><div class="d-panel__head"><h2>Online signing</h2></div><div class="d-panel__body small"><p>The client was emailed a link to sign this quotation online. If they lost it, send them this link:</p><input class="form-control form-control-sm" type="text" readonly value="{{ sign_url }}" aria-label="Signing link" data-select-on-focus></div></section>{% endif %}
+    {% if q.payment_terms %}<section class="d-panel mt-4"><div class="d-panel__head"><h2>Payment terms</h2></div><div class="d-panel__body small" style="white-space:pre-line">{{ q.payment_terms }}</div></section>{% endif %}
+  </div>
+</div>
+{% endblock %}

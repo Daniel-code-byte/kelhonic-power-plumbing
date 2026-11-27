@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if order %}{{ order.number }}{% else %}New purchase order{% endif %}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{% if order %}{{ order.number }}{% else %}New purchase order{% endif %}</h1><p>Saved as a draft. Send it to the supplier when it's ready, then receive the goods into the store.</p></div></div>
+<form method="post" class="d-panel" novalidate>{% csrf_token %}
+  <div class="d-panel__body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-4">{% include "partials/_field.html" with field=form.supplier %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=form.store %}</div>
+      <div class="col-md-2">{% include "partials/_field.html" with field=form.currency %}</div>
+      <div class="col-md-2">{% include "partials/_field.html" with field=form.expected_on %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.notes %}</div>
+    </div>
+    <h2 class="h6 mt-4">Lines</h2>
+    {{ lines.management_form }}
+    {% if lines.non_form_errors %}<div class="alert alert-danger">{{ lines.non_form_errors|join:" " }}</div>{% endif %}
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Material</th><th style="width:9rem">Quantity</th><th style="width:10rem">Unit cost</th><th style="width:5rem">Remove</th></tr></thead>
+      <tbody>{% for f in lines %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        <td>{{ f.material }}{% for e in f.material.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+        <td>{{ f.quantity }}{% for e in f.quantity.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+        <td>{{ f.unit_cost }}{% for e in f.unit_cost.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+        <td class="text-center">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="small text-muted-d mb-0">Need more lines? Save, then edit the draft to add more.</p>
+  </div>
+  <div class="d-flex justify-content-end gap-2 px-3 py-3 border-top bg-light"><a class="btn btn-d-ghost" href="{% if order %}{% url 'stock:order' order.public_id %}{% else %}{% url 'stock:orders' %}{% endif %}">Cancel</a><button class="btn btn-d-primary" type="submit">Save draft</button></div>
+</form>
+{% endblock %}

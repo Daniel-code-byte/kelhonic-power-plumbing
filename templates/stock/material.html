@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ m.name }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ m.name }}{% if not m.is_active %} <span class="d-badge d-badge--neutral">Inactive</span>{% endif %}</h1>
+    <p>{{ m.code }} · {{ m.get_category_display }} · cost {{ m.currency.code }} {{ m.cost_price|floatformat:2 }} · price {{ m.sell_price|floatformat:2 }} per {{ m.unit }}{% if m.preferred_supplier %} · from {{ m.preferred_supplier.name }}{% endif %}</p></div>
+  {% if can_manage %}<div class="d-flex flex-wrap gap-2"><a class="btn btn-d-ghost" href="{% url 'stock:material_edit' m.public_id %}">Edit</a><a class="btn btn-d-accent" href="{% url 'stock:order_new' %}?material={{ m.public_id }}">Order more</a></div>{% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-xl-7">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>In stock</h2><small>{{ total|floatformat:"-2" }} {{ m.unit }} in total{% if m.reorder_level %} · reorder at {{ m.reorder_level|floatformat:"-2" }}{% endif %}</small></div>
+      {% if levels %}<div class="table-responsive"><table class="table align-middle mb-0"><tbody>{% for l in levels %}<tr><td>{{ l.store.name }}</td><td class="text-end fw-semibold{% if l.is_low %} text-danger{% endif %}">{{ l.quantity|floatformat:"-2" }} {{ m.unit }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="d-panel__body"><p class="mb-0 text-muted-d">None in any store yet. Receive a purchase order or record a count.</p></div>{% endif %}</section>
+    <section class="d-panel"><div class="d-panel__head"><h2>Ledger</h2><small>Latest 60 movements</small></div>
+      {% if movements %}<div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th>When</th><th>Store</th><th>What</th><th class="text-end">Qty</th><th class="text-end">Balance</th><th>By</th></tr></thead>
+        <tbody>{% for mv in movements %}<tr>
+          <td class="text-nowrap small">{{ mv.created_at|date:"j M Y H:i" }}</td><td>{{ mv.store.name }}</td>
+          <td>{{ mv.get_kind_display }}{% if mv.job %} · <a href="{% url 'netdash:job' mv.job.public_id %}">{{ mv.job.reference }}</a>{% elif mv.order %} · <a href="{% url 'stock:order' mv.order.public_id %}">{{ mv.order.number }}</a>{% endif %}{% if mv.note and not mv.job %}<span class="d-cell-sub">{{ mv.note }}</span>{% endif %}</td>
+          <td class="text-end {% if mv.quantity < 0 %}text-danger{% else %}text-success{% endif %}">{% if mv.quantity > 0 %}+{% endif %}{{ mv.quantity|floatformat:"-2" }}</td>
+          <td class="text-end">{{ mv.balance_after|floatformat:"-2" }}</td><td class="small">{{ mv.user.get_full_name|default:mv.user.username|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="d-panel__body"><p class="mb-0 text-muted-d">No movements yet.</p></div>{% endif %}</section>
+  </div>
+  {% if can_manage %}
+  <div class="col-xl-5">
+    <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="adjust">
+      <div class="d-panel__head"><h2>Record a stock count</h2></div>
+      <div class="d-panel__body"><div class="row g-2">
+        <div class="col-sm-6">{% include "partials/_field.html" with field=adjust_form.store %}</div>
+        <div class="col-sm-6">{% include "partials/_field.html" with field=adjust_form.counted %}</div>
+        <div class="col-12">{% include "partials/_field.html" with field=adjust_form.reason %}</div></div></div>
+      <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Save count</button></div></form>
+    <form method="post" class="d-panel" novalidate>{% csrf_token %}<input type="hidden" name="action" value="transfer">
+      <div class="d-panel__head"><h2>Move between stores</h2></div>
+      <div class="d-panel__body"><div class="row g-2">
+        <div class="col-sm-4">{% include "partials/_field.html" with field=transfer_form.src %}</div>
+        <div class="col-sm-4">{% include "partials/_field.html" with field=transfer_form.dst %}</div>
+        <div class="col-sm-4">{% include "partials/_field.html" with field=transfer_form.quantity %}</div></div></div>
+      <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-ghost" type="submit">Transfer</button></div></form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

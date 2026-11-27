@@ -1,0 +1,39 @@
+{% extends "base/base.html" %}{% load i18n site_tags care_tags %}
+{% block title %}{% if lang == "sw" and plan.name_sw %}{{ plan.name_sw }}{% else %}{{ plan.name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if lang == "sw" and plan.summary_sw %}{{ plan.summary_sw|truncatechars:165 }}{% elif plan.summary %}{{ plan.summary|truncatechars:165 }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+{% trans "Request a maintenance plan" as heading %}
+{% include "partials/_page_header.html" with page="services" heading=heading crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <form method="post" class="kp-form-panel" novalidate data-submit-once>
+          {% csrf_token %}
+          {% include "partials/_honeypot.html" %}
+          <div class="row g-3">
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_name %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.town %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.location_detail %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.property_note %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.email %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.consent %}</div>
+          </div>
+          <button type="submit" class="btn btn-navy mt-4" data-loading><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label">{% trans "Send my request" %}</span></button>
+          <p class="form-text mt-3 mb-0">{% trans "Nothing is charged now. We call you to agree the first visit, then issue the yearly invoice." %}</p>
+        </form>
+      </div>
+      <div class="col-lg-5">
+        <div class="kp-office">
+          <h2 class="h4">{% if lang == "sw" and plan.name_sw %}{{ plan.name_sw }}{% else %}{{ plan.name }}{% endif %}</h2>
+          <p class="care-plan__price"><strong>{{ plan.price_display }}</strong> {% trans "a year" %}{% if plan.tax_note %} <small class="care-plan__tax">({% if LANGUAGE_CODE == "sw" %}pamoja na {{ plan.country.tax_label }}{% else %}{{ plan.tax_note }}{% endif %})</small>{% endif %}<span>{% blocktrans count n=plan.visits_per_year %}{{ n }} visit a year{% plural %}{{ n }} visits a year{% endblocktrans %}</span></p>
+          <ul class="care-plan__list">{% for item in plan|includes_for:lang %}<li>{{ item }}</li>{% endfor %}</ul>
+        </div>
+        <div class="kp-note mt-4">{% trans "All payments go to Kelhonic only. Never pay a technician directly." %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

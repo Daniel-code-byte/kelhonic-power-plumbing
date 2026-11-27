@@ -1,0 +1,49 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "Careers" %}{% endblock %}
+{% block meta_description %}{% trans "Open jobs at Kelhonic Power & Plumbing for electricians, plumbers, engineers and office staff in Kenya and Nigeria. Apply online." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="careers" heading=_("Careers") lead=_("Join a team that takes pride in safe, quality electrical and plumbing work.") crumbs=crumbs %}
+
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        <h2 class="kp-heading">{% trans "Open positions" %}</h2>
+        {% if vacancies %}
+          {% for v in vacancies %}
+            <article class="kp-job">
+              <div>
+                <h3><a href="{{ v.get_absolute_url }}">{{ v.title }}</a></h3>
+                <div class="kp-job__meta">
+                  <span><i class="bi bi-briefcase" aria-hidden="true"></i>{% trans v.get_employment_type_display %}</span>
+                  <span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ v.work_location }}, {{ v.country.name }}</span>
+                  {% if v.deadline %}<span><i class="bi bi-calendar-event" aria-hidden="true"></i>{% trans "Apply by" %} {{ v.deadline|date:"j M Y" }}</span>{% endif %}
+                </div>
+                <p class="mt-2 mb-0 text-muted-kp">{{ v.summary }}</p>
+              </div>
+              <a class="btn btn-outline-navy" href="{{ v.get_absolute_url }}">{% trans "View and apply" %}</a>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="kp-empty">
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <h3>{% trans "No open positions right now" %}</h3>
+            <p>{% trans "New vacancies are published here as soon as they open. Please check back." %}</p>
+          </div>
+        {% endif %}
+      </div>
+      <div class="col-lg-4">
+        <aside class="kp-aside">
+          <h3>{% trans "Working with us" %}</h3>
+          <p>{% trans "We look for people who share our core values: professionalism, integrity, safety first and quality workmanship." %}</p>
+          <ul class="kp-checklist mt-3" style="color:#E3E9F0">
+            <li><i class="bi bi-check2" aria-hidden="true"></i>{% trans "Electrical and plumbing technical roles" %}</li>
+            <li><i class="bi bi-check2" aria-hidden="true"></i>{% trans "Projects in Kenya and Nigeria" %}</li>
+            <li><i class="bi bi-check2" aria-hidden="true"></i>{% trans "Safety-focused site culture" %}</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

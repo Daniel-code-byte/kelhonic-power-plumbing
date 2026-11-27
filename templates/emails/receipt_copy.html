@@ -1,0 +1,13 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p><strong>Company copy.</strong> A receipt has just been issued to a customer. The PDF is attached for your records.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;margin:16px 0;">
+<tr><td style="padding:9px 13px;background:#F5F7FA;width:40%;">Receipt</td><td style="padding:9px 13px;">{{ payment.reference }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Customer</td><td style="padding:9px 13px;">{{ payment.receipt_name }} ({{ payment.client.client_number }})</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Amount</td><td style="padding:9px 13px;font-weight:bold;">{{ payment.currency.symbol }} {{ payment.amount|floatformat:2 }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Method</td><td style="padding:9px 13px;">{{ payment.get_method_display }}{% if payment.transaction_reference %} — {{ payment.transaction_reference }}{% endif %}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Invoice</td><td style="padding:9px 13px;">{{ payment.invoice.number }} (balance {{ payment.currency.symbol }} {{ payment.invoice.outstanding|floatformat:2 }})</td></tr>
+{% if job %}<tr><td style="padding:9px 13px;background:#F5F7FA;">Field job</td><td style="padding:9px 13px;">{{ job.reference }} — {{ job.professional.display_name }}</td></tr>{% endif %}
+</table>
+{% if dashboard_url %}<p><a href="{{ dashboard_url }}">Open the payment in the dashboard</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ region.name }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ region.name }}</h1><p>{{ region.get_kind_display|default:region.kind|capfirst }} in {{ region.country.name }} · {{ towns|length }} towns and neighbourhoods</p></div>
+  {% if can_manage %}<a class="btn btn-d-accent" href="{% url 'netdash:town_new' %}?region={{ region.pk }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add a town</a>{% endif %}
+</div>
+<section class="d-panel"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Town or neighbourhood</th><th>Type</th><th class="num">Verified technicians</th><th>Position</th><th></th></tr></thead>
+  <tbody>{% for t in towns %}<tr>
+    <td><span class="d-cell-main">{{ t.name }}</span></td>
+    <td>{% if t.is_neighbourhood %}Neighbourhood{% else %}Town{% endif %}</td>
+    <td class="num">{% if t.n_pros %}<span class="d-badge d-badge--ok">{{ t.n_pros }}</span>{% else %}<span class="d-badge d-badge--neutral">0</span>{% endif %}</td>
+    <td class="small text-muted-d">{{ t.latitude|floatformat:4 }}, {{ t.longitude|floatformat:4 }}</td>
+    <td class="text-end">{% if can_manage %}<a class="btn btn-sm btn-d-ghost" href="{% url 'netdash:town_edit' t.pk %}">Edit</a> {% include "dashboard/partials/_delete_btn.html" with obj=t small=True %}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="5" class="text-muted-d">No towns yet.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

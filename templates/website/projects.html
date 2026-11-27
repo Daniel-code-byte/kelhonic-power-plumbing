@@ -1,0 +1,68 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% load site_tags %}
+{% block title %}{% trans "Projects" %}{% endblock %}
+{% block meta_description %}{% blocktrans with name=site.company_name %}Electrical, solar and power, plumbing and drainage projects delivered by {{ name }}.{% endblocktrans %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="projects" heading=_("Projects") lead=_("A record of electrical, power, plumbing and drainage work delivered for our clients.") crumbs=crumbs %}
+
+<section class="kp-section">
+  <div class="container">
+    <form method="get" class="mb-5" aria-label="{% trans 'Filter projects' %}">
+      <div class="d-flex flex-column flex-lg-row gap-3 justify-content-between">
+        <div>
+          <span class="form-label d-block">{% trans "Service" %}</span>
+          <div class="kp-filter">
+            <a href="?{% query_replace category='' page='' %}" class="{% if not active_category %}is-active{% endif %}">{% trans "All services" %}</a>
+            {% for c in filter_categories %}
+              <a href="?{% query_replace category=c.slug page='' %}" class="{% if active_category == c.slug %}is-active{% endif %}">{{ c|tr:"short_title" }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <span class="form-label d-block">{% trans "Country" %}</span>
+          <div class="kp-filter">
+            <a href="?{% query_replace country='' page='' %}" class="{% if not active_country %}is-active{% endif %}">{% trans "All countries" %}</a>
+            {% for c in filter_countries %}
+              <a href="?{% query_replace country=c.code page='' %}" class="{% if active_country == c.code %}is-active{% endif %}">{{ c.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </form>
+
+    {% if page_obj.object_list %}
+      <p class="text-muted-kp mb-4" aria-live="polite">{% blocktrans with a=page_obj.start_index b=page_obj.end_index count n=page_obj.paginator.count %}Showing {{ a }}–{{ b }} of {{ n }} project{% plural %}Showing {{ a }}–{{ b }} of {{ n }} projects{% endblocktrans %}</p>
+      <div class="row g-4">
+        {% for project in page_obj %}<div class="col-md-6 col-lg-4">{% include "partials/_project_card.html" %}</div>{% endfor %}
+      </div>
+      {% if page_obj.has_other_pages %}
+        <nav class="mt-5" aria-label="{% trans 'Project pages' %}">
+          <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{% query_replace page=page_obj.previous_page_number %}">{% trans "Previous" %}</a></li>{% endif %}
+            {% for n in page_obj.paginator.page_range %}
+              <li class="page-item {% if n == page_obj.number %}active{% endif %}"><a class="page-link" href="?{% query_replace page=n %}" {% if n == page_obj.number %}aria-current="page"{% endif %}>{{ n }}</a></li>
+            {% endfor %}
+            {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{% query_replace page=page_obj.next_page_number %}">{% trans "Next" %}</a></li>{% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% elif is_filtered %}
+      <div class="kp-empty">
+        <i class="bi bi-funnel" aria-hidden="true"></i>
+        <h3>{% trans "No projects match these filters" %}</h3>
+        <p>{% trans "Try another service or country, or clear the filters to see all published projects." %}</p>
+        <a class="btn btn-outline-navy" href="{% url 'projects:list' %}">{% trans "Clear filters" %}</a>
+      </div>
+    {% else %}
+      <div class="kp-empty">
+        <i class="bi bi-images" aria-hidden="true"></i>
+        <h3>{% trans "Our project portfolio is being prepared" %}</h3>
+        <p>{% trans "Completed projects will be published here once documented and approved by our clients." %}</p>
+        <a class="btn btn-navy" href="{% url 'enquiries:request' %}">{% trans "Request a Quote" %}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% include "partials/_cta.html" %}
+{% include "partials/_map.html" with points=map_points heading=_("Where we work") lead=_("Our offices and completed projects across Kenya and Nigeria.") %}
+{% endblock %}

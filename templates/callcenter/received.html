@@ -1,0 +1,20 @@
+{% extends "base/base.html" %}{% load i18n %}
+{% block title %}{% trans "We'll call you back" %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="kp-section">
+  <div class="container" style="max-width:760px">
+    <div class="kp-form-panel text-center">
+      <i class="bi bi-telephone-inbound" style="font-size:3.5rem;color:#1F7A4A" aria-hidden="true"></i>
+      <h1 class="h2 mt-3">{% trans "Thank you. We'll call you back." %}</h1>
+      <p class="lead mx-auto">{{ promise }}</p>
+      <p class="mb-1">{% blocktrans with phone=req.phone %}We'll call <strong>{{ phone }}</strong>. Please keep your phone nearby.{% endblocktrans %}</p>
+      <p class="text-muted-kp">{% trans "Reference" %}: <strong>{{ req.reference }}</strong></p>
+      <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
+        <a class="btn btn-navy" href="{% url 'services:list' %}">{% trans "Explore our services" %}</a>
+        <a class="btn btn-outline-navy" href="{% url 'website:home' %}">{% trans "Back to home" %}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

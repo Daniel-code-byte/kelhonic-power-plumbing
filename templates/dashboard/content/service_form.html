@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{{ cat.name }}</h1><p>This service line's page, card and offerings. Scope, benefits and applications take one item per line.</p></div>
+  <a class="btn btn-d-ghost" href="{{ cat.get_absolute_url }}" target="_blank" rel="noopener">View page</a></div>
+<form method="post" enctype="multipart/form-data" novalidate data-submit-once>{% csrf_token %}
+<div class="row g-4">
+  <div class="col-lg-8"><section class="d-panel"><div class="d-panel__body"><div class="row g-3">
+    {% for f in form.visible_fields %}<div class="{% if f.field.widget.attrs.rows %}col-12{% else %}col-md-6{% endif %}">{% include "partials/_field.html" with field=f %}
+      {% if f.name == "image" and cat.image %}<img src="{{ cat.image.url }}" alt="Current photo" class="mt-2" style="max-height:120px;border:1px solid var(--d-line)">{% endif %}</div>{% endfor %}
+  </div></div></section></div>
+  <div class="col-lg-4"><section class="d-panel"><div class="d-panel__head"><h2>Offerings</h2></div>{{ formset.management_form }}
+    <ul class="list-unstyled mb-0">{% for f in formset %}<li class="px-3 py-2 border-bottom">{% for h in f.hidden_fields %}{{ h }}{% endfor %}{{ f.name }}<div class="d-flex gap-3 mt-1 small"><span class="form-check">{{ f.is_active }}<label class="form-check-label" for="{{ f.is_active.id_for_label }}">Shown</label></span>{% if f.instance.pk %}<span class="form-check">{{ f.DELETE }}<label class="form-check-label" for="{{ f.DELETE.id_for_label }}">Delete</label></span>{% endif %}</div>{{ f.order.as_hidden }}{{ f.description.as_hidden }}</li>{% endfor %}</ul>
+  </section></div>
+</div>
+<div class="d-flex justify-content-end gap-2 mt-3"><a class="btn btn-d-ghost" href="{% url 'dashboard:content' %}">Cancel</a><button class="btn btn-d-primary" type="submit">Save service line</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% load i18n site_tags %}<section class="kp-cta" aria-labelledby="cta-title">
+  <div class="container position-relative" style="z-index:1">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h2 id="cta-title">{{ site|tr:"cta_heading" }}</h2>
+        <p>{{ site|tr:"cta_text" }}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a class="btn btn-navy btn-lg" href="{% url 'enquiries:request' %}">{% trans "Request a Consultation" %}</a>
+        <a class="kp-cta__alt d-block mt-2" href="{% url 'callcenter:request' %}"><i class="bi bi-telephone-inbound me-1" aria-hidden="true"></i>{% trans "Or ask us to call you" %}</a>
+      </div>
+    </div>
+  </div>
+</section>

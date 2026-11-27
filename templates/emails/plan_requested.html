@@ -1,0 +1,16 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+{% if sub.language == "sw" %}
+<p>Habari {{ sub.customer_name }},</p>
+<p>Tumepokea ombi lako la mpango wa matengenezo <strong>{{ sub.plan.name_sw|default:sub.plan.name }}</strong>. Tutakupigia kwenye <strong>{{ sub.phone }}</strong> kupanga ziara ya kwanza.</p>
+<p>Nambari ya kumbukumbu: <strong>{{ sub.reference }}</strong></p>
+<p>Malipo yote hufanywa kwa Kelhonic pekee. Usimlipe fundi moja kwa moja.</p>
+<p>Wako,<br>{{ site.company_name }}</p>
+{% else %}
+<p>Dear {{ sub.customer_name }},</p>
+<p>We have received your request for the <strong>{{ sub.plan.name }}</strong> maintenance plan. We will call you on <strong>{{ sub.phone }}</strong> to agree the first visit.</p>
+<p>Your reference: <strong>{{ sub.reference }}</strong></p>
+<p>All payments go to Kelhonic only. Never pay a technician directly.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endif %}
+{% endblock %}

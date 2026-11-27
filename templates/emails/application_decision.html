@@ -1,0 +1,11 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ application.full_name }},</p>
+{% if application.status == "shortlisted" %}
+<p>Thank you for applying for <strong>{{ application.vacancy.title }}</strong>. We're pleased to let you know you've been shortlisted. Our HR team will contact you shortly about the next steps.</p>
+{% else %}
+<p>Thank you for your interest in the <strong>{{ application.vacancy.title }}</strong> role and for the time you took to apply. After careful consideration, we will not be taking your application further on this occasion.</p>
+<p>We encourage you to apply for future vacancies that match your experience.</p>
+{% endif %}
+<p>Kind regards,<br>HR &amp; Administration<br>{{ site.company_name }}</p>
+{% endblock %}

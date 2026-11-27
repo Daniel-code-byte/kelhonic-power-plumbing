@@ -1,0 +1,56 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{{ vacancy.title }} — {% trans "Careers" %}{% endblock %}
+{% block meta_description %}{{ vacancy.summary }}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="careers" heading=vacancy.title lead=vacancy.summary crumbs=crumbs %}
+
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="kp-job__meta mb-4">
+          <span><i class="bi bi-briefcase" aria-hidden="true"></i>{% trans vacancy.get_employment_type_display %}</span>
+          <span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ vacancy.work_location }}, {{ vacancy.country.name }}</span>
+          {% if vacancy.department %}<span><i class="bi bi-diagram-3" aria-hidden="true"></i>{{ vacancy.department }}</span>{% endif %}
+          {% if vacancy.deadline %}<span><i class="bi bi-calendar-event" aria-hidden="true"></i>{% trans "Apply by" %} {{ vacancy.deadline|date:"j F Y" }}</span>{% endif %}
+        </div>
+        <h2 class="kp-heading">{% trans "About the role" %}</h2>
+        <div class="kp-prose">{{ vacancy.description|linebreaks }}</div>
+        {% if vacancy.responsibilities_list %}
+          <h2 class="kp-heading h3 mt-5">{% trans "Responsibilities" %}</h2>
+          <ul class="kp-checklist">{% for r in vacancy.responsibilities_list %}<li><i class="bi bi-check2" aria-hidden="true"></i>{{ r }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if vacancy.requirements_list %}
+          <h2 class="kp-heading h3 mt-5">{% trans "Requirements" %}</h2>
+          <ul class="kp-checklist">{% for r in vacancy.requirements_list %}<li><i class="bi bi-check2" aria-hidden="true"></i>{{ r }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-5" id="apply">
+        {% if form %}
+          <form method="post" enctype="multipart/form-data" class="kp-form-panel" novalidate data-submit-once>
+            {% csrf_token %}
+            {% include "partials/_honeypot.html" %}
+            <h2 class="h3 mb-4">{% trans "Apply for this position" %}</h2>
+            <div class="row g-3">
+              <div class="col-12">{% include "partials/_field.html" with field=form.full_name %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.email %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.country %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.professional_experience %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.qualifications %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.cv %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.cover_letter %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.age_confirmed %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.consent %}</div>
+            </div>
+            <button type="submit" class="btn btn-copper w-100 mt-4" data-loading><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label">{% trans "Submit application" %}</span></button>
+          </form>
+        {% else %}
+          <div class="kp-empty"><i class="bi bi-calendar-x" aria-hidden="true"></i><h3>{% trans "Applications closed" %}</h3><p>{% trans "The deadline for this position has passed." %}</p><a class="btn btn-outline-navy" href="{% url 'careers:list' %}">{% trans "See open positions" %}</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

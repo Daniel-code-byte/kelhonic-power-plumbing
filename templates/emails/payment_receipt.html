@@ -1,0 +1,15 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ payment.receipt_name }},</p>
+<p>Thank you — we've received your payment. Your detailed receipt is attached as a PDF, and you can view or print it online at any time.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;margin:16px 0;">
+<tr><td style="padding:9px 13px;background:#F5F7FA;width:40%;">Receipt</td><td style="padding:9px 13px;">{{ payment.reference }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Amount paid</td><td style="padding:9px 13px;font-weight:bold;">{{ payment.currency.symbol }} {{ payment.amount|floatformat:2 }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Date</td><td style="padding:9px 13px;">{{ payment.payment_date|date:"j F Y" }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Method</td><td style="padding:9px 13px;">{{ payment.get_method_display }}{% if payment.channel_detail %} — {{ payment.channel_detail }}{% endif %}</td></tr>
+{% if payment.transaction_reference %}<tr><td style="padding:9px 13px;background:#F5F7FA;">Reference</td><td style="padding:9px 13px;">{{ payment.transaction_reference }}</td></tr>{% endif %}
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Invoice</td><td style="padding:9px 13px;">{{ payment.invoice.number }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Balance remaining</td><td style="padding:9px 13px;">{{ payment.currency.symbol }} {{ payment.invoice.outstanding|floatformat:2 }}</td></tr></table>
+{% if receipt_url %}<p style="margin:20px 0;"><a href="{{ receipt_url }}" style="background:#C27A2C;color:#fff;padding:11px 20px;text-decoration:none;border-radius:4px;font-weight:bold;">View detailed receipt</a></p>{% endif %}
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

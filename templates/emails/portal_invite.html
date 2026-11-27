@@ -1,0 +1,8 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ client.name }},</p>
+<p>We've created an account for you on the Kelhonic Power &amp; Plumbing client portal. In the portal you can view and accept quotations, follow your project's progress, download invoices and pay online.</p>
+<p style="margin:24px 0;"><a href="{{ site_url }}{{ link }}" style="background:#102B50;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold;display:inline-block;">Set your password</a></p>
+<p style="color:#586577;font-size:13px;">Sign in with <strong>{{ client.email }}</strong>. This link can be used once. If it expires, use "Forgot password?" on the portal sign-in page.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

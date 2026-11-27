@@ -1,0 +1,22 @@
+from django.urls import path
+
+from . import views
+from . import views_areas, views_jobs
+
+app_name = "network"
+
+urlpatterns = [
+    path("find/", views.find, name="find"),
+    path("find/<slug:slug>/", views.profile, name="profile"),
+    path("find/<slug:slug>/whatsapp/", views.whatsapp, name="whatsapp"),
+    path("find/<slug:slug>/track/<str:kind>/", views.track, name="track"),
+    path("areas/", views_areas.areas_index, name="areas"),
+    path("electricians/<slug:slug>/", views_areas.town_page, {"trade": "electricians"}, name="town_electricians"),
+    path("plumbers/<slug:slug>/", views_areas.town_page, {"trade": "plumbers"}, name="town_plumbers"),
+    path("verify/", views.verify, name="verify"),
+    path("report-payment/", views.report_payment, name="report_payment"),
+    path("review/<str:token>/", views.review, name="review"),
+    path("review/<str:token>/google/", views.google_review, name="google_review"),
+    path("job/<str:token>/live/", views_jobs.job_card_live, name="job_card_live"),
+    path("job/<str:token>/", views_jobs.job_card, name="job_card"),
+]

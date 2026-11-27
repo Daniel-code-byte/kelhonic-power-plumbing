@@ -1,0 +1,37 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}{{ inv.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div><h1 class="h3 mb-1">Invoice {{ inv.number }} {% badge inv.status inv.get_status_display %}</h1><p class="text-muted-d mb-0">Issued {{ inv.issue_date|date:"j M Y" }} · due {{ inv.due_date|date:"j M Y" }}</p></div>
+  <a class="btn btn-d-ghost" href="{% url 'portal:invoice_pdf' inv.public_id %}"><i class="bi bi-download me-1" aria-hidden="true"></i>Download PDF</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="p-card mb-4"><div class="table-responsive"><table class="table mb-0">
+      <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Amount</th></tr></thead>
+      <tbody>{% for i in items %}<tr><td>{{ i.description }}</td><td class="text-end">{{ i.quantity|floatformat:2 }} {{ i.unit }}</td><td class="text-end">{{ i.unit_price|money:inv.currency }}</td><td class="text-end">{{ i.line_total|money:inv.currency }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">{{ inv.subtotal|money:inv.currency }}</td></tr>
+        {% if inv.discount %}<tr><td colspan="3" class="text-end">Discount</td><td class="text-end">− {{ inv.discount|money:inv.currency }}</td></tr>{% endif %}
+        <tr><td colspan="3" class="text-end">{{ inv.country.tax_label }} ({{ inv.tax_rate }}%)</td><td class="text-end">{{ inv.tax_amount|money:inv.currency }}</td></tr>
+        <tr><td colspan="3" class="text-end fw-semibold">Total</td><td class="text-end fw-semibold">{{ inv.total|money:inv.currency }}</td></tr>
+        <tr><td colspan="3" class="text-end">Paid</td><td class="text-end">{{ inv.amount_paid|money:inv.currency }}</td></tr></tfoot>
+    </table></div></section>
+    {% with etims=inv.etims_sale %}{% if etims and etims.status == "sent" %}<section class="mb-4">{% include "etims/_invoice_block.html" with etims=etims %}</section>{% endif %}{% endwith %}
+    <section class="p-card"><h2 class="h6 p-card__head">Payments</h2>
+      {% if payments %}<ul class="list-unstyled mb-0">{% for p in payments %}<li class="p-row"><div><strong>{{ p.amount|money:p.currency }}</strong><span class="d-cell-sub">{{ p.payment_date|date:"j M Y" }} · {{ p.get_method_display }}</span></div><a class="ms-auto small" href="{% url 'portal:payment_receipt' p.public_id %}">Receipt</a></li>{% endfor %}</ul>
+      {% else %}<p class="p-3 text-muted-d mb-0">No payments yet.</p>{% endif %}</section>
+  </div>
+  <div class="col-lg-4">
+    <section class="p-card p-pay"><div class="p-4">
+      <div class="small text-muted-d">Balance due</div>
+      <div class="p-pay__amount">{{ inv.outstanding|money:inv.currency }}</div>
+      {% if can_pay_online %}
+        <button type="button" class="btn btn-d-accent w-100 py-2 mt-3" data-bs-toggle="modal" data-bs-target="#receiptModal"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Pay {{ inv.outstanding|money:inv.currency }} securely</button>
+        <p class="small text-muted-d mt-3 mb-0">You'll be taken to Paystack's secure checkout to pay by card, bank or mobile money. We never see or store your card details.</p>
+      {% elif inv.outstanding > 0 %}
+        <p class="small mt-3 mb-0">Online payment isn't available for this invoice right now. Please contact us at {{ site.primary_phone }} or {{ site.support_email }} to arrange payment.</p>
+      {% else %}<p class="small text-success mt-3 mb-0 fw-semibold"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Paid in full — thank you.</p>{% endif %}
+    </div></section>
+  </div>
+</div>
+{% if can_pay_online %}{% url 'portal:invoice_pay' inv.public_id as pay_action %}{% include "portal/_receipt_modal.html" with action=pay_action %}{% endif %}
+{% endblock %}

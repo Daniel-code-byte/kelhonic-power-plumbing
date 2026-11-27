@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}Assign a job{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>Assign a job</h1><p>The technician visits, assesses and sends a price. The office approves it, the customer pays Kelhonic, then the work starts.{% if repeat %} Repeat booking of <a href="{% url 'netdash:job' repeat.public_id %}">{{ repeat.reference }}</a>.{% endif %}{% if callback %} From call-back <a href="{% url 'calls:detail' callback.public_id %}">{{ callback.reference }}</a>.{% endif %}</p></div></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="d-panel"><div class="d-panel__head"><h2>Job</h2></div><div class="d-panel__body"><div class="row g-3">
+      {% for e in form.non_field_errors %}<div class="col-12"><div class="alert alert-danger mb-0">{{ e }}</div></div>{% endfor %}
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.service_type %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.town %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.location_detail %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.description %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_name %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_phone %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_email %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.scheduled_for %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.professional %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.office_note %}</div>
+      {% if conflicts %}<div class="col-12"><div class="alert alert-warning mb-0"><strong>Schedule clash:</strong>
+        {% for c in conflicts %}<a href="{% url 'netdash:job' c.public_id %}">{{ c.reference }}</a> at {{ c.scheduled_for|date:"H:i" }} ({{ c.town.name }}){% if not forloop.last %}, {% endif %}{% endfor %}
+        <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="ignore" name="ignore_conflicts" value="1"><label class="form-check-label" for="ignore">Assign anyway</label></div></div></div>{% endif %}
+    </div></div>
+    <div class="d-flex flex-wrap gap-2 justify-content-end px-3 py-3 border-top bg-light">
+      <button class="btn btn-d-ghost" type="submit" name="suggest" value="1"><i class="bi bi-people me-1" aria-hidden="true"></i>Suggest technicians</button>
+      <button class="btn btn-d-primary" type="submit">Assign and notify</button></div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="d-panel"><div class="d-panel__head"><h2>Suggested technicians</h2><small>Free at that time, available, least busy, nearest</small></div>
+      <div class="d-panel__body">
+        {% for s in suggestions %}
+          <label class="dp-sugg">
+            <input type="radio" name="professional" value="{{ s.pro.pk }}" {% if form.professional.value|stringformat:"s" == s.pro.pk|stringformat:"s" %}checked{% endif %}>
+            <span><strong>{{ s.pro.display_name }}</strong> {% badge s.status s.pro.get_live_status_display %}
+              <small>{{ s.area.town.name }}{% if s.distance is not None %} · {{ s.distance }} km{% endif %} · {{ s.open_jobs }} open job{{ s.open_jobs|pluralize }}{% if s.rating %} · ★ {{ s.rating }}{% endif %}</small>
+              {% if s.clash %}<small class="text-danger">Busy then: {{ s.clash.0.reference }} at {{ s.clash.0.scheduled_for|date:"H:i" }}</small>{% endif %}</span>
+          </label>
+        {% empty %}<p class="text-muted-d mb-0">Choose the trade and town, then press "Suggest technicians".</p>{% endfor %}
+      </div></section>
+  </div>
+</div>
+</form>
+{% endblock %}

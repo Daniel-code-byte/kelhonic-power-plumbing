@@ -1,0 +1,13 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Payout</th><th>Technician</th><th>Job</th><th class="num">Amount</th><th>Status</th><th></th>{% endblock %}
+{% block row %}
+<td><span class="d-cell-main">{{ obj.reference }}</span><span class="d-cell-sub">{{ obj.created_at|date:"j M Y" }} · {{ obj.basis }}</span></td>
+<td>{{ obj.professional.display_name }}</td>
+<td><a href="{% url 'netdash:job' obj.job.public_id %}">{{ obj.job.reference }}</a><span class="d-cell-sub">Invoice {{ obj.job.invoice.number }} — {{ obj.job.invoice.get_status_display }}</span></td>
+<td class="num">{{ obj.amount|money:obj.currency }}</td>
+<td>{% badge obj.status obj.get_status_display %}{% if obj.paid_at %}<span class="d-cell-sub">{{ obj.method }} {{ obj.transaction_reference }}</span>{% endif %}</td>
+<td>{% if can_pay and obj.status == "pending" %}<form method="post" action="{% url 'netdash:payout_pay' obj.public_id %}" class="d-flex gap-1">{% csrf_token %}
+  <input class="form-control form-control-sm" name="method" value="M-Pesa" aria-label="Method" style="width:100px">
+  <input class="form-control form-control-sm" name="reference" placeholder="Transaction ref." aria-label="Transaction reference" required style="width:140px">
+  <button class="btn btn-sm btn-d-primary" type="submit">Mark paid</button></form>{% endif %}</td>
+{% endblock %}

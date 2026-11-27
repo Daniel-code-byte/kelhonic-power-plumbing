@@ -1,0 +1,9 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ job.customer_name }},</p>
+<p>Thank you for choosing Kelhonic. Your job <strong>{{ job.reference }}</strong> has been assigned to <strong>{{ job.professional.display_name }}</strong>{% if job.scheduled_for %}, who will visit on <strong>{{ job.scheduled_for|date:"l j F, H:i" }}</strong>{% endif %}.</p>
+<p>Your digital job card shows the price for you to approve, the secure payment link, progress updates and photos, and lets you confirm when the work is done:</p>
+<p><a href="{{ card_url }}" style="display:inline-block;background:#102B50;color:#fff;padding:12px 20px;text-decoration:none;font-weight:bold;">Open your job card</a></p>
+<p><strong>Please pay Kelhonic only</strong>, through the link on your job card or invoice. Our technicians never collect cash or mobile money.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

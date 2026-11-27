@@ -1,0 +1,15 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ payment.receipt_name }},</p>
+<p>Your refund is complete.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;margin:16px 0;">
+<tr><td style="padding:9px 13px;background:#F5F7FA;width:40%;">Refund</td><td style="padding:9px 13px;">{{ refund.reference }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Amount</td><td style="padding:9px 13px;font-weight:bold;">{{ refund.currency.symbol }} {{ refund.amount|floatformat:2 }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Original receipt</td><td style="padding:9px 13px;">{{ payment.reference }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Invoice</td><td style="padding:9px 13px;">{{ refund.invoice.number }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Paid back by</td><td style="padding:9px 13px;">{{ refund.get_method_display }}{% if refund.transaction_reference %} — {{ refund.transaction_reference }}{% endif %}</td></tr>
+</table>
+{% if refund.method == "paystack" %}<p>Card, bank and mobile money refunds usually take 5 to 10 working days to show on your statement.</p>{% endif %}
+<p>If you have any questions, reply to this email or call us.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "portal/auth/base_auth.html" %}{% block title %}Client portal{% endblock %}
+{% block auth %}
+<h1 class="h3">This area is for clients</h1>
+<p class="text-muted-d">You're signed in as <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>, a staff account. The client portal is where customers see their quotations, invoices and receipts.</p>
+<p class="text-muted-d">To see what a client sees, open their record in the dashboard. To test the portal, sign out and sign in with a client account.</p>
+<a class="btn btn-d-primary w-100 py-2" href="{% url 'dashboard:overview' %}">Go to the staff dashboard</a>
+<form method="post" action="{% url 'dashboard:logout' %}" class="mt-2">{% csrf_token %}<button class="btn btn-d-ghost w-100" type="submit">Sign out</button></form>
+{% endblock %}

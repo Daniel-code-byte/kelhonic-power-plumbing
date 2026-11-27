@@ -1,0 +1,4 @@
+{# Image with a branded fallback when no photo has been uploaded. Args: image, alt, icon, cls #}
+<div class="kp-media {{ cls }}">
+  {% if image %}<img src="{{ image.url }}" alt="{{ alt }}" loading="lazy">{% else %}<i class="bi bi-{{ icon|default:'image' }}" aria-hidden="true"></i>{% endif %}
+</div>

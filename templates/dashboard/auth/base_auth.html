@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Sign in{% endblock %} | Kelhonic Dashboard</title>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
+  <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+  {% include "partials/_motion_head.html" %}
+</head>
+<body>
+  <div class="d-auth">
+    <section class="d-auth__panel" aria-hidden="true">
+      <div class="text-white">
+        <img src="{% static 'images/logo-light.svg' %}" alt="Kelhonic Power &amp; Plumbing Solutions" height="58" style="height:58px;width:auto">
+        <small class="d-block mt-2" style="color:#929CA8">Staff dashboard</small>
+      </div>
+      <div>
+        <h1>Powering Progress. Building Reliability.</h1>
+        <div class="d-line"></div>
+        <p class="d-auth__note mb-0" style="max-width:40ch">Enquiries, quotations, projects and finance for Kenya and Nigeria — in one secure workspace.</p>
+      </div>
+      <small class="d-auth__note">Authorised staff only. Activity is logged.</small>
+    </section>
+    <section class="d-auth__form">
+      <div class="d-auth__box">
+        {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }}" role="alert">{{ m }}</div>{% endfor %}{% endif %}
+        {% block content %}{% endblock %}
+        <p class="small text-center mt-4 mb-0"><a href="{% url 'website:home' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to website</a> · <a href="{% url 'portal:login' %}">Client sign-in</a></p>
+      </div>
+    </section>
+  </div>
+  {% include "partials/_motion_js.html" with scope="auth" %}
+</body>
+</html>

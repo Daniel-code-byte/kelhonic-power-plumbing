@@ -1,0 +1,16 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+{% if sw %}
+<p>Habari {{ req.full_name }},</p>
+<p>Tumepokea ombi lako la kupigiwa simu. {{ promise }} Tutakupigia kwenye nambari <strong>{{ req.phone }}</strong>.</p>
+<p>Nambari ya kumbukumbu: <strong>{{ req.reference }}</strong></p>
+<p>Kama ni dharura ya umeme au maji, zima chanzo kama ni salama na piga simu ya dharura (Kenya 999 au 112, Nigeria 112).</p>
+<p>Wako,<br>{{ site.company_name }}</p>
+{% else %}
+<p>Dear {{ req.full_name }},</p>
+<p>We have received your call-back request. {{ promise }} We will call you on <strong>{{ req.phone }}</strong>.</p>
+<p>Your reference: <strong>{{ req.reference }}</strong></p>
+<p>If this is an electrical or water emergency, make the area safe if you can and call emergency services (Kenya 999 or 112, Nigeria 112).</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endif %}
+{% endblock %}

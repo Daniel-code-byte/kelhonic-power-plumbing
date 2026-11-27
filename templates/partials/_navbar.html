@@ -1,0 +1,54 @@
+{% load site_tags i18n %}{% lang_url "en-gb" as url_en %}{% lang_url "sw" as url_sw %}
+<div class="kp-utility d-none d-lg-block">
+  <div class="container d-flex justify-content-between align-items-center py-2 gap-3">
+    <span>{% blocktrans with parent=site.parent_company %}A subsidiary of {{ parent }}{% endblocktrans %}</span>
+    <div class="d-flex gap-4 align-items-center">
+      {% if site.primary_phone %}<a href="{{ site.primary_phone|tel_link }}"><i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ site.primary_phone }}</a>{% endif %}
+      {% if site.primary_email %}<a href="mailto:{{ site.primary_email }}"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ site.primary_email }}</a>{% endif %}
+      <a href="{% url 'pay_invoice' %}"><i class="bi bi-credit-card me-1" aria-hidden="true"></i>{% trans "Pay an invoice" %}</a>
+      <a href="{% url 'portal:home' %}"><i class="bi bi-person-circle me-1" aria-hidden="true"></i>{% trans "Client portal" %}</a>
+      <span class="kp-lang" aria-label="{% trans 'Language' %}"><i class="bi bi-translate me-1" aria-hidden="true"></i><a href="{{ url_en }}" lang="en" hreflang="en" {% if LANGUAGE_CODE != "sw" %}aria-current="true"{% endif %}>EN</a> / <a href="{{ url_sw }}" lang="sw" hreflang="sw" {% if LANGUAGE_CODE == "sw" %}aria-current="true"{% endif %}>SW</a></span>
+    </div>
+  </div>
+</div>
+<nav class="navbar navbar-expand-xl kp-nav sticky-top" aria-label="{% trans 'Main navigation' %}" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand py-2" href="{% url 'website:home' %}">{% include "partials/_brand.html" %}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% trans 'Open menu' %}">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-xl-center">
+        <li class="nav-item"><a class="nav-link {% nav_active 'website:home' %}" href="{% url 'website:home' %}">{% trans "Home" %}</a></li>
+        <li class="nav-item"><a class="nav-link kp-nav-find {% nav_active 'network:find' %}" href="{% url 'network:find' %}"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{% trans "Find a technician" %}</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% nav_active 'website:about' 'website:team' 'website:industries' 'careers:' %}" href="{% url 'website:about' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% trans "About Us" %}</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'website:about' %}"><i class="bi bi-building" aria-hidden="true"></i>{% trans "The company" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'website:team' %}"><i class="bi bi-people" aria-hidden="true"></i>{% trans "Our team" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'website:industries' %}"><i class="bi bi-buildings" aria-hidden="true"></i>{% trans "Industries" %}</a></li>
+            {% if has_vacancies %}<li><a class="dropdown-item" href="{% url 'careers:list' %}"><i class="bi bi-briefcase" aria-hidden="true"></i>{% trans "Careers" %}</a></li>{% endif %}
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% nav_active 'services:' %}" href="{% url 'services:list' %}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% trans "Services" %}</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'services:list' %}"><i class="bi bi-grid" aria-hidden="true"></i>{% trans "All services" %}</a></li>
+            <li><hr class="dropdown-divider"></li>
+            {% for s in nav_services %}
+              <li><a class="dropdown-item" href="{% url 'services:detail' s.slug %}"><i class="bi bi-{{ s.icon }}" aria-hidden="true"></i>{{ s|tr:"name" }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link {% nav_active 'projects:' %}" href="{% url 'projects:list' %}">{% trans "Projects" %}</a></li>
+        <li class="nav-item"><a class="nav-link {% nav_active 'blog:' %}" href="{% url 'blog:list' %}">{% trans "Tips" %}</a></li>
+        <li class="nav-item"><a class="nav-link {% nav_active 'website:contact' %}" href="{% url 'website:contact' %}">{% trans "Contact Us" %}</a></li>
+        <li class="nav-item d-xl-none"><a class="nav-link" href="{% url 'portal:home' %}">{% trans "Client portal" %}</a></li>
+        <li class="nav-item d-xl-none"><a class="nav-link" href="{% url 'pay_invoice' %}">{% trans "Pay an invoice" %}</a></li>
+        <li class="nav-item d-xl-none kp-lang py-2"><i class="bi bi-translate me-2 text-white-50" aria-hidden="true"></i><a class="text-white text-decoration-none" href="{{ url_en }}" lang="en" {% if LANGUAGE_CODE != "sw" %}aria-current="true"{% endif %}>English</a> <span class="text-white-50">/</span> <a class="text-white text-decoration-none" href="{{ url_sw }}" lang="sw" {% if LANGUAGE_CODE == "sw" %}aria-current="true"{% endif %}>Kiswahili</a></li>
+        <li class="nav-item ms-xl-2"><button type="button" class="kp-theme-btn" data-theme-toggle aria-pressed="false" data-dark-label="{% trans 'Dark mode' %}" data-light-label="{% trans 'Light mode' %}" title="{% trans 'Switch light or dark mode' %}"><i class="bi bi-moon-stars" aria-hidden="true"></i><span class="d-xl-none ms-2 fs-6" data-theme-label>{% trans "Dark mode" %}</span><span class="visually-hidden d-none d-xl-inline">{% trans "Switch light or dark mode" %}</span></button></li>
+        <li class="nav-item ms-xl-3 mt-3 mt-xl-0"><a class="btn btn-copper w-100" href="{% url 'enquiries:request' %}">{% trans "Get a Quote" %}</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>

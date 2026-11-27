@@ -1,0 +1,21 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Expense</th><th>Category</th><th>Project</th><th>Date</th><th class="text-end">Amount</th><th>Approval</th><th class="text-end"><span class="visually-hidden">Actions</span></th>{% endblock %}
+{% block row %}
+<td class="fw-semibold">{{ obj.description|truncatechars:50 }}<span class="d-cell-sub">{{ obj.reference }}{% if obj.supplier %} · {{ obj.supplier }}{% endif %}</span></td>
+<td>{{ obj.get_category_display }}</td>
+<td>{% if obj.project %}<a href="{% url 'dashboard:projects_detail' obj.project.public_id %}">{{ obj.project.reference }}</a>{% else %}<span class="text-muted-d">Company</span>{% endif %}</td>
+<td class="num">{{ obj.expense_date|date:"j M Y" }}</td>
+<td class="num text-end fw-semibold">{{ obj.amount|money:obj.currency }}</td>
+<td>{% badge obj.approval_status obj.get_approval_status_display %}</td>
+<td class="text-end text-nowrap">
+  {% if obj.receipt %}<a class="btn btn-sm btn-d-ghost" href="{% url 'dashboard:expenses_receipt' obj.public_id %}" title="Download receipt"><i class="bi bi-paperclip" aria-hidden="true"></i><span class="visually-hidden">Receipt</span></a>{% endif %}
+  {% if obj.approval_status == "pending" %}
+    {% if can_approve and obj.recorded_by_id != user.pk %}
+      <form method="post" action="{% url 'dashboard:expenses_decide' obj.public_id 'approve' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+      <form method="post" action="{% url 'dashboard:expenses_decide' obj.public_id 'reject' %}" class="d-inline" data-confirm="Reject this expense?" data-confirm-button="Reject" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+    {% endif %}
+    {% can "manage_expenses" as may_edit %}{% if may_edit %}<a class="btn btn-sm btn-d-ghost" href="{% url 'dashboard:expenses_edit' obj.public_id %}">Edit</a>{% endif %}
+  {% endif %}
+  {% include "dashboard/partials/_delete_btn.html" with obj=obj small=True %}
+</td>
+{% endblock %}

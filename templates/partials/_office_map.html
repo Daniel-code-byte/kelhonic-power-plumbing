@@ -1,0 +1,12 @@
+{% load i18n %}{# Click-to-load map: nothing is requested from Google until the visitor asks for it. #}
+<div class="ratio ratio-{{ ratio|default:'16x9' }} kp-office-map{% if extra_class %} {{ extra_class }}{% endif %}" data-map-embed="{{ o.map_embed_url }}" data-map-title="{% blocktrans with name=o.name %}Map of {{ name }}{% endblocktrans %}">
+  <div class="kp-mapfacade">
+    <span class="kp-mapfacade__pin" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+    <span class="kp-mapfacade__addr">{{ o.address|default:o.town|linebreaksbr }}</span>
+    <span class="kp-mapfacade__btns">
+      <button type="button" class="btn btn-navy btn-sm" data-map-load><i class="bi bi-map me-1" aria-hidden="true"></i>{% trans "Show map" %}</button>
+      <a class="btn btn-outline-navy btn-sm" href="{{ o.directions_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{% trans "Open in Google Maps" %}</a>
+    </span>
+    <small class="kp-mapfacade__note">{% trans "The map is provided by Google, which may set its own cookies when it loads." %}</small>
+  </div>
+</div>

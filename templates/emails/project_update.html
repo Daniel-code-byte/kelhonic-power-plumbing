@@ -1,0 +1,9 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ client.name }},</p>
+<p>There's an update on your project <strong>{{ project.title }}</strong> ({{ project.reference }}).</p>
+<p style="padding:12px 14px;background:#F5F7FA;border-left:3px solid #E7A94B;white-space:pre-line;">{{ update.body }}</p>
+<p>Status: <strong>{{ project.get_status_display }}</strong> · Progress: <strong>{{ project.progress }}%</strong></p>
+{% if client.portal_user %}<p style="margin:24px 0;"><a href="{{ site_url }}/portal/projects/{{ project.public_id }}/" style="background:#102B50;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold;display:inline-block;">View project</a></p>
+{% endif %}<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

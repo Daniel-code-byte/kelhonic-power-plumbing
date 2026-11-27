@@ -1,0 +1,71 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}Call desk{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Call desk</h1>
+    <p>{% if open_now %}<span class="cc-live cc-live--on"></span>Open now{% else %}<span class="cc-live"></span>Outside working hours: new requests are due after opening{% endif %} · {{ done_today }} completed today</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-d-ghost" href="{% url 'calls:inbound' %}"><i class="bi bi-telephone-inbound me-1" aria-hidden="true"></i>Log a call I received</a>
+    <a class="btn btn-d-accent" href="{% url 'calls:new' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add a call-back</a>
+  </div>
+</div>
+
+<section class="d-ledger mb-4" aria-label="Queue">
+  <a class="d-ledger__cell cc-cell{% if counts.overdue %} d-ledger__cell--accent{% endif %}" href="?view=overdue"><div class="d-ledger__label"><i class="bi bi-alarm" aria-hidden="true"></i>Overdue</div><div class="d-ledger__value">{{ counts.overdue }}</div></a>
+  <a class="d-ledger__cell cc-cell" href="?view=waiting"><div class="d-ledger__label"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Not taken</div><div class="d-ledger__value">{{ counts.waiting }}</div></a>
+  <a class="d-ledger__cell cc-cell" href="?view=mine"><div class="d-ledger__label"><i class="bi bi-person-check" aria-hidden="true"></i>My calls</div><div class="d-ledger__value">{{ counts.mine }}</div></a>
+  <a class="d-ledger__cell cc-cell" href="?view=scheduled"><div class="d-ledger__label"><i class="bi bi-calendar-event" aria-hidden="true"></i>Call again later</div><div class="d-ledger__value">{{ counts.scheduled }}</div></a>
+</section>
+
+<section class="d-panel">
+  <div class="d-filters">
+    <ul class="nav nav-pills flex-wrap" aria-label="Queue views">
+      {% for code, label in views %}<li class="nav-item"><a class="nav-link {% if view == code %}active{% endif %}" href="?view={{ code }}"{% if view == code %} aria-current="page"{% endif %}>{{ label }}{% if code in counts %}{% with n=counts|get_item:code %}{% if n %} ({{ n }}){% endif %}{% endwith %}{% endif %}</a></li>{% endfor %}
+    </ul>
+  </div>
+  <form method="get" class="d-filters" data-auto-filter role="search">
+    <input type="hidden" name="view" value="{{ view }}">
+    <div class="d-search"><label class="form-label visually-hidden" for="q">Search</label><input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="{{ search_placeholder }}"></div>
+    {% for f in filter_ui %}
+      <div><label class="form-label visually-hidden" for="f-{{ f.param }}">{{ f.label }}</label>
+        <select class="form-select" id="f-{{ f.param }}" name="{{ f.param }}"><option value="">{{ f.all_label }}</option>
+          {% for v, l in f.choices %}<option value="{{ v }}" {% if f.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    {% endfor %}
+    <button class="btn btn-d-ghost" type="submit">Apply</button>
+    {% if is_filtered %}<a class="btn btn-link" href="?view={{ view }}">Clear</a>{% endif %}
+  </form>
+  {% if page_obj.object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle cc-table">
+      <thead><tr><th>Priority</th><th>Customer</th><th>Phone</th><th>About</th><th>Call by</th><th>Status</th><th>Taken by</th></tr></thead>
+      <tbody>
+      {% for obj in page_obj %}
+        <tr class="{% if obj.is_overdue %}cc-row--late{% endif %}">
+          <td>{% badge obj.priority obj.get_priority_display %}</td>
+          <td><a class="fw-semibold" href="{% url 'calls:detail' obj.public_id %}">{{ obj.full_name }}</a><span class="d-cell-sub">{{ obj.reference }}{% if obj.location %} · {{ obj.location }}{% endif %}</span></td>
+          <td class="text-nowrap"><a class="btn btn-sm btn-d-ghost" href="tel:{{ obj.tel }}" aria-label="Call {{ obj.full_name }} on {{ obj.phone }}"><i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>{{ obj.phone }}</a></td>
+          <td>{{ obj.get_topic_display }}<span class="d-cell-sub">{{ obj.get_source_display }}</span></td>
+          <td class="text-nowrap">{% if obj.is_open %}{% if obj.is_overdue %}<strong class="text-danger">{{ obj.due_at|timesince:now }} late</strong>{% else %}in {{ obj.due_at|timeuntil:now }}{% endif %}<span class="d-cell-sub">{{ obj.due_at|date:"D j M, H:i" }}</span>{% else %}<span class="text-muted-d">{{ obj.completed_at|date:"j M, H:i"|default:"—" }}</span>{% endif %}</td>
+          <td>{% badge obj.status obj.get_status_display %}{% if obj.outcome %}<span class="d-cell-sub">{{ obj.get_outcome_display }}</span>{% endif %}</td>
+          <td>{% if obj.assigned_to %}{{ obj.assigned_to.get_full_name|default:obj.assigned_to.username }}{% elif obj.is_open %}<form method="post" action="{% url 'calls:detail' obj.public_id %}" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="take"><button class="btn btn-sm btn-d-primary" type="submit">Take</button></form>{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "dashboard/partials/_pagination.html" %}
+  {% elif is_filtered %}
+    <div class="d-empty"><i class="bi bi-search" aria-hidden="true"></i><h3>No calls match these filters</h3><a class="btn btn-d-ghost" href="?view={{ view }}">Clear filters</a></div>
+  {% else %}
+    <div class="d-empty"><i class="bi bi-telephone" aria-hidden="true"></i><h3>{% if view == "done" %}No finished calls yet{% elif view == "all" %}No call-backs yet{% else %}Nothing waiting here{% endif %}</h3>
+      <p>Call-back requests from the website and the chat assistant appear here as they arrive.</p></div>
+  {% endif %}
+</section>
+<script nonce="{{ csp_nonce }}">
+/* Keep the queue fresh: reload every 60 seconds unless someone is typing. */
+setInterval(function () {
+  var a = document.activeElement;
+  if (document.visibilityState === "visible" && !(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) location.reload();
+}, 60000);
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Claim</th><th>Customer</th><th>Original job</th><th>Technician</th><th>Warranty</th><th>Status</th><th>Received</th>{% endblock %}
+{% block row %}
+<td><a class="fw-semibold" href="{% url 'caredash:claim' obj.public_id %}">{{ obj.reference }}</a></td>
+<td>{{ obj.customer_name }}<span class="d-cell-sub">{{ obj.phone }}</span></td>
+<td>{% can "view_network" "manage_network" as can_net %}{% if can_net %}<a href="{% url 'netdash:job' obj.job.public_id %}">{{ obj.job.reference }}</a>{% else %}{{ obj.job.reference }}{% endif %}</td>
+<td>{{ obj.job.professional.display_name }}</td>
+<td>{% if obj.within_warranty %}<span class="d-badge d-badge--ok">Covered</span>{% else %}<span class="d-badge d-badge--warn">Expired</span>{% endif %}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+<td class="text-nowrap">{{ obj.created_at|date:"j M Y" }}</td>
+{% endblock %}

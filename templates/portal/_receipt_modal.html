@@ -1,0 +1,39 @@
+{# Receipt details are confirmed before every online payment. Args: receipt_form, action, inv, show_receipt_modal #}
+{% load dash %}
+<div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalTitle" aria-hidden="true" {% if show_receipt_modal %}data-show-modal{% endif %}>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <form method="post" action="{{ action }}" class="modal-content" novalidate data-submit-once>
+      {% csrf_token %}
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title fs-5" id="receiptModalTitle"><i class="bi bi-receipt me-2" aria-hidden="true"></i>Receipt details</h2>
+          <p class="small text-muted-d mb-0">A detailed receipt is produced for every payment. Please confirm the details to print on it.</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="p-receipt-sum mb-3">
+          <span>Paying invoice <strong>{{ inv.number }}</strong></span>
+          <strong class="ms-auto fs-5">{{ inv.outstanding|money:inv.currency }}</strong>
+        </div>
+        {% if receipt_form.non_field_errors %}<div class="alert alert-danger">{{ receipt_form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=receipt_form.receipt_name %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=receipt_form.receipt_email %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=receipt_form.receipt_phone %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=receipt_form.receipt_organisation %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=receipt_form.receipt_tax_pin %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=receipt_form.confirm_receipt %}</div>
+        </div>
+        <ul class="small text-muted-d mt-3 mb-0 ps-3">
+          <li>Your receipt shows the invoice items, amount paid, payment method, Paystack reference and remaining balance.</li>
+          <li>You'll see it straight after paying, can download or print it as a PDF, and we'll email a copy.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-d-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-d-accent"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Continue to secure payment</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Payments{% endblock %}
+{% block content %}<h1 class="h3 mb-4">Payment history</h1>
+<section class="p-card">{% if payments %}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Receipt</th><th>Date</th><th>Invoice</th><th>Method</th><th class="text-end">Amount</th><th></th></tr></thead><tbody>
+{% for p in payments %}<tr><td>{{ p.reference }}</td><td>{{ p.payment_date|date:"j M Y" }}</td><td><a href="{% url 'portal:invoice_detail' p.invoice.public_id %}">{{ p.invoice.number }}</a></td><td>{{ p.get_method_display }}</td><td class="text-end fw-semibold">{{ p.amount|money:p.currency }}</td><td class="text-end"><a class="btn btn-sm btn-d-ghost" href="{% url 'portal:payment_receipt' p.public_id %}">Receipt PDF</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="d-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><h3>No payments yet</h3></div>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Log a job{% endblock %}
+{% block content %}
+<div class="fw">
+  <div class="d-pagehead"><div><h1>Log a job</h1><p>The office approves your price and sends the customer an official payment link.</p></div></div>
+  <form method="post" class="d-panel" novalidate data-submit-once>{% csrf_token %}
+    <div class="d-panel__body">
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <fieldset class="mb-4"><legend class="fs-6 fw-semibold border-bottom pb-2 mb-3">Customer</legend>
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_name %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_phone %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_email %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.service_type %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.town %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.location_detail %}</div>
+        </div></fieldset>
+      <fieldset class="mb-4"><legend class="fs-6 fw-semibold border-bottom pb-2 mb-3">The job</legend>
+        <div class="row g-3">
+          <div class="col-12">{% include "partials/_field.html" with field=form.description %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=form.assessment %}</div>
+        </div></fieldset>
+      <fieldset><legend class="fs-6 fw-semibold border-bottom pb-2 mb-3">Proposed price (before tax)</legend>
+        {{ lines.management_form }}
+        {% for e in lines.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+        <div class="fw-lines">
+          <div class="fw-lines__head" aria-hidden="true"><span>Item / work</span><span>Qty</span><span>Unit</span><span>Price each</span></div>
+          {% for f in lines %}<div class="fw-lines__row">
+            <label class="visually-hidden" for="{{ f.description.id_for_label }}">Item</label>{{ f.description }}
+            <label class="visually-hidden" for="{{ f.quantity.id_for_label }}">Quantity</label>{{ f.quantity }}
+            <label class="visually-hidden" for="{{ f.unit.id_for_label }}">Unit</label>{{ f.unit }}
+            <label class="visually-hidden" for="{{ f.unit_price.id_for_label }}">Price each</label>{{ f.unit_price }}
+            {% for e in f.non_field_errors %}<div class="invalid-feedback d-block fw-lines__err">{{ e }}</div>{% endfor %}
+          </div>{% endfor %}
+        </div>
+        <p class="form-text">Leave unused rows empty. Prices are in {{ pro.employee.country.currency.code }}. The office adds tax and may adjust the price.</p>
+      </fieldset>
+    </div>
+    <div class="d-flex gap-2 justify-content-end px-3 py-3 border-top bg-light">
+      <a class="btn btn-d-ghost" href="{% url 'netdash:field' %}">Cancel</a>
+      <button class="btn btn-d-primary" type="submit">Send for approval</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

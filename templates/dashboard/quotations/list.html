@@ -1,0 +1,9 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Quotation</th><th>Client</th><th>Issued</th><th>Expires</th><th class="text-end">Total</th><th>Status</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:quotations_detail' obj.public_id %}">{{ obj.number }}</a><span class="d-cell-sub">{{ obj.project_title|truncatechars:48 }}{% if obj.revision %} · rev {{ obj.revision }}{% endif %}</span></td>
+<td>{{ obj.client.display_name }}</td>
+<td class="num">{{ obj.issue_date|date:"j M Y" }}</td><td class="num">{{ obj.expiry_date|date:"j M Y" }}</td>
+<td class="num text-end fw-semibold">{{ obj.grand_total|money:obj.currency }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+{% endblock %}

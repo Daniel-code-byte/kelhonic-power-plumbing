@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{# Generic form page. Pass `fieldsets` as [(legend, [field names])] or omit to render all fields. #}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{{ page_title }}</h1>{% if page_intro %}<p>{{ page_intro }}</p>{% endif %}</div></div>
+<form method="post" enctype="multipart/form-data" class="d-panel" novalidate data-submit-once>
+  {% csrf_token %}
+  <div class="d-panel__body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+    {% if bound_fieldsets %}
+      {% for legend, fields in bound_fieldsets %}
+        <fieldset class="mb-4">
+          {% if legend %}<legend class="fs-6 fw-semibold border-bottom pb-2 mb-3">{{ legend }}</legend>{% endif %}
+          <div class="row g-3">
+            {% for field in fields %}
+              <div class="{% if field.field.widget.input_type == 'checkbox' %}col-12{% elif field.field.widget.attrs.rows %}col-12{% else %}col-md-6{% endif %}">
+                {% include "partials/_field.html" with field=field %}
+                {% if field.value and field.field.widget.input_type == "file" and field.value.url %}
+                  <div class="mt-2 d-flex align-items-center gap-2 small">{% if field.value.url|lower|slice:"-4:" in ".jpg.png.peg.ebp" %}<img src="{{ field.value.url }}" alt="Current image" style="height:56px;width:auto;border:1px solid var(--d-line)">{% endif %}<a href="{{ field.value.url }}" target="_blank" rel="noopener">View current file</a></div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+    {% else %}
+      <div class="row g-3">{% for field in form.visible_fields %}<div class="col-md-6">{% include "partials/_field.html" with field=field %}</div>{% endfor %}</div>
+    {% endif %}
+    {% block after_fields %}{% endblock %}
+  </div>
+  <div class="d-flex gap-2 justify-content-end px-3 py-3 border-top bg-light">
+    <div class="me-auto">{% if obj %}{% include "dashboard/partials/_delete_btn.html" with obj=obj %}{% elif form.instance.pk %}{% include "dashboard/partials/_delete_btn.html" with obj=form.instance %}{% endif %}</div>
+    <a class="btn btn-d-ghost" href="{{ cancel_url }}">Cancel</a>
+    <button type="submit" class="btn btn-d-primary">{{ submit_label|default:"Save" }}</button>
+  </div>
+</form>
+{% block after_form %}{% endblock %}
+{% endblock %}

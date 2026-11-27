@@ -1,0 +1,11 @@
+{% load site_tags %}<a class="kp-project" href="{{ project.get_absolute_url }}">
+  {% include "partials/_media.html" with image=project.display_image alt=project.title icon=project.category.icon cls="kp-project__media" %}
+  <div class="kp-project__body">
+    <div class="kp-project__meta">
+      <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ project.location }}, {{ project.country.name }}</span>
+      <span>{{ project.category|tr:"short_title" }}</span>
+    </div>
+    <h3>{{ project.title }}</h3>
+    {% if project.summary %}<p>{{ project.summary }}</p>{% endif %}
+  </div>
+</a>

@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}{% load static %}
+{% block title %}Website visitors{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Website visitors</h1><p>Counted on our own server: no cookies, no IP addresses kept, no Google Analytics. Visitors who ask browsers not to be tracked aren't counted.</p></div>
+</div>
+<div class="d-filters px-0"><ul class="nav nav-pills flex-wrap" aria-label="Period">{% for code, label in periods %}<li class="nav-item"><a class="nav-link {% if period == code %}active{% endif %}" href="?period={{ code }}">{{ label }}</a></li>{% endfor %}</ul></div>
+<section class="d-ledger mb-4" aria-label="Summary">
+  <div class="d-ledger__cell"><div class="d-ledger__label">Visits</div><div class="d-ledger__value">{{ visits }}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Pages viewed</div><div class="d-ledger__value">{{ pageviews }}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Enquiries and contacts</div><div class="d-ledger__value">{{ conversions }}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Conversion rate</div><div class="d-ledger__value">{% if rate is not None %}{{ rate }}%{% else %}—{% endif %}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Read in Kiswahili</div><div class="d-ledger__value">{% if sw_share is not None %}{{ sw_share }}%{% else %}—{% endif %}</div></div>
+</section>
+{% if chart %}
+<section class="d-panel mb-4"><div class="d-panel__head"><h2>Visits and enquiries by day</h2></div>
+  <div class="d-panel__body"><div class="d-chart d-chart--tall"><canvas id="v-daily" role="img" aria-label="Bar chart of visits per day with a line for enquiries"></canvas></div></div></section>
+<div class="row g-4">
+  <div class="col-xl-7">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Pages that bring enquiries</h2><small>By the page visitors arrived on</small></div>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Arrived on</th><th class="text-end">Visits</th><th class="text-end">Enquiries</th><th class="text-end">Rate</th></tr></thead>
+        <tbody>{% for e in entries %}<tr><td><a href="{{ e.path }}" target="_blank" rel="noopener"><code>{{ e.path }}</code></a></td><td class="text-end">{{ e.visits }}</td><td class="text-end">{{ e.conversions }}</td><td class="text-end">{{ e.rate }}%</td></tr>{% endfor %}</tbody>
+      </table></div></section>
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Most viewed pages</h2></div>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Page</th><th class="text-end">Views</th><th class="text-end">Visitors</th></tr></thead>
+        <tbody>{% for p in pages %}<tr><td><code>{{ p.path }}</code></td><td class="text-end">{{ p.views }}</td><td class="text-end">{{ p.visitors }}</td></tr>{% endfor %}</tbody>
+      </table></div></section>
+  </div>
+  <div class="col-xl-5">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Where visitors come from</h2></div>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Source</th><th class="text-end">Visits</th><th class="text-end">Enquiries</th><th class="text-end">Rate</th></tr></thead>
+        <tbody>{% for s in sources %}<tr><td>{{ s.label }}</td><td class="text-end">{{ s.visits }}</td><td class="text-end">{{ s.conversions }}</td><td class="text-end">{{ s.rate }}%</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if referrers %}<div class="d-panel__body border-top"><h3 class="h6">Top referring sites</h3>{% for r in referrers %}<p class="mb-1 small">{{ r.referrer_host }} <span class="text-muted-d">· {{ r.n }}</span></p>{% endfor %}</div>{% endif %}
+    </section>
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>What visitors did</h2></div><div class="d-panel__body">
+      {% for k in kinds %}<div class="bi-bar"><div class="bi-bar__label"><span>{{ k.label }}</span><span>{{ k.n }}</span></div><div class="bi-bar__track"><span style="width:{% widthratio k.n max_kind 100 %}%"></span></div></div>{% empty %}<p class="text-muted-d mb-0">No enquiries in this period.</p>{% endfor %}
+    </div></section>
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Devices</h2></div><div class="d-panel__body">
+      {% for d in devices %}<div class="bi-bar"><div class="bi-bar__label"><span>{{ d.label }}</span><span>{{ d.n }}</span></div><div class="bi-bar__track bi-bar__track--navy"><span style="width:{% widthratio d.n max_device 100 %}%"></span></div></div>{% endfor %}
+    </div></section>
+    {% if campaigns %}<section class="d-panel"><div class="d-panel__head"><h2>Campaigns</h2><small>Links tagged with utm_campaign</small></div><div class="d-panel__body">
+      {% for c in campaigns %}<p class="mb-1">{{ c.utm_campaign }} <span class="text-muted-d">· {{ c.n }} enquir{{ c.n|pluralize:"y,ies" }}</span></p>{% endfor %}</div></section>{% endif %}
+  </div>
+</div>
+{{ chart|json_script:"visitors-data" }}
+{% else %}
+<div class="d-panel"><div class="d-empty"><i class="bi bi-graph-up" aria-hidden="true"></i><h3>No visits recorded yet</h3><p>Figures appear as people visit the public website. Staff visits aren't counted.</p></div></div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}{% if chart %}<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script><script src="{% static 'js/visitors-chart.js' %}"></script>{% endif %}{% endblock %}

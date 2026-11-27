@@ -1,0 +1,14 @@
+{% extends "dashboard/generic/list.html" %}
+{% block above_table %}{% if pending_online %}<div class="alert alert-warning">{{ pending_online }} online payment{{ pending_online|pluralize }} need{{ pending_online|pluralize:"s," }} review (amount or balance mismatch). Open the invoice to see the Paystack details.</div>{% endif %}{% endblock %}
+{% block thead %}<th>Receipt</th><th>Date</th><th>Client</th><th>Invoice</th><th>Method</th><th class="text-end">Amount</th><th>Recorded by</th><th></th>{% endblock %}
+{% block row %}{% load dash %}
+<td class="fw-semibold">{{ obj.reference }}{% if obj.transaction_reference %}<span class="d-cell-sub">{{ obj.transaction_reference }}</span>{% endif %}</td>
+<td class="num">{{ obj.payment_date|date:"j M Y" }}</td><td>{{ obj.client.display_name }}</td>
+<td><a href="{% url 'dashboard:invoices_detail' obj.invoice.public_id %}">{{ obj.invoice.number }}</a></td>
+<td>{{ obj.get_method_display }}{% if obj.channel == "gateway" %}<span class="d-cell-sub">Confirmed by Paystack</span>{% endif %}</td>
+<td class="num text-end fw-semibold">{{ obj.amount|money:obj.currency }}</td>
+<td>{{ obj.recorded_by.get_full_name|default:"Online" }}</td>
+<td class="text-end text-nowrap"><a class="btn btn-sm btn-d-ghost" href="{% url 'dashboard:payments_receipt' obj.public_id %}">Receipt</a>
+{% can "manage_payments" as mpay %}{% if mpay %}<a class="btn btn-sm btn-d-ghost" href="{% url 'dashboard:payments_edit' obj.public_id %}">Edit</a>{% endif %}
+{% include "dashboard/partials/_delete_btn.html" with obj=obj small=True %}</td>
+{% endblock %}

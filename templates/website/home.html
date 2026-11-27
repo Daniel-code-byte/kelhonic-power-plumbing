@@ -1,0 +1,207 @@
+{% extends "base/base.html" %}{% load i18n site_tags static %}
+{% block title %}{{ site|tr:"slogan" }}{% endblock %}
+{% block content %}
+
+{# ---------------- Hero ---------------- #}
+<section class="kp-hero" aria-labelledby="hero-title" data-hero3d="{% static 'js/kp-hero3d.js' %}">
+  {% hero_url "home" site.hero_image as hero_bg %}
+  <div class="kp-hero__bg" style="background-image:url('{{ hero_bg }}')" aria-hidden="true"></div>
+  <div class="kp-hero__grid" aria-hidden="true"></div>
+  <div class="container kp-hero__inner position-relative" style="z-index:1">
+    <div class="row">
+      <div class="col-lg-7">
+        <p class="kp-hero__parent">{% blocktrans with parent=site.parent_company %}A subsidiary of {{ parent }}{% endblocktrans %}</p>
+        <h1 id="hero-title">{{ site|tr:"hero_heading" }}</h1>
+        <p class="lead">{{ site|tr:"hero_subheading" }}</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a class="btn btn-copper btn-lg" href="{% url 'enquiries:request' %}">{% trans "Request a Quote" %}</a>
+          <a class="btn btn-outline-light-kp btn-lg" href="{% url 'services:list' %}">{% trans "Explore Our Services" %}</a>
+        </div>
+        <div class="kp-hero__markets">
+          <span><i class="bi bi-lightning-charge" aria-hidden="true"></i>{% trans "Electrical &amp; power" %}</span>
+          <span><i class="bi bi-droplet" aria-hidden="true"></i>{% trans "Plumbing &amp; drainage" %}</span>
+          <span><i class="bi bi-geo-alt" aria-hidden="true"></i>{% trans "Kenya &amp; Nigeria" %}</span>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex align-items-center">
+        <nav class="kp-board w-100" aria-label="{% trans 'Service lines' %}">
+          <div class="kp-board__head"><span>{% trans "Service lines" %}</span><span>{{ categories|length }}</span></div>
+          {% for c in categories %}
+            <a href="{{ c.get_absolute_url }}">
+              <span class="kp-board__icon"><i class="bi bi-{{ c.icon }}" aria-hidden="true"></i></span>
+              <span><strong>{{ c|tr:"name" }}</strong><small>{% blocktrans count n=c.services.all|length %}{{ n }} service{% plural %}{{ n }} services{% endblocktrans %}</small></span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          {% endfor %}
+        </nav>
+      </div>
+    </div>
+  </div>
+  {# One supply line splits into a power run and a water run #}
+  <svg class="kp-supply" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path class="trunk" d="M0 70 H560"/>
+    <path class="power" d="M560 70 H700 L740 40 H1440"/>
+    <path class="water" d="M560 70 H700 L740 100 H1440"/>
+    <circle class="node" cx="560" cy="70" r="7" stroke="#929CA8"/>
+    <circle class="node" cx="1100" cy="40" r="6" stroke="#E7A94B"/>
+    <circle class="node" cx="1240" cy="100" r="6" stroke="#5F9AD0"/>
+  </svg>
+</section>
+
+<section class="kf-band" aria-labelledby="kf-band-title">
+  <div class="container kf-band__in">
+    <div><h2 id="kf-band-title">{% trans "Need an electrician or plumber today?" %}</h2>
+      <p>{% trans "See verified Kelhonic technicians near you, who is free right now, and call or WhatsApp them directly." %}</p></div>
+    <div class="kf-band__btns">
+      <a class="kf-band__btn kf-band__btn--e" href="{% url 'network:find' %}?trade=electrician"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>{% trans "Find an electrician" %}</a>
+      <a class="kf-band__btn kf-band__btn--p" href="{% url 'network:find' %}?trade=plumber"><i class="bi bi-droplet-fill" aria-hidden="true"></i>{% trans "Find a plumber" %}</a>
+    </div>
+  </div>
+</section>
+{% include "partials/_stats.html" %}
+{% include "partials/_logos.html" %}
+
+{# ---------------- Introduction ---------------- #}
+<section class="kp-section" aria-labelledby="intro-title">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6 order-lg-2">
+        <div class="kp-intro__figure">
+          {% include "partials/_media.html" with image=site.intro_image alt=_("Kelhonic technicians at work") icon="tools" cls="kp-intro__media" %}
+        </div>
+      </div>
+      <div class="col-lg-6 order-lg-1">
+        <h2 id="intro-title" class="kp-heading">{{ site|tr:"intro_heading" }}</h2>
+        <p class="lead">{% if site.intro_text %}{{ site|tr:"intro_text" }}{% else %}{% blocktrans with name=site.company_name parent=site.parent_company %}{{ name }} is a subsidiary of {{ parent }}, providing electrical, power, plumbing and drainage services.{% endblocktrans %}{% endif %}</p>
+        <div class="kp-intro__badge">
+          <div><strong>{% trans "Power" %}</strong><span>{% trans "Electrical installations, solar and backup systems" %}</span></div>
+          <div><strong>{% trans "Plumbing" %}</strong><span>{% trans "Pipework, drainage and sanitary installations" %}</span></div>
+        </div>
+        <a class="kp-link mt-4" href="{% url 'website:about' %}">{% trans "More about us" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------------- Services ---------------- #}
+<section class="kp-section kp-section--light" aria-labelledby="services-title">
+  <div class="container">
+    <div class="row mb-5 align-items-end g-3">
+      <div class="col-lg-7"><h2 id="services-title" class="kp-heading mb-0">{% trans "Four service lines, one accountable team" %}</h2></div>
+      <div class="col-lg-5"><p class="text-muted-kp mb-0">{% trans "Each service line is delivered by technicians who work in that discipline every day, from new installations to repairs and maintenance." %}</p></div>
+    </div>
+    <div class="row g-4">
+      {% for c in categories %}
+        <div class="col-md-6">
+          <article class="kp-service">
+            {% include "partials/_media.html" with image=c.image alt=c.image_alt|default:c.name icon=c.icon cls="kp-service__media" %}
+            <div class="kp-service__body">
+              <div class="kp-service__title"><i class="bi bi-{{ c.icon }}" aria-hidden="true"></i><h3>{{ c|tr:"name" }}</h3></div>
+              <p>{{ c|tr:"short_description" }}</p>
+              <ul class="kp-service__list">
+                {% for s in c.services.all|slice:":6" %}<li>{{ s.name }}</li>{% endfor %}
+              </ul>
+              <a class="kp-link" href="{{ c.get_absolute_url }}">{% with t=c|tr:"short_title" %}{% blocktrans with title=t|lower %}Learn more about {{ title }}{% endblocktrans %}{% endwith %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------------- Why choose us ---------------- #}
+<section class="kp-section kp-section--navy" aria-labelledby="why-title">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-lg-7">
+        <h2 id="why-title" class="kp-heading">{% trans "Why clients choose Kelhonic" %}</h2>
+        <p class="lead">{% trans "What you can expect from us on every project, whatever its size." %}</p>
+      </div>
+    </div>
+    <div class="kp-reasons">
+      {% for icon, title, text in why_choose_us %}
+        <div class="kp-reason"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><h3>{{ title }}</h3><p>{{ text }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------------- Industries ---------------- #}
+<section class="kp-section" aria-labelledby="ind-title">
+  <div class="container">
+    <div class="row mb-5 align-items-end g-3">
+      <div class="col-lg-7"><h2 id="ind-title" class="kp-heading mb-0">{% trans "Industries we serve" %}</h2></div>
+      <div class="col-lg-5 text-lg-end"><a class="kp-link" href="{% url 'website:industries' %}">{% trans "How we work with each sector" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+    </div>
+    <div class="kp-industries">
+      {% for i in industries %}
+        <a class="kp-industry" href="{% url 'website:industries' %}#{{ i.slug }}">
+          <i class="bi bi-{{ i.icon }}" aria-hidden="true"></i>
+          <div><strong>{{ i|tr:"name" }}</strong><span>{{ i|tr:"summary" }}</span></div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ---------------- Featured projects ---------------- #}
+<section class="kp-section kp-section--light" aria-labelledby="proj-title">
+  <div class="container">
+    <div class="row mb-5 align-items-end g-3">
+      <div class="col-lg-7"><h2 id="proj-title" class="kp-heading mb-0">{% trans "Featured projects" %}</h2></div>
+      {% if featured_projects %}<div class="col-lg-5 text-lg-end"><a class="kp-link" href="{% url 'projects:list' %}">{% trans "View all projects" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>{% endif %}
+    </div>
+    {% if featured_projects %}
+      <div class="row g-4">
+        {% for project in featured_projects %}<div class="col-md-6 col-lg-4">{% include "partials/_project_card.html" %}</div>{% endfor %}
+      </div>
+    {% else %}
+      <div class="kp-empty">
+        <i class="bi bi-images" aria-hidden="true"></i>
+        <h3>{% trans "Our project portfolio is being prepared" %}</h3>
+        <p>{% trans "Completed projects will be published here once documented and approved by our clients. In the meantime, tell us about your project." %}</p>
+        <a class="btn btn-navy mt-2" href="{% url 'enquiries:request' %}">{% trans "Request a Quote" %}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ---------------- Process ---------------- #}
+<section class="kp-section" aria-labelledby="process-title">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-lg-7">
+        <h2 id="process-title" class="kp-heading">{% trans "How a project runs" %}</h2>
+        <p class="lead">{% trans "A clear path from your first enquiry to a tested, handed-over installation." %}</p>
+      </div>
+    </div>
+    <ol class="kp-process">
+      {% for title, text in process_steps %}<li><h3>{{ title }}</h3><p>{{ text }}</p></li>{% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% if testimonials %}
+<section class="kp-section kp-section--light" aria-labelledby="t-title">
+  <div class="container">
+    <h2 id="t-title" class="kp-heading mb-5">{% trans "What our clients say" %}</h2>
+    <div class="row g-5">
+      {% for t in testimonials %}
+        <div class="col-md-4">
+          <figure class="kp-quote mb-0">
+            <blockquote>{{ t.quote }}</blockquote>
+            <figcaption>{% if t.photo %}<img class="kp-quote__photo" src="{{ t.photo.url }}" alt="" loading="lazy">{% endif %}<strong>{{ t.client_name }}</strong>{{ t.client_role }}{% if t.client_role and t.organisation %}, {% endif %}{{ t.organisation }}</figcaption>
+          </figure>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/_accreditations.html" %}
+
+{% include "partials/_cta.html" %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-hero3d-loader.js' %}" defer></script>{% endblock %}

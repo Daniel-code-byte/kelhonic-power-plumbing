@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{{ title }}</h1><p>{{ result.rows|length }} row{{ result.rows|length|pluralize }}, generated {% now "j M Y, H:i" %}.</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-d-ghost" href="?{{ querystring }}{% if querystring %}&{% endif %}format=csv"><i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>CSV</a>
+    <a class="btn btn-d-ghost" href="?{{ querystring }}{% if querystring %}&{% endif %}format=xlsx"><i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>Excel</a>
+    <a class="btn btn-d-accent" href="?{{ querystring }}{% if querystring %}&{% endif %}format=pdf"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>PDF</a>
+  </div></div>
+<section class="d-panel">
+  <form method="get" class="d-filters">
+    <div><label class="form-label" for="f-from">From</label><input class="form-control" type="date" id="f-from" name="from" value="{{ f_from }}"></div>
+    <div><label class="form-label" for="f-to">To</label><input class="form-control" type="date" id="f-to" name="to" value="{{ f_to }}"></div>
+    <div><label class="form-label" for="f-c">Country</label><select class="form-select" id="f-c" name="country"><option value="">All countries</option>{% for c in countries %}<option value="{{ c.code }}" {% if f_country == c.code %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    {% if uses_department %}<div><label class="form-label" for="f-d">Department</label><select class="form-select" id="f-d" name="department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if f_department == d.pk|stringformat:"d" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>{% endif %}
+    <button class="btn btn-d-primary" type="submit">Run report</button>
+    {% if querystring %}<a class="btn btn-link" href="{{ request.path }}">Reset</a>{% endif %}
+  </form>
+  {% if result.summary %}<div class="d-panel__body border-bottom"><ul class="d-summary">{% for s in result.summary %}<li>{{ s }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if result.rows %}
+    <div class="table-responsive"><table class="table table-sm table-hover"><thead><tr>{% for h in result.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in result.rows|slice:":500" %}<tr>{% for c in r %}<td>{{ c|default_if_none:"" }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    {% if result.rows|length > 500 %}<p class="small text-muted-d px-3 py-2 mb-0">Showing the first 500 rows. Export to see all {{ result.rows|length }}.</p>{% endif %}
+  {% else %}<div class="d-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i><h3>No records for these filters</h3><p>Widen the date range or clear the filters.</p></div>{% endif %}
+</section>
+{% endblock %}

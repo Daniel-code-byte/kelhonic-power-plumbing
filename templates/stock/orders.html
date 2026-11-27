@@ -1,0 +1,8 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Order</th><th>Supplier</th><th>Deliver to</th><th class="text-end">Total</th><th>Status</th><th>Expected</th>{% endblock %}
+{% block row %}
+<td><a class="fw-semibold" href="{% url 'stock:order' obj.public_id %}">{{ obj.number }}</a><span class="d-cell-sub">{{ obj.created_at|date:"j M Y" }}</span></td>
+<td>{{ obj.supplier.name }}</td><td>{{ obj.store.name }}</td>
+<td class="text-end num">{{ obj.total|money:obj.currency }}</td><td>{% badge obj.status obj.get_status_display %}</td>
+<td class="text-nowrap">{{ obj.expected_on|date:"j M Y"|default:"—" }}</td>
+{% endblock %}

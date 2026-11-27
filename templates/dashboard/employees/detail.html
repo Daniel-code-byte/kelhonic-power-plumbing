@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ e.full_name }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div class="d-flex align-items-center gap-3">
+    {% if e.photo %}<img src="{{ e.photo.url }}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">{% else %}<span class="d-avatar" style="width:64px;height:64px;font-size:1.3rem">{{ e.full_name|slice:":1" }}</span>{% endif %}
+    <div><h1>{{ e.full_name }} {% badge e.employment_status e.get_employment_status_display %}</h1><p>{{ e.employee_number }} · {{ e.position }} · {{ e.department.name }}</p></div>
+  </div>
+  <div class="d-flex gap-2">{% include "dashboard/partials/_delete_btn.html" with obj=e %}{% if sensitive %}<a class="btn btn-d-primary" href="{% url 'dashboard:employees_edit' e.public_id %}">Edit</a>{% endif %}</div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Employment</h2></div><dl class="d-panel__body small mb-0">
+      <dt>Location</dt><dd>{{ e.work_location }}, {{ e.country.name }}</dd>
+      <dt>Employed since</dt><dd>{{ e.employment_date|date:"j M Y" }} ({{ e.get_employment_type_display }})</dd>
+      <dt>Contact</dt><dd>{{ e.phone }}{% if e.email %}<br>{{ e.email }}{% endif %}</dd>
+      {% if e.user %}<dt>Dashboard login</dt><dd>{{ e.user.username }} — {{ e.user.role.name|default:"no role" }}</dd>{% endif %}
+      <dt>Qualifications</dt><dd style="white-space:pre-line">{{ e.qualifications|default:"—" }}</dd>
+      <dt>Licences</dt><dd style="white-space:pre-line">{{ e.licences|default:"—" }}{% if e.licence_expiry %}<br><span class="{% if e.licence_days_left < 0 %}text-danger{% elif e.licence_days_left <= 30 %}text-warning{% endif %} fw-semibold">Expires {{ e.licence_expiry|date:"j M Y" }}</span>{% endif %}</dd>
+    </dl></section>
+    {% if sensitive %}
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Emergency contact</h2><small>Confidential</small></div><div class="d-panel__body small">{% if e.emergency_contact_name %}{{ e.emergency_contact_name }} ({{ e.emergency_contact_relationship|default:"—" }})<br>{{ e.emergency_contact_phone }}{% else %}Not recorded.{% endif %}</div></section>
+    <section class="d-panel"><div class="d-panel__head"><h2>Documents</h2><small>Confidential</small></div>
+      <ul class="list-unstyled mb-0">{% for d in documents %}<li class="px-3 py-2 border-bottom small"><a href="{% url 'dashboard:employees_document' e.public_id d.pk %}"><i class="bi bi-file-earmark-lock me-1" aria-hidden="true"></i>{{ d.title }}</a><span class="d-cell-sub">{{ d.created_at|date:"j M Y" }}</span></li>{% empty %}<li class="px-3 py-2 text-muted-d small">No documents.</li>{% endfor %}</ul>
+      <form method="post" enctype="multipart/form-data" class="d-panel__body border-top">{% csrf_token %}<div class="mb-2">{% include "partials/_field.html" with field=doc_form.title %}</div><div class="mb-2">{% include "partials/_field.html" with field=doc_form.file %}</div><button class="btn btn-sm btn-d-ghost" type="submit">Upload</button></form>
+    </section>
+    {% endif %}
+  </div>
+  <div class="col-lg-7">
+    <section class="d-panel"><div class="d-panel__head"><h2>Project assignments</h2></div>
+      {% if assignments %}<div class="table-responsive"><table class="table table-sm"><tbody>{% can "view_projects" as can_proj %}{% for a in assignments %}<tr><td><a {% if can_proj %}href="{% url 'dashboard:projects_detail' a.project.public_id %}"{% endif %}>{{ a.project.reference }}</a><span class="d-cell-sub">{{ a.project.title|truncatechars:40 }}</span></td><td>{{ a.role_on_project|default:"—" }}</td><td>{% badge a.project.status a.project.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="d-panel__body text-muted-d mb-0">Not assigned to any projects. Assign from a project's Team panel.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Request</th><th>Client</th><th>Category</th><th>Status</th><th>Assigned</th><th>Updated</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:support_detail' obj.public_id %}">{{ obj.subject|truncatechars:50 }}</a><span class="d-cell-sub">{{ obj.reference }} · {{ obj.n }} message{{ obj.n|pluralize }}</span></td>
+<td>{{ obj.client.display_name }}</td><td>{{ obj.get_category_display }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td><td>{{ obj.assigned_to.get_full_name|default:"—" }}</td>
+<td class="num text-muted-d">{{ obj.updated_at|timesince }} ago</td>
+{% endblock %}

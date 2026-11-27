@@ -1,0 +1,58 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#102B50">
+  <title>{% block title %}Client portal{% endblock %} | Kelhonic Power &amp; Plumbing</title>
+  <meta name="description" content="{% block meta_description %}The Kelhonic client portal: see your quotations, sign them online, pay invoices and follow your projects and support requests.{% endblock %}">
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="{% static 'images/icons/apple-touch-icon.png' %}">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
+  <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+  <link href="{% static 'css/portal.css' %}" rel="stylesheet">
+  {% include "partials/_motion_head.html" %}
+</head>
+<body class="p-body">
+  <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#p-main">Skip to content</a>
+  <header class="p-top">
+    <div class="container d-flex align-items-center gap-3">
+      <a class="p-brand" href="{% url 'portal:home' %}"><img src="{% static 'images/mark.svg' %}" alt="" width="30" height="30"><span><strong>Kelhonic</strong><small>Client portal</small></span></a>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <a class="btn btn-sm btn-link text-white text-decoration-none" href="{% url 'website:home' %}"><i class="bi bi-globe2 me-1" aria-hidden="true"></i>Website</a>
+      {% if user.is_authenticated and user.client_profile %}
+        <span class="d-none d-md-inline small text-white-50">{{ user.client_profile.display_name }}</span>
+        <form method="post" action="{% url 'portal:logout' %}" class="m-0">{% csrf_token %}<button class="btn btn-sm btn-outline-light" type="submit">Sign out</button></form>
+      {% endif %}
+      </div>
+    </div>
+    {% if user.is_authenticated and user.client_profile %}
+    <nav class="p-nav" aria-label="Portal navigation"><div class="container"><ul>
+      {% url 'portal:home' as u %}<li><a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Overview</a></li>
+      {% url 'portal:quotations' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Quotations</a></li>
+      {% url 'portal:projects' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Projects</a></li>
+      {% url 'portal:invoices' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Invoices</a></li>
+      {% url 'portal:payments' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Payments</a></li>
+      {% url 'portal:enquiries' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Enquiries</a></li>
+      {% url 'portal:support' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Support</a></li>
+      {% url 'portal:profile' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Profile</a></li>
+    </ul></div></nav>
+    {% endif %}
+  </header>
+  <main id="p-main" class="container py-4 py-md-5">
+    {% if messages %}<div class="d-messages mb-3" role="status" aria-live="polite">{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="p-foot"><div class="container d-flex flex-wrap gap-3 justify-content-between small">
+    {% load site_tags %}<span>Need help? Call <a href="{{ site.primary_phone|tel_link }}">{{ site.primary_phone }}</a>{% if site.secondary_phone %} / <a href="{{ site.secondary_phone|tel_link }}">{{ site.secondary_phone }}</a>{% endif %}{% if site.whatsapp_number %}, <a href="{{ site.whatsapp_number|whatsapp_link }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %} or email <a href="mailto:{{ site.support_email|default:'support@getkelhonic.com' }}">{{ site.support_email|default:"support@getkelhonic.com" }}</a></span>
+    <span><a href="{% url 'website:home' %}">Website</a> · <a href="{% url 'website:privacy' %}">Privacy</a> · <a href="{% url 'website:terms' %}">Terms</a> · <a href="{% url 'website:cookies' %}">Cookies</a></span>
+    <span class="w-100 text-center">Powered by <a href="{{ site.parent_company_url|default:'https://getkelhonic.com' }}" target="_blank" rel="noopener">{{ site.parent_company|default:"Kelhonic Technology Company" }}</a></span>
+  </div></footer>
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  {% include "partials/_motion_js.html" with scope="portal" %}
+  <script src="{% static 'js/dashboard.js' %}"></script>
+  <script src="{% static 'js/pwa.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

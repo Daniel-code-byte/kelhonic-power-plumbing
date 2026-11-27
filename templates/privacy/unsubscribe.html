@@ -1,0 +1,20 @@
+{% extends "base/base.html" %}{% load i18n %}
+{% block title %}{% trans "Email preferences" %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<section class="kp-section">
+  <div class="container" style="max-width:640px">
+    <div class="kp-form-panel text-center">
+      {% if done %}
+        <i class="bi bi-check-circle" style="font-size:3rem;color:#1F7A4A" aria-hidden="true"></i>
+        <h1 class="h3 mt-3">{% trans "You're unsubscribed" %}</h1>
+        <p>{% blocktrans %}We won't send review requests to {{ email }} again. You'll still get invoices, receipts, quotations and updates about your own jobs.{% endblocktrans %}</p>
+      {% else %}
+        <h1 class="h3">{% trans "Unsubscribe from review requests?" %}</h1>
+        <p>{% blocktrans %}After a job, we sometimes email {{ email }} to ask how it went. You can stop these emails. Invoices, receipts and job updates will still be sent.{% endblocktrans %}</p>
+        <form method="post">{% csrf_token %}<button class="btn btn-navy" type="submit">{% trans "Unsubscribe" %}</button></form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

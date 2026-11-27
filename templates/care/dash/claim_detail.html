@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ claim.reference }} · Warranty claim{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ claim.customer_name }} {% badge claim.status claim.get_status_display %}</h1>
+    <p>{{ claim.reference }} · received {{ claim.created_at|date:"D j M Y, H:i" }}{% if claim.handled_by %} · handled by {{ claim.handled_by.get_full_name|default:claim.handled_by.username }}{% endif %}</p></div>
+  <div class="d-flex flex-wrap gap-2"><a class="btn btn-d-ghost" href="tel:{{ claim.phone }}"><i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>{{ claim.phone }}</a></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>What the customer reported</h2></div>
+      <div class="d-panel__body"><p class="mb-0">{{ claim.description|linebreaksbr }}</p></div></section>
+
+    {% if not claim.within_warranty %}<div class="alert alert-warning">The warranty on {{ job.reference }} had ended when this was reported{% if job.warranty_until %} (it ran until {{ job.warranty_until|date:"j M Y" }}){% endif %}. You can still accept it as a goodwill repair.</div>{% endif %}
+
+    {% if claim.status == "new" or claim.status == "reviewing" %}
+      {% if claim.status == "new" %}
+      <form method="post" class="d-panel mb-4">{% csrf_token %}<input type="hidden" name="action" value="review">
+        <div class="d-panel__body d-flex flex-wrap gap-3 align-items-center"><p class="mb-0 flex-grow-1">Call the customer, then take this claim.</p><button class="btn btn-d-ghost" type="submit">I'm reviewing this</button></div></form>
+      {% endif %}
+      <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="approve">
+        <div class="d-panel__head"><h2>Accept and book a free repair visit</h2></div>
+        <div class="d-panel__body"><div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.professional %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.scheduled_for %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=form.note %}</div></div></div>
+        <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Accept claim</button></div>
+      </form>
+      <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="reject">
+        <div class="d-panel__head"><h2>Not covered</h2><small>The reason is shown to the customer</small></div>
+        <div class="d-panel__body"><label class="form-label" for="reason">Reason</label><textarea class="form-control" id="reason" name="reason" rows="2" required></textarea></div>
+        <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-ghost text-danger" type="submit">Close as not covered</button></div>
+      </form>
+    {% elif claim.status == "approved" %}
+      <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="resolve">
+        <div class="d-panel__head"><h2>Resolve</h2><small>After the repair visit is confirmed</small></div>
+        <div class="d-panel__body"><label class="form-label" for="resolution">What was done</label><textarea class="form-control" id="resolution" name="resolution" rows="2"></textarea></div>
+        <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Mark resolved</button></div>
+      </form>
+    {% endif %}
+    {% if claim.resolution %}<section class="d-panel mb-4"><div class="d-panel__head"><h2>Outcome</h2></div><div class="d-panel__body"><p class="mb-0">{{ claim.resolution|linebreaksbr }}</p>{% if claim.resolved_at %}<small class="text-muted-d">{{ claim.resolved_at|date:"D j M Y, H:i" }}</small>{% endif %}</div></section>{% endif %}
+
+    <section class="d-panel"><div class="d-panel__head"><h2>Office notes</h2></div>
+      <div class="d-panel__body">{% if claim.office_notes %}<p>{{ claim.office_notes|linebreaksbr }}</p>{% endif %}
+        <form method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="action" value="note"><label class="visually-hidden" for="note-text">Note</label><input class="form-control" id="note-text" name="text" required><button class="btn btn-d-ghost" type="submit">Add note</button></form></div></section>
+  </div>
+  <div class="col-lg-5">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Original job</h2></div>
+      <div class="d-panel__body">
+        <p class="mb-1">{% can "view_network" "manage_network" as can_net %}<a class="fw-semibold" {% if can_net %}href="{% url 'netdash:job' job.public_id %}"{% endif %}>{{ job.reference }}</a> {% badge job.status job.get_status_display %}</p>
+        <p class="mb-1">{{ job.professional.display_name }}{% if job.town %} · {{ job.town.name }}{% endif %}</p>
+        <p class="mb-1 text-muted-d small">{{ job.description|truncatechars:160 }}</p>
+        <p class="mb-0 small">Warranty: {% if job.warranty_months %}{{ job.warranty_months }} months{% if job.warranty_until %}, until {{ job.warranty_until|date:"j M Y" }}{% endif %}{% else %}none recorded{% endif %}</p>
+      </div></section>
+    {% if claim.repair_job %}
+    <section class="d-panel"><div class="d-panel__head"><h2>Repair visit</h2></div>
+      <div class="d-panel__body"><p class="mb-0">{% can "view_network" "manage_network" as can_net %}<a class="fw-semibold" {% if can_net %}href="{% url 'netdash:job' claim.repair_job.public_id %}"{% endif %}>{{ claim.repair_job.reference }}</a> {% badge claim.repair_job.status claim.repair_job.get_status_display %}</p>
+        {% if claim.repair_job.scheduled_for %}<small class="text-muted-d">{{ claim.repair_job.scheduled_for|date:"D j M, H:i" }}</small>{% endif %}</div></section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% load i18n %}{% comment %}
+  Essential-cookies notice. We set no tracking cookies, so this informs rather than asks.
+  It shows once per browser: the moment it appears it is marked as seen, so the next page
+  (or a reload) does not show it again, whether or not the visitor pressed OK.
+{% endcomment %}
+{% if not request.COOKIES.kp_cookie_notice %}
+<div class="kp-cookie" id="kpCookie" role="region" aria-label="{% trans 'Cookie notice' %}" hidden>
+  <p class="mb-0">{% trans "We use only essential cookies to keep forms, sign-in and payments secure. No tracking or advertising cookies." %} <a href="{% url 'website:cookies' %}">{% trans "Cookie policy" %}</a></p>
+  <button type="button" class="btn btn-copper btn-sm" id="kpCookieOk">{% trans "OK" %}</button>
+</div>
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var KEY = "kp_cookie_notice";
+  var box = document.getElementById("kpCookie");
+  if (!box) return;
+
+  function seen() {
+    if (new RegExp("(?:^|;\\s*)" + KEY + "=1").test(document.cookie)) return true;
+    try { return window.localStorage.getItem(KEY) === "1"; } catch (e) { return false; }
+  }
+  function markSeen() {
+    document.cookie = KEY + "=1; max-age=31536000; path=/; SameSite=Lax" +
+      (location.protocol === "https:" ? "; Secure" : "");
+    try { window.localStorage.setItem(KEY, "1"); } catch (e) { /* storage blocked: cookie is enough */ }
+  }
+
+  if (seen()) { box.remove(); return; }
+
+  box.hidden = false;
+  markSeen();  // shown once: later pages skip it even if OK is never pressed
+
+  document.getElementById("kpCookieOk").addEventListener("click", function () {
+    box.hidden = true;
+    box.remove();
+  });
+})();
+</script>
+{% endif %}

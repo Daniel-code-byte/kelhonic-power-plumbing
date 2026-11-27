@@ -1,0 +1,18 @@
+{# KRA eTIMS details for one invoice. Expects `etims` (the sale submission) and optional `credits`. #}
+{% if etims %}
+<div class="etims-block etims-block--{{ etims.status }}">
+  <div class="etims-block__head"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i><strong>KRA eTIMS</strong>
+    {% if etims.status == "sent" %}<span class="d-badge d-badge--ok">Accepted</span>{% elif etims.status == "failed" %}<span class="d-badge d-badge--bad">Rejected</span>{% else %}<span class="d-badge d-badge--warn">Waiting to send</span>{% endif %}</div>
+  {% if etims.status == "sent" %}
+  <dl class="etims-block__dl">
+    <dt>CU invoice no.</dt><dd>{{ etims.cu_invoice_no }}</dd>
+    <dt>eTIMS invoice no.</dt><dd>{{ etims.invc_no }}</dd>
+    <dt>Date and time</dt><dd>{{ etims.sdc_datetime|date:"j M Y H:i:s"|default:etims.sent_at|date:"j M Y H:i" }}</dd>
+    {% if etims.intrl_data %}<dt>Internal data</dt><dd class="text-break"><code>{{ etims.intrl_data }}</code></dd>{% endif %}
+    {% if etims.rcpt_sign %}<dt>Receipt signature</dt><dd class="text-break"><code>{{ etims.rcpt_sign }}</code></dd>{% endif %}
+  </dl>
+  {% if etims.verify_url %}<a class="small" href="{{ etims.verify_url }}" target="_blank" rel="noopener">Check this invoice on KRA's site</a>{% endif %}
+  {% elif etims.last_error %}<p class="small mb-0 text-danger">{{ etims.last_error }}</p>{% endif %}
+  {% for c in credits %}<p class="small mb-0 mt-2">Credit note {{ c.invc_no|default:"" }} · {{ c.amount }} · {{ c.get_status_display }}{% if c.cu_invoice_no %} · CU {{ c.cu_invoice_no }}{% endif %}</p>{% endfor %}
+</div>
+{% endif %}

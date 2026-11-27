@@ -1,0 +1,23 @@
+{% load i18n %}{% with p=r.pro %}
+<li class="kf-row" data-status="{{ r.status }}">
+  <a class="kf-row__main" href="{{ p.get_absolute_url }}">
+    <span class="kf-avatar kf-avatar--{{ p.profession }}" data-status="{{ r.status }}">
+      {% if p.public_photo %}<img src="{{ p.public_photo.url }}" alt="" width="56" height="56" loading="lazy">{% else %}<span aria-hidden="true">{{ p.initials }}</span>{% endif %}
+    </span>
+    <span class="kf-row__text">
+      <span class="kf-row__name">{{ p.display_name }}{% if p.is_approved %} <i class="bi bi-patch-check-fill kf-verified" title="{% trans 'Verified Kelhonic employee' %}" aria-label="{% trans 'Verified Kelhonic employee' %}"></i>{% endif %}</span>
+      <span class="kf-row__meta">{% if p.profession == "electrician" %}{% trans "Electrician" %}{% elif p.profession == "plumber" %}{% trans "Plumber" %}{% else %}{% trans "Electrician & plumber" %}{% endif %} · {{ r.area.town.name }}{% if r.distance is not None %} · {% blocktrans with d=r.distance %}{{ d }} km away{% endblocktrans %}{% endif %}</span>
+      <span class="kf-row__status">
+        <span class="kf-pill kf-pill--{{ r.status }}"><span class="kf-dot" aria-hidden="true"></span>{% if r.status == "available" %}{% trans "Available" %}{% elif r.status == "busy" %}{% trans "Busy" %}{% else %}{% trans "Offline" %}{% endif %}</span>
+        {% if r.rating %}<span class="kf-rating"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ r.rating }} <span class="text-muted-kp">({{ r.reviews }})</span></span>{% endif %}
+        {% if r.jobs_done %}<span class="kf-jobs">{% blocktrans count n=r.jobs_done %}{{ n }} job done{% plural %}{{ n }} jobs done{% endblocktrans %}</span>{% endif %}
+      </span>
+      {% if r.badges or r.skills %}<span class="kf-row__creds">{% for b in r.badges|slice:":2" %}<span class="kf-cred"><i class="bi bi-shield-check" aria-hidden="true"></i>{{ b }}</span>{% endfor %}{% for k in r.skills|slice:":3" %}<span class="kf-skill">{{ k }}</span>{% endfor %}</span>{% endif %}
+    </span>
+  </a>
+  <span class="kf-row__actions">
+    <a class="kf-act kf-act--call" href="tel:{{ p.call_phone }}" data-track="{% url 'network:track' p.slug 'call' %}" aria-label="{% blocktrans with name=p.display_name %}Call {{ name }}{% endblocktrans %}"><i class="bi bi-telephone-fill" aria-hidden="true"></i><span>{% trans "Call" %}</span></a>
+    {% if p.wa_number %}<a class="kf-act kf-act--wa" href="{% url 'network:whatsapp' p.slug %}" target="_blank" rel="noopener" aria-label="{% blocktrans with name=p.display_name %}WhatsApp {{ name }}{% endblocktrans %}"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>{% endif %}
+  </span>
+</li>
+{% endwith %}

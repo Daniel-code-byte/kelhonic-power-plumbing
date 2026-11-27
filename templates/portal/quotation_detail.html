@@ -1,0 +1,34 @@
+{% extends "portal/base.html" %}{% load dash static %}{% block title %}{{ q.number }}{% if sig or q.status == "sent" and q.expiry_date >= today %}<section class="p-card mt-4" id="sign">
+  {% if sig %}<div class="p-3">{% include "quotations/_signature_record.html" %}</div>
+  {% elif q.status == "sent" and q.expiry_date >= today %}<h2 class="h6 p-card__head">Sign to accept</h2>
+  <div class="p-3">{% url 'portal:quotation_sign' q.public_id as action %}{% include "quotations/_sign_form.html" %}</div>
+  {% endif %}
+</section>{% endif %}
+{% endblock %}
+{% block extra_js %}{% if not sig and q.status == "sent" %}<script src="{% static 'js/kp-signature.js' %}" defer></script>{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div><h1 class="h3 mb-1">Quotation {{ q.number }} {% badge q.status q.get_status_display %}</h1><p class="text-muted-d mb-0">{{ q.project_title }} · {{ q.project_location }}</p></div>
+  <a class="btn btn-d-ghost" href="{% url 'portal:quotation_pdf' q.public_id %}"><i class="bi bi-download me-1" aria-hidden="true"></i>Download PDF</a>
+</div>
+{% if q.status == "sent" and q.expiry_date >= today %}
+<section class="p-card p-cta mb-4"><div class="p-3 d-flex flex-wrap align-items-center gap-3">
+  <div><strong>Ready to go ahead?</strong><div class="small">Sign below to accept. This quotation is valid until {{ q.expiry_date|date:"j F Y" }}.</div></div>
+  <div class="ms-auto d-flex gap-2">
+    <a class="btn btn-success" href="#sign"><i class="bi bi-pen me-1" aria-hidden="true"></i>Sign to accept</a>
+    <form method="post" action="{% url 'portal:quotation_respond' q.public_id %}" data-confirm="Let us know if you'd like a revised quotation — just raise a support request." data-confirm-title="Decline this quotation?" data-confirm-button="Decline" data-confirm-danger="1">{% csrf_token %}<input type="hidden" name="decision" value="reject"><button class="btn btn-outline-danger" type="submit">Decline</button></form>
+  </div></div></section>
+{% endif %}
+<section class="p-card mb-4"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Description</th><th class="text-end">Qty</th><th>Unit</th><th class="text-end">Unit price</th><th class="text-end">Amount</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.description }}</td><td class="text-end">{{ i.quantity|floatformat:2 }}</td><td>{{ i.unit }}</td><td class="text-end">{{ i.unit_price|money:q.currency }}</td><td class="text-end">{{ i.line_total|money:q.currency }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end">{{ q.subtotal|money:q.currency }}</td></tr>
+    {% if q.discount %}<tr><td colspan="4" class="text-end">Discount</td><td class="text-end">− {{ q.discount|money:q.currency }}</td></tr>{% endif %}
+    <tr><td colspan="4" class="text-end">{{ q.country.tax_label }} ({{ q.tax_rate }}%)</td><td class="text-end">{{ q.tax_amount|money:q.currency }}</td></tr>
+    <tr><td colspan="4" class="text-end fw-semibold">Total</td><td class="text-end fw-semibold fs-5">{{ q.grand_total|money:q.currency }}</td></tr></tfoot>
+</table></div></section>
+{% if q.service_description %}<section class="p-card mb-4"><h2 class="h6 p-card__head">Scope of work</h2><div class="p-3" style="white-space:pre-line">{{ q.service_description }}</div></section>{% endif %}
+{% if q.payment_terms or q.terms_and_conditions %}<section class="p-card"><h2 class="h6 p-card__head">Terms</h2><div class="p-3 small" style="white-space:pre-line">{{ q.payment_terms }}{% if q.payment_terms and q.terms_and_conditions %}
+
+{% endif %}{{ q.terms_and_conditions }}</div></section>{% endif %}
+{% endblock %}

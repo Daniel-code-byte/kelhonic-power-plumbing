@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}{% block title %}Profile{% endblock %}
+{% block content %}<h1 class="h3 mb-4">Your details</h1>
+<div class="row g-4"><div class="col-lg-7"><form method="post" class="p-card p-4" novalidate data-submit-once>{% csrf_token %}
+  <dl class="small mb-4"><dt>Name</dt><dd>{{ request.client.name }}{% if request.client.organisation %} — {{ request.client.organisation }}{% endif %}</dd><dt>Email</dt><dd>{{ request.client.email }}</dd><dt>Country</dt><dd>{{ request.client.country.name }}</dd></dl>
+  <div class="row g-3">{% for f in form.visible_fields %}<div class="{% if f.field.widget.attrs.rows %}col-12{% else %}col-md-6{% endif %}">{% include "partials/_field.html" with field=f %}</div>{% endfor %}</div>
+  <button class="btn btn-d-primary mt-4" type="submit">Save changes</button>
+  <p class="small text-muted-d mt-3 mb-0">To change your name, email or country, please contact {{ site.support_email|default:"support@getkelhonic.com" }} so we can verify the change.</p>
+</form></div>
+<div class="col-lg-5"><section class="p-card p-4 small"><h2 class="h6">Password & security</h2><p>Reset your password any time from the sign-in page.</p><a class="btn btn-sm btn-d-ghost" href="{% url 'portal:password_reset' %}">Reset password</a>
+  <hr><h2 class="h6">Your data</h2><p class="mb-0">We process your information as described in our <a href="{% url 'website:privacy' %}">Privacy Policy</a>. You can ask for a copy of your data, a correction, or for your account and data to be deleted.</p>
+  <div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-sm btn-d-ghost" href="{% url 'privacy:request' %}?kind=access">Get a copy of my data</a><a class="btn btn-sm btn-d-ghost" href="{% url 'privacy:request' %}?kind=deletion">Delete my account</a></div></section></div></div>
+{% endblock %}

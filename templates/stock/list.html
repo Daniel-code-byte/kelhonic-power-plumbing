@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Stock</h1><p>Materials held in each store. Quantities change only through goods received, jobs, counts and transfers, and every change is in the ledger.</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if can_manage %}<a class="btn btn-d-ghost" href="{% url 'stock:order_new' %}"><i class="bi bi-cart-plus me-1" aria-hidden="true"></i>New purchase order</a>
+    <a class="btn btn-d-accent" href="{% url 'stock:material_new' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add material</a>{% endif %}
+  </div>
+</div>
+<section class="d-ledger mb-4" aria-label="Summary">
+  {% for code, v in value.items %}<div class="d-ledger__cell"><div class="d-ledger__label">Stock value ({{ code }}, at cost)</div><div class="d-ledger__value">{{ v|floatformat:"0g" }}</div></div>{% endfor %}
+  <div class="d-ledger__cell{% if low_count %} d-ledger__cell--accent{% endif %}"><div class="d-ledger__label">Low on stock</div><div class="d-ledger__value"><a href="?low=1">{{ low_count }}</a></div></div>
+</section>
+<section class="d-panel">
+  <form class="d-filters" method="get" data-auto-filter>
+    <div class="d-search"><i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="q">Search</label><input class="form-control" id="q" name="q" value="{{ q }}" placeholder="{{ search_placeholder }}"></div>
+    {% for f in filters %}<div><label class="visually-hidden" for="f-{{ f.param }}">{{ f.label }}</label><select class="form-select" id="f-{{ f.param }}" name="{{ f.param }}"><option value="">{{ f.all_label }}</option>{% for v, l in f.choices %}<option value="{{ v }}" {% if f.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endfor %}
+    <label class="form-check ms-lg-2 align-self-center mb-0"><input class="form-check-input" type="checkbox" name="low" value="1" {% if request.GET.low %}checked{% endif %}> Low only</label>
+  </form>
+  {% if rows %}
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Material</th>{% for s in stores %}<th class="text-end">{{ s.name }}</th>{% endfor %}<th class="text-end">Total</th><th class="text-end">Cost</th><th class="text-end">Price</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td><a class="fw-semibold" href="{% url 'stock:material' r.m.public_id %}">{{ r.m.name }}</a>{% if r.low %} <span class="d-badge d-badge--warn">Low</span>{% endif %}<span class="d-cell-sub">{{ r.m.code }} · {{ r.m.get_category_display }}</span></td>
+      {% for c in r.cells %}<td class="text-end{% if c and c.is_low %} text-danger fw-semibold{% endif %}">{% if c %}{{ c.quantity|floatformat:"-2" }}{% else %}—{% endif %}</td>{% endfor %}
+      <td class="text-end fw-semibold">{{ r.total|floatformat:"-2" }} <span class="text-muted-d small">{{ r.m.unit }}</span></td>
+      <td class="text-end num">{{ r.m.cost_price|floatformat:2 }}</td><td class="text-end num">{{ r.m.sell_price|floatformat:2 }}</td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% include "dashboard/partials/_pagination.html" %}
+  {% else %}<div class="d-empty"><i class="bi bi-{{ empty_icon }}" aria-hidden="true"></i><h3>{{ empty_title }}</h3><p>{{ empty_text }}</p></div>{% endif %}
+</section>
+{% endblock %}

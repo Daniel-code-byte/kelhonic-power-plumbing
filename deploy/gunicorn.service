@@ -1,0 +1,18 @@
+# /etc/systemd/system/kelhonic.service
+[Unit]
+Description=Kelhonic Power & Plumbing (Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=kelhonic
+Group=www-data
+WorkingDirectory=/var/www/kelhonic/app
+EnvironmentFile=/var/www/kelhonic/app/.env
+RuntimeDirectory=kelhonic
+ExecStart=/var/www/kelhonic/venv/bin/gunicorn config.wsgi:application \
+    --bind unix:/run/kelhonic/gunicorn.sock --workers 3 --timeout 60 \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Two-step sign-in{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>Two-step sign-in</h1><p>After your password, you also enter a code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or Authy). A stolen password alone is then not enough to get in.</p></div></div>
+<div class="row g-4"><div class="col-lg-8">
+{% if codes %}
+  <section class="d-panel mb-4"><div class="d-panel__head"><h2>Your recovery codes</h2><small>Shown once</small></div>
+    <div class="d-panel__body">
+      <p>Each code works once if you lose your phone. Write them down or print this page and keep them somewhere safe, away from your phone.</p>
+      <ul class="twostep-codes">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
+      <a class="btn btn-d-primary" href="{% url 'security:two_step' %}">I've saved them</a>
+    </div></section>
+{% elif device and device.is_active %}
+  <section class="d-panel mb-4"><div class="d-panel__head"><h2>On</h2><small>Since {{ device.confirmed_at|date:"j M Y" }}</small></div>
+    <div class="d-panel__body"><p class="mb-0">{{ device.recovery_hashes|length }} recovery code{{ device.recovery_hashes|length|pluralize }} left.</p></div></section>
+  <form method="post" class="d-panel" novalidate>{% csrf_token %}
+    <div class="d-panel__head"><h2>Recovery codes or turn off</h2><small>Needs a current code from your app</small></div>
+    <div class="d-panel__body">{% include "partials/_field.html" with field=form.code %}</div>
+    <div class="d-flex flex-wrap gap-2 justify-content-end px-3 py-3 border-top bg-light">
+      <button class="btn btn-d-ghost" name="action" value="codes" type="submit">Make new recovery codes</button>
+      {% if not required %}<button class="btn btn-d-ghost text-danger" name="action" value="disable" type="submit">Turn off two-step sign-in</button>{% endif %}
+    </div></form>
+{% elif device %}
+  <form method="post" class="d-panel" novalidate>{% csrf_token %}<input type="hidden" name="action" value="confirm">
+    <div class="d-panel__head"><h2>Scan this code with your app</h2></div>
+    <div class="d-panel__body">
+      <div class="twostep-setup">
+        <div class="twostep-qr" aria-label="QR code to add Kelhonic to your authenticator app">{{ qr|safe }}</div>
+        <div>
+          <p>In the app, choose <strong>Add account</strong> then <strong>Scan a QR code</strong>. Can't scan? Choose <strong>Enter a setup key</strong> and type:</p>
+          <p class="twostep-key">{{ secret }}</p>
+          {% include "partials/_field.html" with field=form.code %}
+        </div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Turn on</button></div></form>
+{% else %}
+  <form method="post" class="d-panel">{% csrf_token %}<input type="hidden" name="action" value="start">
+    <div class="d-panel__body d-flex flex-wrap gap-3 align-items-center"><p class="mb-0 flex-grow-1">Two-step sign-in is off for your account.{% if required %} It's required for staff on this system.{% endif %}</p>
+      <button class="btn btn-d-primary" type="submit">Set it up</button></div></form>
+{% endif %}
+</div></div>
+{% endblock %}

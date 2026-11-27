@@ -1,0 +1,16 @@
+{% load site_tags i18n %}{# Usage: include with heading, lead, crumbs (list of (label,url)), page (hero key), image (optional FieldFile) #}
+{% hero_url page image as bg %}
+<header class="kp-pagehead kp-pagehead--image" style="background-image:url('{{ bg }}')">
+  <div class="container">
+    <nav aria-label="{% trans 'Breadcrumb' %}">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'website:home' %}">{% trans "Home" %}</a></li>
+        {% for label, url in crumbs %}
+          {% if url %}<li class="breadcrumb-item"><a href="{{ url }}">{% trans label %}</a></li>{% else %}<li class="breadcrumb-item active" aria-current="page">{% trans label %}</li>{% endif %}
+        {% endfor %}
+      </ol>
+    </nav>
+    <h1>{{ heading }}</h1>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+  </div>
+</header>

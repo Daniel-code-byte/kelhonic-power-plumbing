@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ t.reference }}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{{ t.subject }} {% badge t.status t.get_status_display %}</h1><p>{{ t.reference }} · {{ t.get_category_display }} · <a href="{% url 'dashboard:clients_detail' t.client.public_id %}">{{ t.client }}</a>{% if t.project %} · <a href="{% url 'dashboard:projects_detail' t.project.public_id %}">{{ t.project.reference }}</a>{% endif %}</p></div><div>{% include "dashboard/partials/_delete_btn.html" with obj=t %}</div></div>
+<div class="row g-4"><div class="col-lg-8">
+  <section class="d-panel mb-4">
+    {% for m in thread %}<div class="d-msg {% if m.from_staff %}is-staff{% endif %}"><div class="d-msg__meta"><strong>{% if m.from_staff %}{{ m.author.get_full_name|default:"Staff" }}{% else %}{{ t.client.name }}{% endif %}</strong> · {{ m.created_at|date:"j M Y, H:i" }}</div><div style="white-space:pre-line">{{ m.body }}</div></div>{% endfor %}
+  </section>
+  <form method="post" class="d-panel d-panel__body">{% csrf_token %}
+    {% include "partials/_field.html" with field=form.body %}
+    <div class="d-flex flex-wrap gap-2 align-items-end mt-3">
+      <div><label class="form-label" for="st">Status</label><select class="form-select" id="st" name="status">{% for v, l in statuses %}<option value="{{ v }}" {% if v == t.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <button class="btn btn-d-primary" type="submit">Send reply / update</button>
+    </div>
+    <p class="small text-muted-d mt-2 mb-0">Replies are emailed to {{ t.client.email }} and shown in their portal.</p>
+  </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{# Materials used on a job. Expects job, mat (summary), issue_form, next_url, can_issue #}
+<section class="d-panel mb-4" id="materials"><div class="d-panel__head"><h2>Materials used</h2>{% if mat.uses %}<small>Cost {{ mat.cost|floatformat:2 }} · price {{ mat.price|floatformat:2 }}</small>{% endif %}</div>
+  {% if mat.uses %}<div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Material</th><th>From</th><th class="text-end">Used</th><th class="text-end">Cost</th><th></th></tr></thead>
+    <tbody>{% for u in mat.uses %}<tr>
+      <td>{{ u.material.name }}{% if u.returned %}<span class="d-cell-sub">{{ u.returned|floatformat:"-2" }} returned</span>{% endif %}</td><td>{{ u.store.name }}</td>
+      <td class="text-end">{{ u.used|floatformat:"-2" }} {{ u.material.unit }}</td><td class="text-end num">{{ u.cost|floatformat:2 }}</td>
+      <td class="text-end">{% if can_issue and u.used > 0 and job.status != "confirmed" %}<form method="post" action="{% url 'stock:job_materials' job.public_id %}" class="d-flex gap-1 justify-content-end m-0">{% csrf_token %}<input type="hidden" name="action" value="return"><input type="hidden" name="use" value="{{ u.pk }}"><input type="hidden" name="next" value="{{ next_url }}#materials">
+        <label class="visually-hidden" for="ret{{ u.pk }}">Quantity to return</label><input class="form-control form-control-sm" style="width:5rem" type="number" step="0.01" min="0.01" max="{{ u.used }}" id="ret{{ u.pk }}" name="quantity" placeholder="Qty"><button class="btn btn-sm btn-d-ghost" type="submit">Return</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% if can_issue and job.status != "confirmed" and job.status != "rejected" and job.status != "cancelled" %}
+  <form method="post" action="{% url 'stock:job_materials' job.public_id %}" class="d-panel__body{% if mat.uses %} border-top{% endif %}" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}#materials">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">{% include "partials/_field.html" with field=issue_form.material %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=issue_form.store %}</div>
+      <div class="col-md-2">{% include "partials/_field.html" with field=issue_form.quantity %}</div>
+      <div class="col-md-1"><button class="btn btn-d-ghost w-100" type="submit" aria-label="Add material"><i class="bi bi-plus-lg" aria-hidden="true"></i></button></div>
+    </div>
+    {% if not mat.uses %}<p class="small text-muted-d mt-2 mb-0">Recording materials takes them out of the store's stock.</p>{% endif %}
+  </form>{% elif not mat.uses %}<p class="d-panel__body small text-muted-d mb-0">No materials recorded yet.</p>{% endif %}
+</section>

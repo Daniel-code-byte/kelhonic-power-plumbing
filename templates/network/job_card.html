@@ -1,0 +1,109 @@
+{% extends "base/base.html" %}{% load static i18n site_tags %}
+{% block title %}{% blocktrans with ref=job.reference %}Job card {{ ref }}{% endblocktrans %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="same-origin">{% if job.en_route_at and not job.arrived_at %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endif %}{% endblock %}
+{% block content %}
+<div class="kf jc">
+  <section class="kf-top"><div class="container">
+    <p class="jc-ref">{% trans "Kelhonic job card" %} · {{ job.reference }}</p>
+    <h1 class="kf-title">{% if job.service_type == "electrical" %}{% trans "Electrical work" %}{% else %}{% trans "Plumbing work" %}{% endif %} — {{ job.location_detail }}, {{ job.town.name }}</h1>
+    <ol class="jc-steps" aria-label="{% trans 'Progress' %}">{% for s in steps %}<li class="jc-step jc-step--{{ s.state }}">{{ s.label }}</li>{% endfor %}</ol>
+  </div></section>
+
+  <section class="container py-4">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        {% if job.en_route_at %}
+        <div class="jc-box jc-live{% if job.arrived_at %} is-arrived{% elif job.is_live %} is-live{% endif %}" {% if not job.arrived_at %}data-live-track="{% url 'network:job_card_live' token %}"{% endif %}
+             data-t-min="{% trans 'about {n} min away' %}" data-t-km="{% trans '{km} km by road' %}" data-t-updated="{% trans 'Location updated {t}' %}"
+             data-t-arrived="{% trans 'Your technician arrived at {t}.' %}" data-t-paused="{% trans 'Waiting for the technician’s phone to share a location…' %}">
+          <h2><span class="jc-live__dot" aria-hidden="true"></span>{% if job.arrived_at %}{% trans "Your technician has arrived" %}{% else %}{% trans "Your technician is on the way" %}{% endif %}</h2>
+          <p class="jc-live__eta" data-live-eta aria-live="polite">{% if job.arrived_at %}{% blocktrans with t=job.arrived_at|time:"H:i" %}Your technician arrived at {{ t }}.{% endblocktrans %}{% endif %}</p>
+          <p class="jc-live__meta" data-live-meta></p>
+          <div class="jc-live__map" data-live-map hidden role="img" aria-label="{% trans 'Map showing the technician and your site' %}"></div>
+          {% if not job.arrived_at %}<p class="small text-muted-kp mb-0 mt-2">{% trans "Location is shared only while they travel to you and is deleted when they arrive. Times are estimates." %}</p>{% endif %}
+        </div>
+        {% endif %}
+        {% if job.status == "rejected" or job.status == "cancelled" %}
+          <div class="alert alert-secondary">{% trans "This job has been closed. Please contact us if you still need help." %}</div>
+        {% endif %}
+
+        {% if job.invoice and job.status in "approved,paid,in_progress" and not job.customer_approved_at %}
+        <form method="post" class="jc-box jc-box--action" novalidate>{% csrf_token %}<input type="hidden" name="action" value="approve">
+          <h2>{% trans "Approve the price" %}</h2>
+          <p class="jc-total">{{ job.invoice.currency.code }} {{ job.invoice.total|floatformat:2 }}</p>
+          <ul class="jc-lines">{% for i in job.invoice.items.all %}<li><span>{{ i.description }}</span><span>{{ i.quantity|floatformat:-2 }} × {{ i.unit_price|floatformat:2 }}</span></li>{% endfor %}</ul>
+          <div class="row g-2 align-items-end"><div class="col-sm-8">{% include "partials/_field.html" with field=approve_form.name %}</div>
+            <div class="col-sm-4"><button class="btn btn-navy w-100" type="submit">{% trans "I accept this price" %}</button></div></div>
+        </form>
+        {% endif %}
+
+        {% if pay_url %}
+        <div class="jc-box jc-box--pay">
+          <h2>{% trans "Pay Kelhonic securely" %}</h2>
+          <p>{% blocktrans with total=job.invoice.total|floatformat:2 cur=job.invoice.currency.code inv=job.invoice.number %}Invoice {{ inv }}: {{ cur }} {{ total }}. Pay only through this link. Our technicians never collect cash or mobile money.{% endblocktrans %}</p>
+          <a class="btn btn-copper btn-lg" href="{{ pay_url }}"><i class="bi bi-lock-fill me-2" aria-hidden="true"></i>{% trans "Pay now" %}</a>
+        </div>
+        {% elif job.paid_at %}<div class="alert alert-success"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>{% blocktrans with d=job.paid_at|date:"j M Y" %}Paid in full on {{ d }}. Thank you.{% endblocktrans %}</div>{% endif %}
+
+        {% if job.status == "completed" and not job.customer_signed_off_at %}
+        <form method="post" class="jc-box jc-box--action" novalidate>{% csrf_token %}<input type="hidden" name="action" value="signoff">
+          <h2>{% trans "Is the work done to your satisfaction?" %}</h2>
+          {% if job.completion_note %}<p>{{ job.completion_note|linebreaksbr }}</p>{% endif %}
+          {% if job.completion_photo %}<img class="jc-photo" src="{{ job.completion_photo.url }}" alt="{% trans 'Photo of the finished work' %}">{% endif %}
+          <div class="row g-2"><div class="col-12">{% include "partials/_field.html" with field=signoff_form.name %}</div><div class="col-12">{% include "partials/_field.html" with field=signoff_form.note %}</div></div>
+          <button class="btn btn-navy mt-2" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>{% trans "Yes, confirm the work is done" %}</button>
+        </form>
+        {% elif job.customer_signed_off_at %}<div class="alert alert-success">{% blocktrans with d=job.customer_signed_off_at|date:"j M Y" name=job.customer_signoff_name %}Confirmed by {{ name }} on {{ d }}.{% endblocktrans %}</div>{% endif %}
+
+        {% if review_url %}<div class="jc-box"><h2>{% trans "How did we do?" %}</h2><p>{% trans "Your review helps other customers and our team." %}</p><a class="btn btn-outline-navy" href="{{ review_url }}">{% trans "Leave a review" %}</a></div>{% endif %}
+        {% if google_url %}<div class="jc-box"><h2>{% trans "Review us on Google" %}</h2><p>{% trans "Tell other people in your area about your experience, good or bad. It takes a minute." %}</p><a class="btn btn-outline-navy" href="{{ google_url }}" target="_blank" rel="noopener"><i class="bi bi-google me-1" aria-hidden="true"></i>{% trans "Write a Google review" %}</a></div>{% endif %}
+
+        <div class="jc-box">
+          <h2>{% trans "Progress" %}</h2>
+          {% for u in updates %}
+            <div class="jc-upd"><span class="jc-upd__when">{{ u.created_at|date:"j M, H:i" }}</span>
+              <div>{% if u.text %}<p class="mb-1">{{ u.text|linebreaksbr }}</p>{% endif %}{% if u.photo %}<a href="{{ u.photo.url }}" target="_blank" rel="noopener"><img class="jc-photo jc-photo--sm" src="{{ u.photo.url }}" alt="{% trans 'Progress photo' %}" loading="lazy"></a>{% endif %}<small>{{ u.who }}</small></div></div>
+          {% empty %}<p class="text-muted-kp mb-0">{% trans "Updates from your technician will appear here." %}</p>{% endfor %}
+        </div>
+
+        {% if job.status != "rejected" and job.status != "cancelled" %}
+        <details class="jc-box" {% if problem_form.errors %}open{% endif %}>
+          <summary><h2 class="d-inline">{% if job.status == "confirmed" and job.under_warranty %}{% trans "Problem with the work? Claim under warranty" %}{% else %}{% trans "Something not right? Tell us" %}{% endif %}</h2></summary>
+          <form method="post" class="mt-3" novalidate>{% csrf_token %}<input type="hidden" name="action" value="problem">
+            {% include "partials/_field.html" with field=problem_form.name %}{% include "partials/_field.html" with field=problem_form.problem %}
+            <button class="btn btn-outline-navy mt-2" type="submit">{% trans "Send to the Kelhonic office" %}</button></form>
+        </details>
+        {% endif %}
+      </div>
+
+      <aside class="col-lg-5">
+        <div class="jc-box">
+          <h2>{% trans "Your technician" %}</h2>
+          <div class="d-flex gap-3 align-items-center">
+            <span class="kf-avatar kf-avatar--{{ pro.profession }}">{% if pro.public_photo %}<img src="{{ pro.public_photo.url }}" alt="" width="56" height="56">{% else %}<span aria-hidden="true">{{ pro.initials }}</span>{% endif %}</span>
+            <div><strong>{{ pro.display_name }}</strong>{% if pro.is_approved %} <i class="bi bi-patch-check-fill kf-verified" aria-label="{% trans 'Verified Kelhonic employee' %}"></i>{% endif %}
+              <div class="small text-muted-kp">{% for b in pro.verification_badges %}{{ b }}{% if not forloop.last %} · {% endif %}{% endfor %}</div></div>
+          </div>
+          {% if job.scheduled_for and job.status in "assigned,logged,approved,paid" %}<p class="mt-3 mb-0"><i class="bi bi-calendar-event me-1" aria-hidden="true"></i>{% blocktrans with d=job.scheduled_for|date:"l j F, H:i" %}Visit: {{ d }}{% endblocktrans %}</p>{% endif %}
+        </div>
+        <div class="jc-box">
+          <h2>{% trans "Job details" %}</h2>
+          <dl class="jc-dl">
+            <dt>{% trans "Reference" %}</dt><dd>{{ job.reference }}</dd>
+            <dt>{% trans "Customer" %}</dt><dd>{{ job.customer_name }}</dd>
+            <dt>{% trans "Requested" %}</dt><dd>{{ job.description|linebreaksbr }}</dd>
+            {% if job.warranty_months %}<dt>{% trans "Warranty" %}</dt><dd>{% blocktrans count n=job.warranty_months %}{{ n }} month on workmanship{% plural %}{{ n }} months on workmanship{% endblocktrans %}{% if job.warranty_until %} · {% blocktrans with d=job.warranty_until|date:"j M Y" %}until {{ d }}{% endblocktrans %}{% endif %}</dd>{% endif %}
+          </dl>
+        </div>
+        <div class="jc-box jc-box--rule"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+          <p class="mb-0">{% trans "All payments go to Kelhonic only. If anyone asks you to pay them directly, please" %} <a href="{% url 'network:report_payment' %}">{% trans "report it" %}</a>.</p></div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-navy" data-print><i class="bi bi-printer me-1" aria-hidden="true"></i>{% trans "Print or save as PDF" %}</button>
+          <a class="btn btn-outline-navy" href="{{ rebook_url }}"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{% trans "Book again" %}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}{% if job.en_route_at and not job.arrived_at %}<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script><script src="{% static 'js/kp-livetrack.js' %}" defer></script>{% endif %}<script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){if(e.target.closest("[data-print]"))window.print();});</script>{% endblock %}

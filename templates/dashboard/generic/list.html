@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{# Generic list page. Child templates override `thead`, `row` and optionally `actions`. #}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ page_title }}</h1>{% if page_intro %}<p>{{ page_intro }}</p>{% endif %}</div>
+  <div class="d-flex flex-wrap gap-2">
+    {% block actions %}
+      {% if export_url %}<a class="btn btn-d-ghost" href="{{ export_url }}{% if querystring %}?{{ querystring }}{% endif %}"><i class="bi bi-download me-1" aria-hidden="true"></i>Export CSV</a>{% endif %}
+      {% if create_url %}<a class="btn btn-d-accent" href="{{ create_url }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ create_label|default:"Add" }}</a>{% endif %}
+    {% endblock %}
+  </div>
+</div>
+{% block above_table %}{% endblock %}
+<section class="d-panel">
+  {% if has_search or filter_ui or has_dates %}
+  <form method="get" class="d-filters" data-auto-filter role="search">
+    {% if has_search %}<div class="d-search"><label class="form-label visually-hidden" for="q">Search</label><input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="{{ search_placeholder|default:'Search' }}"></div>{% endif %}
+    {% for f in filter_ui %}
+      <div><label class="form-label visually-hidden" for="f-{{ f.param }}">{{ f.label }}</label>
+        <select class="form-select" id="f-{{ f.param }}" name="{{ f.param }}">
+          <option value="">{{ f.all_label }}</option>
+          {% for v, l in f.choices %}<option value="{{ v }}" {% if f.value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select></div>
+    {% endfor %}
+    {% if has_dates %}
+      <div><label class="form-label visually-hidden" for="f-from">From</label><input class="form-control" type="date" id="f-from" name="from" value="{{ f_from }}" aria-label="From date"></div>
+      <div><label class="form-label visually-hidden" for="f-to">To</label><input class="form-control" type="date" id="f-to" name="to" value="{{ f_to }}" aria-label="To date"></div>
+    {% endif %}
+    <button class="btn btn-d-ghost" type="submit">Apply</button>
+    {% if is_filtered %}<a class="btn btn-link" href="{{ request.path }}">Clear</a>{% endif %}
+  </form>
+  {% endif %}
+  {% if page_obj.object_list %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead><tr>{% block thead %}{% endblock %}</tr></thead>
+        <tbody>{% for obj in page_obj %}<tr>{% block row %}{% endblock %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% include "dashboard/partials/_pagination.html" %}
+  {% elif is_filtered %}
+    <div class="d-empty"><i class="bi bi-search" aria-hidden="true"></i><h3>No records match these filters</h3><p>Try a different search, or clear the filters.</p><a class="btn btn-d-ghost" href="{{ request.path }}">Clear filters</a></div>
+  {% else %}
+    <div class="d-empty"><i class="bi bi-{{ empty_icon|default:'inbox' }}" aria-hidden="true"></i><h3>{{ empty_title|default:"Nothing here yet" }}</h3><p>{{ empty_text }}</p>
+      {% if create_url %}<a class="btn btn-d-accent" href="{{ create_url }}">{{ create_label|default:"Add" }}</a>{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

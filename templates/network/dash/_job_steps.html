@@ -1,0 +1,10 @@
+<ol class="fw-steps">
+  {% with s=job.status %}
+  {% if job.source != "technician" %}<li class="{% if s != 'assigned' %}is-done{% else %}is-now{% endif %}">Visit and price</li>{% endif %}
+  <li class="{% if s != 'assigned' and s != 'logged' and s != 'rejected' and s != 'cancelled' %}is-done{% elif s == 'logged' %}is-now{% endif %}">Office approval</li>
+  <li class="{% if job.paid_at or s == 'paid' or s == 'confirmed' %}is-done{% elif s == 'approved' %}is-now{% endif %}">Customer pays Kelhonic</li>
+  <li class="{% if s == 'completed' or s == 'confirmed' %}is-done{% elif s == 'paid' or s == 'in_progress' %}is-now{% endif %}">Work done</li>
+  <li class="{% if job.customer_signed_off_at or s == 'confirmed' %}is-done{% elif s == 'completed' %}is-now{% endif %}">Customer signs off</li>
+  <li class="{% if s == 'confirmed' %}is-done{% elif s == 'completed' and job.customer_signed_off_at %}is-now{% endif %}">Office confirms · payout</li>
+  {% endwith %}
+</ol>

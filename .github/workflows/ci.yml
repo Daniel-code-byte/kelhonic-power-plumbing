@@ -1,0 +1,135 @@
+# Runs on every push and pull request. A red ✗ means: don't deploy.
+#   tests     – full test suite on PostgreSQL 16 (the same database as the live site)
+#   security  – production settings: migrate, collectstatic, Django deploy check, security_audit
+#               (incl. a scan of the whole git history for committed keys) and pip-audit
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"   # every Monday 06:17 Nairobi time: catches newly published package vulnerabilities
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  PGPASSWORD_CI: Ci-Only-Postgres-Password-2026
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kelhonic
+          POSTGRES_PASSWORD: Ci-Only-Postgres-Password-2026
+          POSTGRES_DB: kelhonic
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kelhonic" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DATABASE_URL: postgres://kelhonic:Ci-Only-Postgres-Password-2026@127.0.0.1:5432/kelhonic
+      SECRET_KEY: ci-only-not-secret-key-for-tests-0123456789-abcdefghijklmnopqrstuvwxyz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Migrations are complete
+        run: python manage.py makemigrations --check --dry-run
+      - name: Every website text has a Kiswahili translation
+        run: python manage.py compile_swahili --check
+      - name: Test suite (PostgreSQL)
+        run: python manage.py test tests --parallel 1 --noinput
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kelhonic_app
+          POSTGRES_PASSWORD: Ci-Only-Postgres-Password-2026
+          POSTGRES_DB: kelhonic
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kelhonic_app" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      DATABASE_URL: postgres://kelhonic_app:Ci-Only-Postgres-Password-2026@127.0.0.1:5432/kelhonic
+      ALLOWED_HOSTS: ci.example.com
+      SITE_URL: https://ci.example.com
+      EMAIL_HOST: smtp.example.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history, so the audit can scan every past commit for keys
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pip-audit
+      - name: Throwaway production secrets (never real keys)
+        run: |
+          echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(64))')" >> "$GITHUB_ENV"
+          echo "ADMIN_URL=ci-$(python -c 'import secrets; print(secrets.token_hex(12))')/" >> "$GITHUB_ENV"
+      - name: Set up like a fresh server (migrate before collectstatic, as in the README)
+        run: |
+          python manage.py migrate --noinput
+          python manage.py load_initial_content
+          python manage.py collectstatic --noinput
+      - name: Django deploy check
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Security audit (fails the build on any FAIL)
+        run: python manage.py security_audit --deps
+
+  website:
+    # The two website checklists: page titles, links, legal pages, consents and more (site_audit), then
+    # colour contrast, keyboard focus and phone-width scrolling in a real browser (tools/browser_audit.py).
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DATABASE_URL: sqlite:////tmp/ci-website.sqlite3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Build a test copy of the site with the standard content
+        run: |
+          python manage.py migrate --noinput
+          python manage.py load_initial_content
+          python manage.py compile_swahili
+      - name: Website and legal checklist (fails on any FAIL)
+        run: python manage.py site_audit
+      - name: Browser checks, light and dark theme
+        run: |
+          python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/runserver.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/ > /dev/null && break; sleep 1; done
+          python tools/browser_audit.py http://127.0.0.1:8000
+          python tools/browser_audit.py http://127.0.0.1:8000 --dark

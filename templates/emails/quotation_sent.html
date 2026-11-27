@@ -1,0 +1,13 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ quotation.client.name }},</p>
+<p>Please find attached our quotation <strong>{{ quotation.number }}</strong> for <strong>{{ quotation.project_title }}</strong>.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;margin:16px 0;">
+<tr><td style="padding:9px 13px;background:#F5F7FA;width:40%;">Total</td><td style="padding:9px 13px;font-weight:bold;">{{ quotation.currency.symbol }} {{ quotation.grand_total|floatformat:2 }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Valid until</td><td style="padding:9px 13px;">{{ quotation.expiry_date|date:"j F Y" }}</td></tr></table>
+<p>You can read the quotation and sign it online to accept, from your phone or computer. No account is needed.</p>
+<p style="margin:24px 0;"><a href="{{ sign_url }}" style="background:#102B50;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold;display:inline-block;">Review and sign online</a></p>
+{% if quotation.client.portal_user %}<p>You can also find it in the <a href="{{ site_url }}/portal/quotations/{{ quotation.public_id }}/">client portal</a>.</p>{% endif %}
+<p>This link is personal to your organisation, so please don't forward it.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

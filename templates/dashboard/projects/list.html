@@ -1,0 +1,11 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block above_table %}<div class="mb-3"><a class="btn btn-sm btn-d-ghost {% if request.GET.overdue == '1' %}active{% endif %}" href="?overdue=1">Overdue</a></div>{% endblock %}
+{% block thead %}<th>Project</th><th>Client</th><th>Service</th><th>Manager</th><th>Due</th><th style="min-width:140px">Progress</th><th>Status</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:projects_detail' obj.public_id %}">{{ obj.title|truncatechars:46 }}</a><span class="d-cell-sub">{{ obj.reference }} · {{ obj.location|truncatechars:30 }}</span></td>
+<td>{{ obj.client.display_name|default:"—" }}</td><td>{{ obj.category.short_title }}</td>
+<td>{{ obj.project_manager.get_full_name|default:"—" }}</td>
+<td class="num {% if obj.is_overdue %}text-danger fw-semibold{% endif %}">{{ obj.expected_completion_date|date:"j M Y"|default:"—" }}</td>
+<td><div class="d-progress" role="progressbar" aria-valuenow="{{ obj.progress }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><span style="width:{{ obj.progress }}%"></span></div><small class="text-muted-d">{{ obj.progress }}%</small></td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+{% endblock %}

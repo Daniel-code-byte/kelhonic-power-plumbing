@@ -1,0 +1,18 @@
+{% load i18n %}{% if accreditations %}
+<section class="kp-section{% if light %} kp-section--light{% endif %}" aria-labelledby="acc-title">
+  <div class="container">
+    <h2 id="acc-title" class="kp-heading mb-2">{% trans "Licensed and accredited" %}</h2>
+    <p class="text-muted-kp mb-5">{% trans "Our work is carried out under the following licences and registrations." %}</p>
+    <ul class="kp-accreds">
+      {% for a in accreditations %}
+        <li class="kp-accred">
+          <span class="kp-accred__badge">{% if a.badge %}<img src="{{ a.badge.url }}" alt="" loading="lazy">{% else %}<i class="bi bi-patch-check-fill" aria-hidden="true"></i>{% endif %}</span>
+          <span><strong>{{ a.name }}</strong><small>{{ a.issuer }}</small>
+          {% if a.reference and a.show_reference %}<small class="kp-accred__ref">{% trans "No." %} {{ a.reference }}</small>{% endif %}
+          {% if a.valid_until %}<small>{% trans "Valid until" %} {{ a.valid_until|date:"M Y" }}</small>{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

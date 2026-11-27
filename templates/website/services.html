@@ -1,0 +1,39 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "Services" %}{% endblock %}
+{% block meta_description %}{% trans "Electrical installation and maintenance, power and energy solutions, plumbing installation and repairs, and drainage and sanitary installations." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="services" heading=_("Our services") lead=_("Electrical, power, plumbing and drainage solutions for residential, commercial, industrial and institutional projects.") crumbs=crumbs %}
+
+<section class="kp-section">
+  <div class="container">
+    {% for c in categories %}
+      <article class="row g-5 align-items-center {% if not forloop.last %}mb-5 pb-5 border-bottom{% endif %}" id="{{ c.slug }}">
+        <div class="col-lg-6 {% if forloop.counter|divisibleby:2 %}order-lg-2{% endif %}">
+          {% include "partials/_media.html" with image=c.image alt=c.image_alt|default:c.name icon=c.icon cls="kp-service__media" %}
+        </div>
+        <div class="col-lg-6">
+          <div class="kp-service__title"><i class="bi bi-{{ c.icon }} fs-2" style="color:var(--kp-copper-dark)" aria-hidden="true"></i><h2 class="mb-0">{{ c|tr:"name" }}</h2></div>
+          <p class="lead mt-3">{{ c|tr:"tagline" }}</p>
+          <p>{{ c|tr:"short_description" }}</p>
+          <ul class="kp-service__list">{% for s in c.services.all %}<li>{{ s.name }}</li>{% endfor %}</ul>
+          <div class="d-flex flex-wrap gap-3">
+            <a class="btn btn-navy" href="{{ c.get_absolute_url }}">{% trans "View service details" %}</a>
+            <a class="btn btn-outline-navy" href="{% url 'enquiries:request' %}?service={{ c.slug }}">{% trans "Request a Quote" %}</a>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="kp-empty"><i class="bi bi-tools" aria-hidden="true"></i><h3>{% trans "Services are being updated" %}</h3><p>{% trans "Please contact us to discuss your requirements." %}</p><a class="btn btn-navy" href="{% url 'website:contact' %}">{% trans "Contact us" %}</a></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="kp-section kp-section--light">
+  <div class="container">
+    <div class="kp-note">
+      <strong>{% trans "Our scope." %}</strong> {% trans "We focus on electrical, power and energy, plumbing, and drainage and sanitary works. We do not sell or deliver water, and we do not provide HVAC, ventilation, firefighting or general mechanical installations." %}
+    </div>
+  </div>
+</section>
+{% include "partials/_cta.html" %}
+{% endblock %}

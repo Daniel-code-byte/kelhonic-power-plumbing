@@ -1,0 +1,22 @@
+{% load i18n site_tags %}{% comment %}
+  Floating phone button, stacked above the chat assistant (which sits above WhatsApp).
+  Opens a small menu: call Kenya, call Nigeria, or ask us to call you back.
+{% endcomment %}
+<div class="kp-callfab{% if site.whatsapp_number %} kp-callfab--l2{% else %} kp-callfab--l1{% endif %}" data-callfab>
+  <div class="kp-callfab__panel" id="kp-callfab-panel" role="dialog" aria-labelledby="kp-callfab-title" hidden>
+    <div class="kp-callfab__head">
+      <strong id="kp-callfab-title">{% trans "Talk to our team" %}</strong>
+      <button type="button" class="kp-callfab__close" data-callfab-close aria-label="{% trans 'Close' %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="kp-callfab__body">
+      {% if site.primary_phone %}<a class="kp-callfab__opt" href="{{ site.primary_phone|tel_link }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i><span>{% trans "Call Kenya" %}<small>{{ site.primary_phone }}</small></span></a>{% endif %}
+      {% for c in countries %}{% if c.code != "KE" and c.phone %}<a class="kp-callfab__opt" href="{{ c.phone|tel_link }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i><span>{% blocktrans with name=c.name %}Call {{ name }}{% endblocktrans %}<small>{{ c.phone }}</small></span></a>{% endif %}{% endfor %}
+      <a class="kp-callfab__opt kp-callfab__opt--accent" href="{% url 'callcenter:request' %}"><i class="bi bi-telephone-inbound-fill" aria-hidden="true"></i><span>{% trans "Ask us to call you back" %}<small>{% trans "Leave your number. Free, no obligation." %}</small></span></a>
+      <p class="kp-callfab__note">{% trans "Emergency? Make the area safe and call 999 or 112 (Kenya), 112 (Nigeria)." %}</p>
+    </div>
+  </div>
+  <button type="button" class="kp-callfab__btn" data-callfab-toggle aria-controls="kp-callfab-panel" aria-expanded="false" aria-label="{% trans 'Call us' %}">
+    <i class="bi bi-telephone-fill kp-callfab__icon-open" aria-hidden="true"></i><i class="bi bi-x-lg kp-callfab__icon-close" aria-hidden="true"></i>
+    <span class="kp-callfab__tip" aria-hidden="true">{% trans "Call us" %}</span>
+  </button>
+</div>

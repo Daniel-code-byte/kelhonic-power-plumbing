@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}Technician performance{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Technician performance</h1><p>Verified technicians, ranked on finished jobs, punctuality, ratings and call-backs. Jobs counted from when they were logged.</p></div>
+</div>
+<section class="d-ledger mb-4" aria-label="Totals">
+  <div class="d-ledger__cell"><div class="d-ledger__label"><i class="bi bi-briefcase" aria-hidden="true"></i>Jobs</div><div class="d-ledger__value">{{ totals.jobs }}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label"><i class="bi bi-check2-circle" aria-hidden="true"></i>Finished</div><div class="d-ledger__value">{{ totals.done }}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label"><i class="bi bi-star" aria-hidden="true"></i>Average rating</div><div class="d-ledger__value">{{ totals.rating|default:"—" }}</div></div>
+  <div class="d-ledger__cell{% if totals.disputes %} d-ledger__cell--accent{% endif %}"><div class="d-ledger__label"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Problems reported</div><div class="d-ledger__value">{{ totals.disputes }}</div></div>
+</section>
+<section class="d-panel mb-4 kp-google-panel">
+  <div class="d-panel__head"><h2><i class="bi bi-google me-1" aria-hidden="true"></i>Google reviews</h2></div>
+  <div class="d-panel__body">
+    {% if not google_setup %}<p class="mb-0">Add each office's Google review link under <a href="{% url 'dashboard:content_collection' 'offices' %}">Website content → Offices</a>. Every customer with a paid, finished job then gets it in their review email, on the thank-you page and on their job card.</p>
+    {% else %}<p class="mb-2"><strong>{{ google_total }}</strong> customer{{ google_total|pluralize }} opened the Google review link in this period{% if google %}: {% for g in google %}{{ g.office__town|default:"—" }} {{ g.n }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
+    <p class="small text-muted-d mb-0">The link goes to every customer, whatever rating they gave. Google's rules forbid asking only happy customers, and doing so can get all your Google reviews removed.</p>{% endif %}
+  </div>
+</section>
+<section class="d-panel">
+  <div class="d-filters">
+    <ul class="nav nav-pills flex-wrap" aria-label="Period">{% for code, label in periods %}<li class="nav-item"><a class="nav-link {% if period == code %}active{% endif %}" href="?period={{ code }}&trade={{ trade }}">{{ label }}</a></li>{% endfor %}</ul>
+    <ul class="nav nav-pills flex-wrap ms-lg-auto" aria-label="Trade">
+      <li class="nav-item"><a class="nav-link {% if not trade %}active{% endif %}" href="?period={{ period }}">Everyone</a></li>
+      <li class="nav-item"><a class="nav-link {% if trade == 'electrician' %}active{% endif %}" href="?period={{ period }}&trade=electrician">Electricians</a></li>
+      <li class="nav-item"><a class="nav-link {% if trade == 'plumber' %}active{% endif %}" href="?period={{ period }}&trade=plumber">Plumbers</a></li></ul>
+  </div>
+  {% if active_count %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle perf-table">
+      <thead><tr><th>Technician</th><th class="text-end">Jobs</th><th class="text-end">Finished</th><th class="text-end">Completion</th><th class="text-end">On time</th><th class="text-end">Days to finish</th><th class="text-end">Rating</th><th class="text-end">Problems</th><th class="text-end">Commission</th><th class="text-end">Score</th></tr></thead>
+      <tbody>
+      {% for r in rows %}{% if r.jobs %}
+        <tr>
+          <td><a class="fw-semibold" href="{% url 'netdash:performance_pro' r.pro.public_id %}?period={{ period }}">{{ r.pro.display_name }}</a><span class="d-cell-sub">{{ r.pro.get_profession_display }}{% if r.open %} · {{ r.open }} open{% endif %}</span></td>
+          <td class="text-end">{{ r.jobs }}</td>
+          <td class="text-end">{{ r.done }}</td>
+          <td class="text-end">{% if r.completion_rate is not None %}{{ r.completion_rate }}%{% else %}—{% endif %}</td>
+          <td class="text-end">{% if r.on_time_rate is not None %}{{ r.on_time_rate }}%<span class="d-cell-sub">of {{ r.scheduled }}</span>{% else %}—{% endif %}</td>
+          <td class="text-end">{{ r.turnaround_days|default:"—" }}</td>
+          <td class="text-end">{% if r.rating %}{{ r.rating }}<span class="d-cell-sub">{{ r.reviews }} review{{ r.reviews|pluralize }}</span>{% else %}—{% endif %}</td>
+          <td class="text-end">{% with n=r.disputes|add:r.claims %}{% if n %}<span class="text-danger fw-semibold">{{ n }}</span>{% else %}0{% endif %}{% endwith %}</td>
+          <td class="text-end text-nowrap">{% if r.earned %}{{ r.currency }} {{ r.earned|floatformat:"2g" }}{% if r.owed %}<span class="d-cell-sub">{{ r.owed|floatformat:"2g" }} owed</span>{% endif %}{% else %}—{% endif %}</td>
+          <td class="text-end"><span class="perf-score{% if r.score is not None and r.score < 60 %} perf-score--low{% endif %}">{{ r.score|default:"—" }}</span></td>
+        </tr>
+      {% endif %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small text-muted-d px-3 pb-3 mb-0">On time: visit started within an hour of the agreed time. Problems: customer disputes and warranty claims. The score combines completion (30%), ratings (30%), on time (20%) and problems (20%); use it to sort, not to judge on its own.</p>
+  {% else %}
+  <div class="d-empty"><i class="bi bi-speedometer2" aria-hidden="true"></i><h3>No jobs in this period</h3><p>Figures appear once verified technicians log or are assigned jobs.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

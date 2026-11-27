@@ -1,0 +1,8 @@
+{% extends "dashboard/generic/list.html" %}
+{% block thead %}<th>From</th><th>Subject & message</th><th>Received</th><th></th>{% endblock %}
+{% block row %}
+<td class="{% if not obj.is_read %}fw-semibold{% endif %}">{{ obj.full_name }}<span class="d-cell-sub"><a href="mailto:{{ obj.email }}">{{ obj.email }}</a>{% if obj.phone %} · {{ obj.phone }}{% endif %} · {{ obj.get_country_display }}</span></td>
+<td><strong>{{ obj.subject }}</strong><span class="d-cell-sub" style="white-space:pre-line">{{ obj.message|truncatechars:240 }}</span></td>
+<td class="num text-muted-d text-nowrap">{{ obj.created_at|date:"j M Y H:i" }}</td>
+<td class="text-end text-nowrap">{% if not obj.is_read %}<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="mark" value="{{ obj.pk }}"><button class="btn btn-sm btn-d-ghost" type="submit">Mark read</button></form>{% endif %} {% include "dashboard/partials/_delete_btn.html" with obj=obj small=True %}</td>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Dashboard{% endblock %} | Kelhonic Dashboard</title>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
+  <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+  <link href="{% static 'css/image-picker.css' %}" rel="stylesheet">
+  {% include "partials/_motion_head.html" %}
+</head>
+<body class="d-body" data-kp-user="{{ request.user.pk }}">
+  <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#d-main">Skip to content</a>
+
+  <aside class="d-sidebar" id="d-sidebar" aria-label="Dashboard navigation">
+    <a class="d-sidebar__brand" href="{% url 'dashboard:overview' %}">
+      <img src="{% static 'images/mark.svg' %}" alt="">
+      <span><strong>Kelhonic</strong><small>Power &amp; Plumbing · Dashboard</small></span>
+    </a>
+    <nav class="d-nav">
+      {% for g in dash_nav %}
+        {% if g.group %}<div class="d-nav-group">{{ g.group }}</div>{% endif %}
+        {% for item in g.items %}
+          <a href="{{ item.href }}" class="{% if item.active %}active{% endif %}" {% if item.active %}aria-current="page"{% endif %}>
+            <i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}
+            {% if item.badge == "unread" and unread_count %}<span class="badge rounded-pill">{{ unread_count }}</span>{% endif %}
+            {% if item.badge == "new_enquiries" and new_enquiries_count %}<span class="badge rounded-pill">{{ new_enquiries_count }}</span>{% endif %}
+            {% if item.badge == "jobs_waiting" and jobs_waiting_count %}<span class="badge rounded-pill">{{ jobs_waiting_count }}</span>{% endif %}
+            {% if item.badge == "calls_waiting" and calls_waiting_count %}<span class="badge rounded-pill">{{ calls_waiting_count }}</span>{% endif %}
+            {% if item.badge == "low_stock" and low_stock_count %}<span class="badge rounded-pill">{{ low_stock_count }}</span>{% endif %}
+            {% if item.badge == "data_requests" and data_requests_count %}<span class="badge rounded-pill">{{ data_requests_count }}</span>{% endif %}
+            {% if item.badge == "etims_failed" and etims_failed_count %}<span class="badge rounded-pill">{{ etims_failed_count }}</span>{% endif %}
+            {% if item.badge == "flags_open" and flags_open_count %}<span class="badge rounded-pill">{{ flags_open_count }}</span>{% endif %}
+            {% if item.badge == "refunds_waiting" and refunds_waiting_count %}<span class="badge rounded-pill">{{ refunds_waiting_count }}</span>{% endif %}
+            {% if item.badge == "claims_open" and claims_open_count %}<span class="badge rounded-pill">{{ claims_open_count }}</span>{% endif %}
+          </a>
+        {% endfor %}
+      {% endfor %}
+    </nav>
+    <div class="d-sidebar__foot">
+      {% if user.is_superuser %}<a class="d-owner-btn" href="{{ admin_url }}"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i><span>Admin dashboard<small>Owner only · Django admin</small></span></a>{% endif %}
+      <a href="{% url 'website:home' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>View public website</a>
+    </div>
+  </aside>
+  <div class="d-backdrop" aria-hidden="true"></div>
+
+  <div class="d-main">
+    <header class="d-topbar">
+      <button class="d-icon-btn d-nav-toggle" type="button" data-d-nav-toggle aria-controls="d-sidebar" aria-expanded="false" aria-label="Open navigation"><i class="bi bi-list" aria-hidden="true"></i></button>
+      <nav aria-label="Breadcrumb" class="d-none d-sm-block">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'dashboard:overview' %}">Dashboard</a></li>
+          {% for label, url in crumbs %}
+            {% if url %}<li class="breadcrumb-item"><a href="{{ url }}">{{ label }}</a></li>{% else %}<li class="breadcrumb-item active" aria-current="page">{{ label }}</li>{% endif %}
+          {% endfor %}
+        </ol>
+      </nav>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <div class="dropdown">
+          <button class="d-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+            <i class="bi bi-bell" aria-hidden="true"></i>{% if unread_count %}<span class="d-dot">{{ unread_count|stringformat:"d" }}</span>{% endif %}
+          </button>
+          <div class="dropdown-menu dropdown-menu-end d-notif-menu">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom"><strong>Notifications</strong><small class="text-muted-d">{{ unread_count }} unread</small></div>
+            {% for n in latest_notifications %}
+              <form method="post" action="{% url 'dashboard:notifications_open' n.pk %}" class="m-0">{% csrf_token %}
+                <button type="submit" class="d-notif-item w-100 text-start border-0 bg-transparent"><strong class="d-block">{{ n.title }}</strong><small>{{ n.created_at|timesince }} ago</small></button>
+              </form>
+            {% empty %}
+              <div class="px-3 py-4 text-center text-muted-d">You're all caught up.</div>
+            {% endfor %}
+            <a class="d-block text-center py-2 fw-semibold" href="{% url 'dashboard:notifications' %}">Open notification centre</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="d-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="d-avatar" aria-hidden="true">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper|default:user.username|slice:":1" }}</span>
+            <span class="d-user-meta"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.role %}{{ user.role.name }}{% elif user.is_superuser %}System administrator{% endif %}</small></span>
+            <i class="bi bi-chevron-down small text-muted-d" aria-hidden="true"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'website:home' %}" target="_blank" rel="noopener"><i class="bi bi-globe2 me-2" aria-hidden="true"></i>View website</a></li>
+            {% if user.is_superuser %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Admin dashboard (owner)</a></li>{% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'dashboard:password_change' %}"><i class="bi bi-key me-2" aria-hidden="true"></i>Change password</a></li>
+            <li><a class="dropdown-item" href="{% url 'security:two_step' %}"><i class="bi bi-phone me-2" aria-hidden="true"></i>Two-step sign-in</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="{% url 'dashboard:logout' %}" class="m-0">{% csrf_token %}<button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sign out</button></form></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="d-content" id="d-main">
+      <div class="kp-offline" data-offline-bar role="status" aria-live="polite" hidden></div>
+      {% if messages %}
+        <div class="d-messages mb-3" role="status" aria-live="polite">
+          {% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div class="modal fade" id="dConfirm" tabindex="-1" aria-labelledby="dConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="dConfirmTitle" data-confirm-title>Please confirm</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body" data-confirm-body></div>
+        <div class="modal-footer"><button type="button" class="btn btn-d-ghost" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-d-primary" data-confirm-ok>Confirm</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
+  <script src="{% static 'js/pwa.js' %}" defer></script>
+  <script src="{% static 'js/kp-offline.js' %}" defer></script>
+  {% include "partials/_motion_js.html" with scope="dash" %}
+  <script src="{% static 'js/image-picker.js' %}" defer></script>
+  <script src="{% static 'js/kp-map-picker.js' %}" data-leaflet-css="{% static 'vendor/leaflet/leaflet.css' %}" data-leaflet-js="{% static 'vendor/leaflet/leaflet.js' %}" data-leaflet-icon="{% static 'vendor/leaflet/images/marker-icon.png' %}" data-leaflet-icon2x="{% static 'vendor/leaflet/images/marker-icon-2x.png' %}" data-leaflet-shadow="{% static 'vendor/leaflet/images/marker-shadow.png' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,14 @@
+<section class="d-panel mt-3"><div class="d-panel__head"><h2>Progress</h2><small>{{ updates|length }} update{{ updates|length|pluralize }}</small></div>
+  <div class="d-panel__body">
+    {% for u in updates %}
+      <div class="jt-item jt-item--{{ u.kind }}">
+        <span class="jt-dot" aria-hidden="true"><i class="bi bi-{% if u.kind == 'issue' %}exclamation-triangle-fill{% elif u.kind == 'photo' %}camera-fill{% elif u.kind == 'materials' %}box-seam{% elif u.kind == 'customer' %}person-check-fill{% elif u.kind == 'status' %}flag-fill{% else %}chat-left-text-fill{% endif %}"></i></span>
+        <div>
+          <div class="jt-meta"><strong>{{ u.get_kind_display }}</strong> · {{ u.who }} · {{ u.created_at|date:"D j M, H:i" }}{% if u.recorded_offline %} · <span class="text-muted-d" title="Saved on the technician's phone without signal and sent later">sent later (no signal)</span>{% endif %}{% if not u.visible_to_customer %} · <span class="text-muted-d">office only</span>{% endif %}</div>
+          {% if u.text %}<p class="mb-1">{{ u.text|linebreaksbr }}</p>{% endif %}
+          {% if u.photo %}<a href="{{ u.photo.url }}" target="_blank" rel="noopener"><img class="jt-photo" src="{{ u.photo.url }}" alt="Photo: {{ u.get_kind_display }}" loading="lazy"></a>{% endif %}
+        </div>
+      </div>
+    {% empty %}<p class="text-muted-d mb-0">No updates yet.</p>{% endfor %}
+  </div>
+</section>

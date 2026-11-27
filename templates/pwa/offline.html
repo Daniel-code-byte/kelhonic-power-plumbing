@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>You're offline | Kelhonic Power &amp; Plumbing</title>
+  <meta name="theme-color" content="#102B50">
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#102B50;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:2rem;box-sizing:border-box}
+    img{width:64px;height:64px} h1{font-size:1.6rem;margin:1.25rem 0 .5rem} p{color:#C9D2DD;max-width:40ch;margin:0 auto 1.5rem;line-height:1.6}
+    button{background:#E7A94B;color:#0B1F3B;border:0;padding:.8rem 1.5rem;font-weight:600;font-size:1rem;border-radius:3px;cursor:pointer}
+    .c{margin-top:1.5rem;font-size:.95rem;color:#C9D2DD}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/static/images/icons/icon-192.png" alt="">
+    <h1>You're offline</h1>
+    <p>Check your internet connection and try again. Dashboard and portal pages always load live data, so they need a connection.</p>
+    <button type="button" id="retry">Try again</button>
+    <p class="c">Urgent? Call 0768 294 026, 0704 639 942 or email info@getkelhonic.com</p>
+  </main>
+  <script nonce="{{ csp_nonce }}">document.getElementById("retry").addEventListener("click", function () { location.reload(); });</script>
+</body>
+</html>

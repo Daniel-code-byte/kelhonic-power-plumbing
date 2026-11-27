@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}Refund {{ payment.reference }}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>Refund a payment</h1>
+  <p>Receipt {{ payment.reference }} · {{ payment.invoice.client.display_name }} · {{ payment.get_method_display }}{% if payment.transaction_reference %} · {{ payment.transaction_reference }}{% endif %}</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    {% if left > 0 %}
+    <form method="post" class="d-panel" novalidate data-submit-once>{% csrf_token %}
+      <div class="d-panel__head"><h2>Request the refund</h2><small>A second finance user approves it</small></div>
+      <div class="d-panel__body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.amount %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.method %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=form.reason %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=form.cancel_invoice %}</div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Request refund</button></div>
+    </form>
+    {% else %}<div class="alert alert-info">This payment has already been refunded in full.</div>{% endif %}
+  </div>
+  <div class="col-lg-5">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Payment</h2></div><div class="d-panel__body">
+      <dl class="row mb-0">
+        <dt class="col-6">Paid</dt><dd class="col-6 text-end">{{ payment.amount|money:payment.currency }}</dd>
+        <dt class="col-6">Can still refund</dt><dd class="col-6 text-end fw-semibold">{{ left|money:payment.currency }}</dd>
+        <dt class="col-6">Date</dt><dd class="col-6 text-end">{{ payment.payment_date|date:"j M Y" }}</dd>
+      </dl></div></section>
+    {% if earlier %}<section class="d-panel"><div class="d-panel__head"><h2>Earlier refunds</h2></div><div class="d-panel__body">
+      {% for r in earlier %}<p class="mb-1"><a href="{% url 'money:refund' r.public_id %}">{{ r.reference }}</a> · {{ r.amount|money:r.currency }} · {% badge r.status r.get_status_display %}</p>{% endfor %}</div></section>{% endif %}
+  </div>
+</div>
+{% endblock %}

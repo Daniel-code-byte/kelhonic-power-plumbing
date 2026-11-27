@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{% if contract %}{{ contract.reference }}{% else %}New contract{% endif %}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{% if contract %}{{ contract.name }}{% else %}New maintenance contract{% endif %}</h1><p>Saved as a draft until you activate it. {% can "manage_clients" as can_cli %}{% if can_cli %}Need a new client first? <a href="{% url 'dashboard:clients_create' %}">Add the client</a>.{% else %}If the client isn't listed, ask the office to add them first.{% endif %}</p></div></div>
+<form method="post" novalidate>{% csrf_token %}
+  <section class="d-panel mb-4"><div class="d-panel__head"><h2>Contract</h2></div><div class="d-panel__body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.client %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.name %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=form.trade %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=form.start_date %}</div>
+      <div class="col-md-4">{% include "partials/_field.html" with field=form.end_date %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.scope %}</div>
+    </div></div></section>
+  <section class="d-panel mb-4"><div class="d-panel__head"><h2>Billing and service levels</h2></div><div class="d-panel__body">
+    <div class="row g-3">
+      <div class="col-md-3">{% include "partials/_field.html" with field=form.billing %}</div>
+      <div class="col-md-3">{% include "partials/_field.html" with field=form.amount_per_period %}</div>
+      <div class="col-md-2">{% include "partials/_field.html" with field=form.payment_days %}</div>
+      <div class="col-md-2">{% include "partials/_field.html" with field=form.visits_per_year %}</div>
+      <div class="col-md-2">{% include "partials/_field.html" with field=form.response_hours %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.default_professional %}</div>
+      <div class="col-md-6">{% include "partials/_field.html" with field=form.account_manager %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=form.notes %}</div>
+    </div></div></section>
+  <section class="d-panel mb-4"><div class="d-panel__head"><h2>Sites</h2><small>Save to get more blank rows</small></div><div class="d-panel__body">
+    {{ sites.management_form }}
+    {% if sites.non_form_errors %}<div class="alert alert-danger">{{ sites.non_form_errors|join:" " }}</div>{% endif %}
+    {% for f in sites %}<fieldset class="contract-site">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+      <legend class="h6">{% if f.instance.pk %}{{ f.instance.name }}{% else %}New site{% endif %}</legend>
+      <div class="row g-2">
+        <div class="col-md-4">{% include "partials/_field.html" with field=f.name %}</div>
+        <div class="col-md-4">{% include "partials/_field.html" with field=f.town %}</div>
+        <div class="col-md-4">{% include "partials/_field.html" with field=f.address %}</div>
+        <div class="col-md-3">{% include "partials/_field.html" with field=f.contact_name %}</div>
+        <div class="col-md-3">{% include "partials/_field.html" with field=f.contact_phone %}</div>
+        <div class="col-md-3">{% include "partials/_field.html" with field=f.professional %}</div>
+        <div class="col-md-3">{% include "partials/_field.html" with field=f.next_visit_on %}</div>
+        <div class="col-md-6">{% include "partials/_field.html" with field=f.is_active %}</div>
+        {% if f.instance.pk %}<div class="col-md-6 text-md-end"><label class="form-check-label small">{{ f.DELETE }} Remove this site</label></div>{% endif %}
+      </div></fieldset>{% endfor %}
+  </div></section>
+  <div class="d-flex justify-content-end gap-2"><a class="btn btn-d-ghost" href="{% if contract %}{% url 'contracts:detail' contract.public_id %}{% else %}{% url 'contracts:list' %}{% endif %}">Cancel</a><button class="btn btn-d-primary" type="submit">Save contract</button></div>
+</form>
+{% endblock %}

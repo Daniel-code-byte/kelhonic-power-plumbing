@@ -1,0 +1,71 @@
+{% load site_tags i18n %}
+<footer class="kp-footer">
+  <div class="container kp-footer__top">
+    <div class="kp-footer__head">
+      <div class="kp-footer__intro">
+        <a class="d-inline-flex align-items-center text-white kp-nav-brand" href="{% url 'website:home' %}" style="text-decoration:none">{% include "partials/_brand.html" %}</a>
+        <p class="mb-0">{% if site.footer_text %}{{ site.footer_text }}{% else %}{% trans "Electrical, power, plumbing and drainage solutions across Kenya and Nigeria." %}{% endif %} <span class="kp-footer__motto">{{ site|tr:"motto" }}</span></p>
+      </div>
+      <div class="kp-footer__actions">
+        <a class="btn btn-copper" href="{% url 'enquiries:request' %}">{% trans "Request a quote" %}</a>
+        <a class="btn btn-outline-light" href="{% url 'callcenter:request' %}"><i class="bi bi-telephone-inbound me-1" aria-hidden="true"></i>{% trans "Request a call back" %}</a>
+        {% if site.social_links %}<span class="kp-footer__social">{% for s in site.social_links %}<a href="{{ s.url }}" target="_blank" rel="noopener" aria-label="{{ s.name }}"><i class="bi bi-{{ s.icon }}" aria-hidden="true"></i></a>{% endfor %}</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="kp-footer__cols">
+      <nav aria-label="{% trans 'Services' %}">
+        <h2>{% trans "Services" %}</h2>
+        <ul>{% for s in nav_services %}<li><a href="{% url 'services:detail' s.slug %}">{{ s.short_title }}</a></li>{% endfor %}</ul>
+      </nav>
+      <nav aria-label="{% trans 'Company' %}">
+        <h2>{% trans "Company" %}</h2>
+        <ul>
+          <li><a href="{% url 'website:about' %}">{% trans "About us" %}</a></li>
+          <li><a href="{% url 'website:team' %}">{% trans "Our team" %}</a></li>
+          <li><a href="{% url 'projects:list' %}">{% trans "Projects" %}</a></li>
+          <li><a href="{% url 'blog:list' %}">{% trans "Tips &amp; advice" %}</a></li>
+          {% if has_vacancies %}<li><a href="{% url 'careers:list' %}">{% trans "Careers" %}</a></li>{% endif %}
+        </ul>
+      </nav>
+      <nav aria-label="{% trans 'Get help' %}">
+        <h2>{% trans "Get help" %}</h2>
+        <ul>
+          <li><a href="{% url 'network:find' %}">{% trans "Find a technician" %}</a></li>
+          <li><a href="{% url 'network:areas' %}">{% trans "Areas we serve" %}</a></li>
+          <li><a href="{% url 'care:plans' %}">{% trans "Maintenance plans" %}</a></li>
+          <li><a href="{% url 'care:track' %}">{% trans "Track my request" %}</a></li>
+          <li><a href="{% url 'website:faq' %}">{% trans "FAQs" %}</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="{% trans 'Payments' %}">
+        <h2>{% trans "Payments" %}</h2>
+        <ul>
+          <li><a href="{% url 'pay_invoice' %}">{% trans "Pay an invoice" %}</a></li>
+          <li><a href="{% url 'network:verify' %}">{% trans "Check a receipt" %}</a></li>
+          <li><a href="{% url 'network:report_payment' %}">{% trans "Report a payment request" %}</a></li>
+          <li><button type="button" class="kp-footer__install" data-install-app hidden><i class="bi bi-phone me-1" aria-hidden="true"></i>{% trans "Install our app" %}</button></li>
+        </ul>
+      </nav>
+      <div class="kp-footer__contact">
+        <h2>{% trans "Contact" %}</h2>
+        <ul>
+          {% if site.primary_phone %}<li><i class="bi bi-telephone me-2" aria-hidden="true"></i><a href="{{ site.primary_phone|tel_link }}">{{ site.primary_phone }}</a>{% for c in countries %}{% if c.code != "KE" and c.phone %} · <a href="{{ c.phone|tel_link }}" title="{{ c.name }}">{{ c.phone }}</a>{% endif %}{% endfor %}</li>{% endif %}
+          {% if site.primary_email %}<li><i class="bi bi-envelope me-2" aria-hidden="true"></i><a href="mailto:{{ site.primary_email }}">{{ site.primary_email }}</a></li>{% endif %}
+          {% if site.whatsapp_number %}<li><i class="bi bi-whatsapp me-2" aria-hidden="true"></i><a href="{{ site.whatsapp_number|whatsapp_link }}" target="_blank" rel="noopener">{% trans "Message us on WhatsApp" %}</a></li>{% endif %}
+          {% if offices %}<li><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>{% for o in offices %}{{ o.town }}{% if o.is_hq %} ({% trans "head office" %}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</li>{% endif %}
+          <li><a class="kp-footer__more" href="{% url 'website:contact' %}">{% trans "All contact details" %}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="kp-footer__bottom">
+    <div class="container kp-footer__legal">
+      <span>&copy; {% now "Y" %} {{ site.company_name }}.{% if site.registration_number %} {% trans "Reg." %} {{ site.registration_number }}.{% endif %}</span>
+      <span class="kp-footer__links"><a href="{% url 'website:privacy' %}">{% trans "Privacy" %}</a><a href="{% url 'website:terms' %}">{% trans "Terms" %}</a><a href="{% url 'website:cookies' %}">{% trans "Cookies" %}</a><a href="{% url 'website:refund' %}">{% trans "Refunds" %}</a><a href="{% url 'privacy:request' %}">{% trans "Your data" %}</a><a href="{% url 'portal:home' %}">{% trans "Client portal" %}</a><a href="{% url 'dashboard:login' %}"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>{% trans "Staff sign-in" %}</a></span>
+    </div>
+    <div class="container kp-footer__powered">
+      {% trans "Powered by" %} <a href="{{ site.parent_company_url|default:'https://getkelhonic.com' }}" target="_blank" rel="noopener">{{ site.parent_company|default:"Kelhonic Technology Company" }}</a>
+    </div>
+  </div>
+</footer>

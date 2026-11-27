@@ -1,0 +1,133 @@
+{% extends "base/base.html" %}{% load static i18n site_tags %}
+{% block title %}{% if trade == "plumber" %}{% trans "Find a plumber near you" %}{% elif trade == "electrician" %}{% trans "Find an electrician near you" %}{% else %}{% trans "Find a technician near you" %}{% endif %}{% endblock %}
+{% block meta_description %}{% trans "Find a verified Kelhonic electrician or plumber near you in Kenya or Nigeria, see who is available now, and call or WhatsApp them directly." %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<div class="kf" data-kf>
+  <section class="kf-top" aria-labelledby="kf-title">
+    <div class="container">
+      <h1 id="kf-title" class="kf-title">{% trans "Who do you need?" %}</h1>
+      <form class="kf-form" method="get" action="{% url 'network:find' %}" id="kf-form">
+        <fieldset class="kf-trades">
+          <legend class="visually-hidden">{% trans "Type of technician" %}</legend>
+          <label class="kf-trade kf-trade--electrician"><input type="radio" name="trade" value="electrician" {% if trade == "electrician" %}checked{% endif %} data-autosubmit>
+            <span class="kf-trade__icon" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span><span class="kf-trade__label">{% trans "Electrician" %}</span></label>
+          <label class="kf-trade kf-trade--plumber"><input type="radio" name="trade" value="plumber" {% if trade == "plumber" %}checked{% endif %} data-autosubmit>
+            <span class="kf-trade__icon" aria-hidden="true"><i class="bi bi-droplet-fill"></i></span><span class="kf-trade__label">{% trans "Plumber" %}</span></label>
+        </fieldset>
+
+        <div class="kf-where">
+          <div class="kf-seg" role="radiogroup" aria-label="{% trans 'Country' %}">
+            {% for c in countries %}<label><input type="radio" name="country" value="{{ c.code }}" {% if country and c.code == country.code %}checked{% endif %} data-country>{% trans c.name %}</label>{% endfor %}
+          </div>
+          <button type="button" class="kf-gps" data-geo hidden><i class="bi bi-crosshair" aria-hidden="true"></i><span data-geo-label>{% trans "Use my location" %}</span></button>
+          <input type="hidden" name="lat" value="{{ lat|default_if_none:'' }}" data-lat>
+          <input type="hidden" name="lng" value="{{ lng|default_if_none:'' }}" data-lng>
+          <div class="kf-places">
+            <label class="visually-hidden" for="kf-region">{% if country.code == "NG" %}{% trans "State" %}{% else %}{% trans "County" %}{% endif %}</label>
+            <select id="kf-region" name="region" class="form-select" data-region data-ph-ke="{% trans 'Choose county' %}" data-ph-ng="{% trans 'Choose state' %}">
+              <option value="">{% if country.code == "NG" %}{% trans "Choose state" %}{% else %}{% trans "Choose county" %}{% endif %}</option>
+              {% for r in region_options %}<option value="{{ r.id }}" {% if region and region.pk == r.id %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+            </select>
+            <label class="visually-hidden" for="kf-town">{% trans "Town or neighbourhood" %}</label>
+            <select id="kf-town" name="town" class="form-select" data-town {% if not region %}disabled{% endif %}>
+              <option value="">{% trans "Choose town or neighbourhood" %}</option>
+              {% for t in town_options %}<option value="{{ t.id }}" {% if town and town.pk == t.id %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+            </select>
+            <label class="visually-hidden" for="kf-q">{% trans "Or type a town" %}</label>
+            <input id="kf-q" type="search" name="q" value="{{ q }}" class="form-control" placeholder="{% trans 'Or type a town, e.g. Kitengela' %}" list="kf-towns" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="kf-filters">
+          <label class="kf-filter"><span>{% trans "Distance" %}</span>
+            <select name="radius" class="form-select form-select-sm" data-autosubmit>{% for r in radii %}<option value="{{ r }}" {% if r == radius %}selected{% endif %}>{% blocktrans %}{{ r }} km{% endblocktrans %}</option>{% endfor %}</select></label>
+          <div class="kf-chips" role="radiogroup" aria-label="{% trans 'Availability' %}">
+            <label><input type="radio" name="status" value="" {% if not status %}checked{% endif %} data-autosubmit>{% trans "Everyone" %}</label>
+            <label><input type="radio" name="status" value="available" {% if status == "available" %}checked{% endif %} data-autosubmit><span class="kf-dot kf-dot--available" aria-hidden="true"></span>{% trans "Available now" %}</label>
+          </div>
+          {% if skills %}<label class="kf-filter"><span>{% trans "Skill" %}</span>
+            <select name="skill" class="form-select form-select-sm" data-autosubmit><option value="">{% trans "Any skill" %}</option>{% for k in skills %}<option value="{{ k.pk }}" {% if skill and k.pk == skill.pk %}selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></label>{% endif %}
+          <label class="kf-filter"><span>{% trans "Sort by" %}</span>
+            <select name="sort" class="form-select form-select-sm" data-autosubmit>
+              <option value="nearest" {% if sort == "nearest" %}selected{% endif %}>{% trans "Nearest" %}</option>
+              <option value="rating" {% if sort == "rating" %}selected{% endif %}>{% trans "Highest rated" %}</option>
+              <option value="jobs" {% if sort == "jobs" %}selected{% endif %}>{% trans "Most jobs done" %}</option>
+            </select></label>
+          <button class="btn kf-go" type="submit">{% trans "Show technicians" %}</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  {% if searched %}
+  <section class="kf-results" aria-labelledby="kf-results-title">
+    <div class="container">
+      <div class="kf-results__head">
+        <h2 id="kf-results-title" class="kf-results__title">
+          {% if results %}{% blocktrans count n=results|length %}{{ n }} Kelhonic technician{% plural %}{{ n }} Kelhonic technicians{% endblocktrans %}{% if place_label %} {% blocktrans %}near {{ place_label }}{% endblocktrans %}{% endif %}
+          {% else %}{% trans "No technicians found" %}{% endif %}
+        </h2>
+        {% if results %}<p class="kf-results__sub">{% blocktrans count n=available_count %}{{ n }} available now{% plural %}{{ n }} available now{% endblocktrans %} · {% trans "Positions on the map are approximate." %}{% if town_page_url %} · <a href="{{ town_page_url }}">{% trans "About this area" %}</a>{% endif %}</p>{% endif %}
+        {% if results %}<div class="kf-tabs" role="tablist" aria-label="{% trans 'View' %}">
+          <button type="button" role="tab" aria-selected="true" data-view="list"><i class="bi bi-list-ul" aria-hidden="true"></i> {% trans "List" %}</button>
+          <button type="button" role="tab" aria-selected="false" data-view="map"><i class="bi bi-map" aria-hidden="true"></i> {% trans "Map" %}</button>
+        </div>{% endif %}
+      </div>
+
+      {% if results %}
+      <div class="kf-split" data-split data-view-current="list">
+        <ol class="kf-list" data-pane="list">{% for r in results %}{% include "network/_row.html" %}{% endfor %}</ol>
+        <div class="kf-mapwrap" data-pane="map">
+          <div id="kf-map" class="kf-map" role="region" aria-label="{% trans 'Map of nearby technicians' %}"
+               data-label-profile="{% trans 'View profile' %}" data-label-away="{% trans 'km away' %}"
+               data-label-available="{% trans 'Available' %}" data-label-busy="{% trans 'Busy' %}" data-label-offline="{% trans 'Offline' %}"
+               data-label-you="{% trans 'You are here' %}"></div>
+          <ul class="kf-legend">
+            <li><span class="kf-mk kf-mk--electrician"><i class="bi bi-lightning-charge-fill"></i></span>{% trans "Electrician" %}</li>
+            <li><span class="kf-mk kf-mk--plumber"><i class="bi bi-droplet-fill"></i></span>{% trans "Plumber" %}</li>
+            <li><span class="kf-dot kf-dot--available"></span>{% trans "Available" %}</li><li><span class="kf-dot kf-dot--busy"></span>{% trans "Busy" %}</li>
+          </ul>
+        </div>
+      </div>
+      {{ map_points|json_script:"kf-points" }}{{ center|json_script:"kf-center" }}
+      {% else %}
+      <div class="kf-none">
+        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+        <h3>{% if trade == "plumber" %}{% trans "No Kelhonic plumber covers this area yet" %}{% elif trade == "electrician" %}{% trans "No Kelhonic electrician covers this area yet" %}{% else %}{% trans "No Kelhonic technician covers this area yet" %}{% endif %}</h3>
+        <p>{% trans "We are growing our team across Kenya and Nigeria. Our office can still arrange a visit or advise you." %}</p>
+        <div class="kf-none__actions">
+          <a class="btn btn-copper" href="{% url 'enquiries:request' %}?type=residential">{% trans "Request a visit" %}</a>
+          {% if hq_whatsapp %}<a class="btn kf-btn-wa" href="{{ hq_whatsapp|whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> {% trans "WhatsApp our office" %}</a>{% endif %}
+          {% if hq_phone %}<a class="btn btn-outline-navy" href="{{ hq_phone|tel_link }}"><i class="bi bi-telephone" aria-hidden="true"></i> {% trans "Call our office" %}</a>{% endif %}
+        </div>
+        {% if radius < 300 %}<p class="kf-none__wider"><a href="?{% if trade %}trade={{ trade }}&amp;{% endif %}country={{ country.code }}{% if town %}&amp;town={{ town.pk }}{% elif region %}&amp;region={{ region.pk }}{% endif %}{% if lat %}&amp;lat={{ lat }}&amp;lng={{ lng }}{% endif %}&amp;radius={% if radius < 50 %}50{% elif radius < 100 %}100{% else %}300{% endif %}">{% trans "Search a wider area" %}</a></p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% else %}
+  <section class="kf-intro">
+    <div class="container">
+      <ol class="kf-steps">
+        <li><strong>{% trans "Choose" %}</strong>{% trans "Electrician or plumber, and where you are." %}</li>
+        <li><strong>{% trans "See who's free" %}</strong>{% trans "Verified Kelhonic staff near you, with live availability." %}</li>
+        <li><strong>{% trans "Call or WhatsApp" %}</strong>{% trans "Talk to the technician directly. No sign-up needed." %}</li>
+        <li><strong>{% trans "Pay Kelhonic, not cash" %}</strong>{% trans "You get an official payment link and receipt." %}</li>
+      </ol>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="kf-trust" aria-label="{% trans 'How Kelhonic protects you' %}">
+    <div class="container kf-trust__in">
+      <p><i class="bi bi-person-badge" aria-hidden="true"></i>{% trans "Every technician here is employed and verified by Kelhonic." %}</p>
+      <p><i class="bi bi-shield-check" aria-hidden="true"></i>{% trans "Never pay a technician in cash or to a personal number. Pay only through Kelhonic's official payment link." %}</p>
+      <p><i class="bi bi-qr-code-scan" aria-hidden="true"></i><a href="{% url 'network:verify' %}">{% trans "Check a receipt is genuine" %}</a> · <a href="{% url 'network:report_payment' %}">{% trans "Report a payment request" %}</a></p>
+    </div>
+  </section>
+  <datalist id="kf-towns"></datalist>
+  {{ places|json_script:"kf-places" }}
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script><script src="{% static 'js/kp-find.js' %}" defer></script>{% endblock %}

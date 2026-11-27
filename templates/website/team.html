@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "Our Team" %}{% endblock %}
+{% block meta_description %}{% blocktrans with name=site.company_name parent=site.parent_company %}Meet the founders and team behind {{ name }}, a subsidiary of {{ parent }}.{% endblocktrans %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="team" heading=_("Our team") lead=_("The founders and people behind Kelhonic Power & Plumbing Solutions.") crumbs=crumbs %}
+
+{% if founders or founding_company %}
+<section class="kp-section" aria-labelledby="founders-title">
+  <div class="container">
+    <h2 id="founders-title" class="kp-heading mb-5">{% trans "Founders" %}</h2>
+    {% if founders %}<div class="kp-team kp-team--founders">
+      {% for m in founders %}{% include "website/_team_card.html" with m=m %}{% endfor %}
+    </div>{% endif %}
+    {% if founding_company %}{% include "website/_company_card.html" with m=founding_company %}{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if members %}
+<section class="kp-section kp-section--light" aria-labelledby="team-title">
+  <div class="container">
+    <h2 id="team-title" class="kp-heading mb-5">{% trans "Our team" %}</h2>
+    <div class="kp-team kp-team--members">
+      {% for m in members %}{% include "website/_team_card.html" with m=m %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if not founders and not founding_company and not members %}
+<section class="kp-section">
+  <div class="container"><div class="kp-empty text-center py-5">
+    <i class="bi bi-people fs-1 text-secondary" aria-hidden="true"></i>
+    <h2 class="h4 mt-3">{% trans "Team profiles are on their way" %}</h2>
+    <p class="text-secondary mb-4">{% trans "We're preparing profiles of our founders and team. In the meantime, we're happy to talk." %}</p>
+    <a class="btn btn-copper" href="{% url 'website:contact' %}">{% trans "Contact us" %}</a>
+  </div></div>
+</section>
+{% endif %}
+
+{% include "partials/_cta.html" %}
+{% endblock %}

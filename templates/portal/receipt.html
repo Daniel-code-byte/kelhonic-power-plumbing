@@ -1,0 +1,60 @@
+{% extends "portal/base.html" %}{% load dash %}
+{% block title %}Receipt {{ p.reference }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 d-print-none">
+  <h1 class="h4 mb-0">Payment receipt</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-d-accent" href="{% url 'portal:receipt_pdf' token %}"><i class="bi bi-download me-1" aria-hidden="true"></i>Download PDF</a>
+    <button type="button" class="btn btn-d-ghost" data-print><i class="bi bi-printer me-1" aria-hidden="true"></i>Print</button>
+  </div>
+</div>
+<article class="p-card p-receipt">
+  <header class="p-receipt__head">
+    <div class="d-flex align-items-center gap-2">
+      {% load static %}<img src="{% if site.logo %}{{ site.logo.url }}{% else %}{% static 'images/logo.svg' %}{% endif %}" alt="{{ site.company_name }}" style="height:56px;width:auto">
+      <small class="d-none d-sm-block text-muted-d">A subsidiary of<br>{{ site.parent_company }}</small>
+    </div>
+    <div class="text-md-end small">
+      {{ site.primary_phone }}{% if site.secondary_phone %} · {{ site.secondary_phone }}{% endif %}<br>{{ site.primary_email }} · {{ site.support_email }}
+      {% if site.registration_number %}<br>Reg. {{ site.registration_number }}{% endif %}
+    </div>
+  </header>
+  <div class="p-receipt__stamp"><span class="d-badge d-badge--ok">PAID</span><h2>Receipt {{ p.reference }}</h2></div>
+  <div class="row g-4 p-receipt__body">
+    <div class="col-md-6">
+      <h3>Received from</h3>
+      <p class="mb-0"><strong>{{ p.receipt_name }}</strong>{% if p.payer_organisation %}<br>{{ p.payer_organisation }}{% elif p.client.organisation %}<br>{{ p.client.organisation }}{% endif %}
+        <br>{{ p.receipt_email }}{% if p.payer_phone %}<br>{{ p.payer_phone }}{% endif %}
+        {% if p.payer_tax_pin %}<br>KRA PIN / TIN: {{ p.payer_tax_pin }}{% endif %}
+        <br><span class="text-muted-d">Client ID {{ p.client.client_number }}</span></p>
+    </div>
+    <div class="col-md-6">
+      <h3>Payment</h3>
+      <dl class="p-receipt__dl">
+        <dt>Date</dt><dd>{{ p.payment_date|date:"j F Y" }}{% if p.paystack.paid_at %}, {{ p.paystack.paid_at|date:"H:i" }}{% endif %}</dd>
+        <dt>Method</dt><dd>{{ p.get_method_display }}{% if p.channel_detail %} — {{ p.channel_detail }}{% endif %}</dd>
+        {% if p.transaction_reference %}<dt>Reference</dt><dd>{{ p.transaction_reference }}</dd>{% endif %}
+        <dt>Invoice</dt><dd>{{ inv.number }} (issued {{ inv.issue_date|date:"j M Y" }})</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th>Invoice item</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td>{{ i.description }}</td><td class="text-end">{{ i.quantity|floatformat:2 }} {{ i.unit }}</td><td class="text-end">{{ i.unit_price|money:inv.currency }}</td><td class="text-end">{{ i.line_total|money:inv.currency }}</td></tr>{% endfor %}</tbody>
+    <tfoot>
+      <tr><td colspan="3" class="text-end">Invoice subtotal</td><td class="text-end">{{ inv.subtotal|money:inv.currency }}</td></tr>
+      {% if inv.discount %}<tr><td colspan="3" class="text-end">Discount</td><td class="text-end">− {{ inv.discount|money:inv.currency }}</td></tr>{% endif %}
+      <tr><td colspan="3" class="text-end">{{ inv.country.tax_label }} ({{ inv.tax_rate }}%)</td><td class="text-end">{{ inv.tax_amount|money:inv.currency }}</td></tr>
+      <tr><td colspan="3" class="text-end">Invoice total</td><td class="text-end">{{ inv.total|money:inv.currency }}</td></tr>
+      <tr><td colspan="3" class="text-end">Paid before this receipt</td><td class="text-end">{{ paid_before|money:inv.currency }}</td></tr>
+      <tr class="p-receipt__paid"><td colspan="3" class="text-end">Amount paid — this receipt</td><td class="text-end">{{ p.amount|money:p.currency }}</td></tr>
+      <tr><td colspan="3" class="text-end fw-semibold">Balance remaining</td><td class="text-end fw-semibold">{{ balance_after|money:inv.currency }}</td></tr>
+    </tfoot>
+  </table></div>
+  <footer class="p-receipt__foot">
+    <p class="mb-1"><strong>Amount in words:</strong> {{ words }}</p>
+    <p class="mb-0 small text-muted-d">This receipt was generated electronically{% if p.channel == "gateway" %} after Paystack confirmed the payment{% endif %} and is valid without a signature. Keep it for your records. Questions? {{ site.support_email }}.</p>
+    <p class="mb-0 mt-2 small"><i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i>Anyone can confirm this receipt is genuine at <a href="{% url 'network:verify' %}?ref={{ p.reference }}">{{ request.get_host }}{% url 'network:verify' %}</a> using receipt number <strong>{{ p.reference }}</strong>. Kelhonic never asks you to pay a technician directly.</p>
+  </footer>
+</article>
+{% endblock %}

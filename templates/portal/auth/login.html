@@ -1,0 +1,13 @@
+{% extends "portal/auth/base_auth.html" %}{% block title %}Sign in{% endblock %}{% block meta_description %}Sign in to the Kelhonic client portal to view quotations, track your projects and pay invoices online.{% endblock %}
+{% block auth %}
+<h1 class="h3">Client portal</h1>
+<p class="text-muted-d">View quotations, track your projects, and pay invoices online.</p>
+<form method="post" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+  <div class="mb-3">{% include "partials/_field.html" with field=form.username %}</div>
+  <div class="mb-2">{% include "partials/_field.html" with field=form.password %}</div>
+  <div class="text-end mb-4"><a class="small fw-semibold" href="{% url 'portal:password_reset' %}">Forgot password?</a></div>
+  <button class="btn btn-d-primary w-100 py-2" type="submit">Sign in</button>
+</form>
+<p class="small mt-4 mb-0 text-center">New client? <a class="fw-semibold" href="{% url 'portal:register' %}">Create an account</a></p>
+{% endblock %}

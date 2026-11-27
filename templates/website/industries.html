@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "Industries" %}{% endblock %}
+{% block meta_description %}{% trans "Electrical, power, energy, plumbing and drainage work for homes, businesses, industry, schools, health facilities, hotels, builders and government." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="industries" heading=_("Industries we serve") lead=_("Electrical and plumbing solutions shaped around how each sector uses its buildings.") crumbs=crumbs %}
+
+<section class="kp-section">
+  <div class="container">
+    {% for i in industries %}
+      <article class="kp-industry-row row g-4" id="{{ i.slug }}">
+        <div class="col-md-1"><div class="kp-industry-row__icon"><i class="bi bi-{{ i.icon }}" aria-hidden="true"></i></div></div>
+        <div class="col-md-6">
+          <h2 class="h3 mb-2">{{ i|tr:"name" }}</h2>
+          <p class="text-muted-kp mb-2">{{ i|tr:"summary" }}</p>
+          <p>{{ i|tr:"description" }}</p>
+          <a class="kp-link" href="{{ i.enquiry_url }}">{% with t=i|tr:"name" %}{% blocktrans with sector=t|lower %}Make a {{ sector }} enquiry{% endblocktrans %}{% endwith %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="col-md-5">
+          {% if i.typical_work_list %}
+            <h3 class="h5">{% trans "Typical work" %}</h3>
+            <ul class="kp-checklist">{% for w in i.typical_work_list %}<li><i class="bi bi-check2" aria-hidden="true"></i>{{ w }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="kp-empty"><i class="bi bi-buildings" aria-hidden="true"></i><h3>{% trans "Industry information is being updated" %}</h3><p>{% trans "Contact us to discuss your sector's requirements." %}</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% include "partials/_cta.html" %}
+{% endblock %}

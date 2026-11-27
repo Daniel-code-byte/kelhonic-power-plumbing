@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ e.reference }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ e.full_name }} {% badge e.status e.get_status_display %}</h1>
+    <p>{{ e.reference }} · {{ e.service.name }} · received {{ e.created_at|date:"j M Y, H:i" }}{% if e.source == "manual" %} · recorded by staff{% endif %}</p></div>
+  {% if can_manage %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-d-ghost" href="{% url 'dashboard:enquiries_edit' e.public_id %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</a>
+    {% include "dashboard/partials/_delete_btn.html" with obj=e %}
+    {% if client %}<a class="btn btn-d-ghost" href="{% url 'dashboard:clients_detail' client.public_id %}"><i class="bi bi-person me-1" aria-hidden="true"></i>Client {{ client.client_number }}</a>
+    {% else %}<form method="post" action="{% url 'dashboard:enquiries_to_client' e.public_id %}">{% csrf_token %}<button class="btn btn-d-ghost" type="submit"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Convert to client</button></form>{% endif %}
+    {% can "manage_quotations" as mq %}{% if mq %}<a class="btn btn-d-ghost" href="{% url 'dashboard:quotations_create' %}?enquiry={{ e.public_id }}"><i class="bi bi-file-earmark-plus me-1" aria-hidden="true"></i>Prepare quotation</a>{% endif %}
+    {% if not projects %}<form method="post" action="{% url 'dashboard:enquiries_to_project' e.public_id %}" data-confirm="This creates (or links) the client, creates a project in Planning, and marks the enquiry as Won." data-confirm-title="Convert to project?" data-confirm-button="Create project">{% csrf_token %}<button class="btn btn-d-accent" type="submit"><i class="bi bi-kanban me-1" aria-hidden="true"></i>Convert to project</button></form>{% endif %}
+  </div>
+  {% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="d-panel mb-4">
+      <div class="d-panel__head"><h2>Request</h2></div>
+      <div class="d-panel__body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4">Contact</dt><dd class="col-sm-8">{{ e.full_name }}{% if e.organisation %}, {{ e.organisation }}{% endif %}<br><a href="mailto:{{ e.email }}">{{ e.email }}</a> · <a href="tel:{{ e.phone }}">{{ e.phone }}</a><br>Prefers: {{ e.get_preferred_contact_method_display }}</dd>
+          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ e.project_location }}, {{ e.city }}, {{ e.county_state }}, {{ e.get_country_display }}</dd>
+          <dt class="col-sm-4">Project type</dt><dd class="col-sm-8">{{ e.get_project_type_display }}</dd>
+          <dt class="col-sm-4">Service</dt><dd class="col-sm-8">{{ e.service.name }}</dd>
+          <dt class="col-sm-4">Budget</dt><dd class="col-sm-8">{% if e.estimated_budget %}{{ e.budget_currency }} {{ e.estimated_budget|floatformat:2 }}{% else %}Not given{% endif %}</dd>
+          <dt class="col-sm-4">Preferred start</dt><dd class="col-sm-8">{{ e.preferred_start_date|date:"j M Y"|default:"Not given" }}</dd>
+          <dt class="col-sm-4">Attachment</dt><dd class="col-sm-8">{% if e.attachment %}<a href="{% url 'dashboard:enquiries_attachment' e.public_id %}"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ e.attachment_original_name|default:"Download" }}</a>{% else %}<span class="text-muted-d">No file attached</span>{% endif %}</dd>
+        </dl>
+        <hr><h3 class="fs-6">Description</h3><p class="mb-0" style="white-space:pre-line">{{ e.description }}</p>
+      </div>
+    </section>
+    <section class="d-panel">
+      <div class="d-panel__head"><h2>Internal notes</h2><small>Never visible to the client</small></div>
+      {% if can_manage %}
+      <form method="post" class="d-panel__body border-bottom">{% csrf_token %}{% include "partials/_field.html" with field=note_form.body %}<button class="btn btn-d-primary btn-sm mt-2" name="add_note" type="submit">Add note</button></form>
+      {% endif %}
+      <ul class="d-feed">
+        {% for n in notes %}<li><span class="d-feed__icon"><i class="bi bi-sticky" aria-hidden="true"></i></span><div><strong>{{ n.author.get_full_name|default:"System" }}</strong><span class="d-cell-sub" style="white-space:pre-line">{{ n.body }}</span></div><time>{{ n.created_at|date:"j M, H:i" }}</time></li>
+        {% empty %}<li class="d-block text-muted-d">No notes yet.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    {% if can_manage %}
+    <form method="post" class="d-panel mb-4">{% csrf_token %}
+      <div class="d-panel__head"><h2>Workflow</h2></div>
+      <div class="d-panel__body">
+        <div class="mb-3">{% include "partials/_field.html" with field=wf_form.status %}</div>
+        <div class="mb-3">{% include "partials/_field.html" with field=wf_form.assigned_to %}</div>
+        <div class="mb-3">{% include "partials/_field.html" with field=wf_form.follow_up_date %}</div>
+        <button class="btn btn-d-primary w-100" name="save_workflow" type="submit">Save</button>
+      </div>
+    </form>
+    {% else %}
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Workflow</h2></div><div class="d-panel__body small">Assigned to {{ e.assigned_to.get_full_name|default:"nobody" }}. Follow-up {{ e.follow_up_date|date:"j M Y"|default:"not set" }}.</div></section>
+    {% endif %}
+    {% if quotations or projects %}
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Linked records</h2></div><ul class="list-unstyled d-panel__body mb-0 small">
+      {% for q in quotations %}<li class="mb-2"><a href="{% url 'dashboard:quotations_detail' q.public_id %}">{{ q.number }}</a> {% badge q.status q.get_status_display %}</li>{% endfor %}
+      {% for p in projects %}<li class="mb-2"><a href="{% url 'dashboard:projects_detail' p.public_id %}">{{ p.reference }}</a> {% badge p.status p.get_status_display %}</li>{% endfor %}
+    </ul></section>
+    {% endif %}
+    {% if can_manage %}<form method="post" action="{% url 'dashboard:enquiries_archive' e.public_id %}" data-confirm="The enquiry is hidden from lists but kept for records." data-confirm-button="Archive">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">Archive enquiry</button></form>{% endif %}
+    <p class="small text-muted-d mt-3">Consent recorded {{ e.consent_at|date:"j M Y, H:i"|default:"—" }}{% if e.ip_address %} from {{ e.ip_address }}{% endif %}.</p>
+  </div>
+</div>
+{% endblock %}

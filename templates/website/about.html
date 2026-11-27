@@ -1,0 +1,93 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "About Us" %}{% endblock %}
+{% block meta_description %}{% blocktrans with name=site.company_name parent=site.parent_company %}About {{ name }}, a subsidiary of {{ parent }} providing electrical, power, plumbing and drainage services.{% endblocktrans %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="about" heading=_("About Kelhonic Power & Plumbing") lead=site|tr:"motto" crumbs=crumbs image=site.about_image %}
+
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7 kp-prose">
+        <h2 class="kp-heading">{% trans "Company overview" %}</h2>
+        {{ site|tr:"about_overview"|linebreaks }}
+        <h2 class="kp-heading">{% trans "Background and ownership" %}</h2>
+        {{ site|tr:"about_background"|linebreaks }}
+        <p>{% blocktrans with name=site.company_name parent=site.parent_company %}<strong>{{ name }}</strong> operates under <strong>{{ parent }}</strong>{% endblocktrans %}{% if site.parent_company_url %} (<a href="{{ site.parent_company_url }}" target="_blank" rel="noopener">{% trans "visit the parent company" %}</a>){% endif %}.</p>
+      </div>
+      <div class="col-lg-5">
+        <aside class="kp-aside">
+          <h3>{% trans "Our service lines" %}</h3>
+          <p>{% trans "Four focused disciplines, delivered by one team." %}</p>
+          <ul class="kp-aside__links">
+            {% for s in nav_services %}<li><a href="{% url 'services:detail' s.slug %}"><span><i class="bi bi-{{ s.icon }} me-2" aria-hidden="true"></i>{{ s|tr:"name" }}</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>{% endfor %}
+          </ul>
+          <a class="btn btn-copper w-100 mt-4" href="{% url 'enquiries:request' %}">{% trans "Request a Quote" %}</a>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kp-section kp-section--light" aria-label="{% trans 'Mission and vision' %}">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-md-6"><div class="kp-statement"><h2>{% trans "Our mission" %}</h2><p>{{ site|tr:"mission" }}</p></div></div>
+      <div class="col-md-6"><div class="kp-statement"><h2>{% trans "Our vision" %}</h2><p>{{ site|tr:"vision" }}</p></div></div>
+    </div>
+  </div>
+</section>
+
+{% if core_values %}
+<section class="kp-section" aria-labelledby="values-title">
+  <div class="container">
+    <h2 id="values-title" class="kp-heading mb-5">{% trans "Core values" %}</h2>
+    <div class="kp-values">
+      {% for v in core_values %}
+        <div class="kp-value"><i class="bi bi-{{ v.icon }}" aria-hidden="true"></i><h3>{{ v|tr:"title" }}</h3><p>{{ v|tr:"description" }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="kp-section kp-section--navy" aria-label="{% trans 'How we work' %}">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4"><h2 class="kp-heading">{% trans "Business approach" %}</h2><p>{{ site|tr:"business_approach" }}</p></div>
+      <div class="col-lg-4"><h2 class="kp-heading">{% trans "Quality assurance" %}</h2><p>{{ site|tr:"quality_assurance" }}</p></div>
+      <div class="col-lg-4"><h2 class="kp-heading">{% trans "Health and safety" %}</h2><p>{{ site|tr:"health_safety" }}</p></div>
+    </div>
+  </div>
+</section>
+
+{% if offices %}
+<section class="kp-section" aria-labelledby="office-title">
+  <div class="container">
+    <h2 id="office-title" class="kp-heading mb-2">{% trans "Our offices" %}</h2>
+    <p class="text-muted-kp mb-5">{% trans "Headquartered in Nairobi, with a branch in Maralal serving Samburu and the north." %}</p>
+    <div class="kp-offices">
+      {% for o in offices %}{% include "partials/_office_card.html" with o=o with_map=True %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/_accreditations.html" with light=True %}
+
+{% if founders or founding_company %}
+<section class="kp-section kp-section--light" aria-labelledby="founders-title">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
+      <div><h2 id="founders-title" class="kp-heading mb-2">{% trans "The people behind Kelhonic" %}</h2><p class="mb-0 text-secondary">{% blocktrans with name=site.company_name %}Meet the founders who started {{ name }}.{% endblocktrans %}</p></div>
+      <a class="btn btn-outline-navy" href="{% url 'website:team' %}">{% trans "Meet the full team" %}</a>
+    </div>
+    <div class="kp-team kp-team--founders">
+      {% for m in founders %}{% include "website/_team_card.html" with m=m compact=True %}{% endfor %}
+    </div>
+    {% if founding_company %}{% include "website/_company_card.html" with m=founding_company compact=True %}{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/_cta.html" %}
+{% endblock %}

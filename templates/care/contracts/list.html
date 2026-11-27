@@ -1,0 +1,11 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Contract</th><th>Client</th><th class="text-end">Sites</th><th class="text-end">Per period</th><th>Billing</th><th>Runs</th><th>Status</th>{% endblock %}
+{% block row %}
+<td><a class="fw-semibold" href="{% url 'contracts:detail' obj.public_id %}">{{ obj.name }}</a><span class="d-cell-sub">{{ obj.reference }}</span></td>
+<td>{{ obj.client.organisation|default:obj.client.name }}</td>
+<td class="text-end">{{ obj.sites.all|length }}</td>
+<td class="text-end num">{{ obj.amount_per_period|money:obj.currency }}</td>
+<td>{{ obj.get_billing_display }}{% if obj.next_bill_on and obj.status == "active" %}<span class="d-cell-sub">next {{ obj.next_bill_on|date:"j M Y" }}</span>{% endif %}</td>
+<td class="text-nowrap small">{{ obj.start_date|date:"j M Y" }} – {{ obj.end_date|date:"j M Y" }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+{% endblock %}

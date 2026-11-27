@@ -1,0 +1,17 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p style="font-size:17px;font-weight:bold;margin-top:0;">New quote request: {{ enquiry.reference }}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;">
+  <tr><td style="padding:8px 12px;background:#F5F7FA;width:38%;">Name</td><td style="padding:8px 12px;">{{ enquiry.full_name }}{% if enquiry.organisation %} — {{ enquiry.organisation }}{% endif %}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Email</td><td style="padding:8px 12px;">{{ enquiry.email }}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Phone</td><td style="padding:8px 12px;">{{ enquiry.phone }}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Preferred contact</td><td style="padding:8px 12px;">{{ enquiry.get_preferred_contact_method_display }}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Service</td><td style="padding:8px 12px;">{{ enquiry.service.name }}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Project type</td><td style="padding:8px 12px;">{{ enquiry.get_project_type_display }}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Location</td><td style="padding:8px 12px;">{{ enquiry.project_location }}, {{ enquiry.city }}, {{ enquiry.county_state }}, {{ enquiry.get_country_display }}</td></tr>
+  {% if enquiry.estimated_budget %}<tr><td style="padding:8px 12px;background:#F5F7FA;">Estimated budget</td><td style="padding:8px 12px;">{{ enquiry.budget_currency }} {{ enquiry.estimated_budget }}</td></tr>{% endif %}
+  {% if enquiry.preferred_start_date %}<tr><td style="padding:8px 12px;background:#F5F7FA;">Preferred start</td><td style="padding:8px 12px;">{{ enquiry.preferred_start_date|date:"j M Y" }}</td></tr>{% endif %}
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Attachment</td><td style="padding:8px 12px;">{% if enquiry.attachment %}Yes — view in the dashboard{% else %}None{% endif %}</td></tr>
+</table>
+<p style="margin-top:18px;"><strong>Description</strong><br>{{ enquiry.description|linebreaksbr }}</p>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ inv.number }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ inv.number }} {% badge inv.status inv.get_status_display %}</h1><p>{{ inv.client }} · due {{ inv.due_date|date:"j M Y" }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+{% include "dashboard/partials/_delete_btn.html" with obj=inv %}
+    <a class="btn btn-d-ghost" href="{% url 'dashboard:invoices_pdf' inv.public_id %}?view=1" target="_blank" rel="noopener"><i class="bi bi-printer me-1" aria-hidden="true"></i>View / print PDF</a>
+    <a class="btn btn-d-ghost" href="{% url 'dashboard:invoices_pdf' inv.public_id %}"><i class="bi bi-download me-1" aria-hidden="true"></i>Download</a>
+    {% if can_manage %}
+      {% if inv.status == "draft" %}
+        <a class="btn btn-d-ghost" href="{% url 'dashboard:invoices_edit' inv.public_id %}">Edit draft</a>
+        <form method="post" action="{% url 'dashboard:invoices_action' inv.public_id 'issue' %}" data-confirm="The invoice will be locked, and emailed to {{ inv.client.email }} with the PDF and a secure online payment link." data-confirm-title="Issue invoice?" data-confirm-button="Issue and email">{% csrf_token %}<button class="btn btn-d-accent" type="submit">Issue &amp; email</button></form>
+      {% elif inv.status != "cancelled" %}
+        <form method="post" action="{% url 'dashboard:invoices_action' inv.public_id 'resend' %}">{% csrf_token %}<button class="btn btn-d-ghost" type="submit"><i class="bi bi-envelope me-1" aria-hidden="true"></i>Re-send</button></form>
+      {% endif %}
+      {% if inv.status != "cancelled" and not payments %}
+        <form method="post" action="{% url 'dashboard:invoices_action' inv.public_id 'cancel' %}" data-confirm="Cancelled invoices are kept for the record but no longer count as owed." data-confirm-title="Cancel invoice?" data-confirm-button="Cancel invoice" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Cancel</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="d-panel mb-4">
+      <div class="table-responsive"><table class="table">
+        <thead><tr><th>#</th><th>Description</th><th class="text-end">Qty</th><th>Unit</th><th class="text-end">Unit price</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>{% for i in items %}<tr><td>{{ forloop.counter }}</td><td>{{ i.description }}</td><td class="num text-end">{{ i.quantity|floatformat:2 }}</td><td>{{ i.unit }}</td><td class="num text-end">{{ i.unit_price|money:inv.currency }}</td><td class="num text-end">{{ i.line_total|money:inv.currency }}</td></tr>{% endfor %}</tbody>
+        <tfoot class="small">
+          <tr><td colspan="5" class="text-end">Subtotal</td><td class="num text-end">{{ inv.subtotal|money:inv.currency }}</td></tr>
+          {% if inv.discount %}<tr><td colspan="5" class="text-end">Discount</td><td class="num text-end">− {{ inv.discount|money:inv.currency }}</td></tr>{% endif %}
+          <tr><td colspan="5" class="text-end">{{ inv.country.tax_label }} ({{ inv.tax_rate }}%)</td><td class="num text-end">{{ inv.tax_amount|money:inv.currency }}</td></tr>
+          <tr><td colspan="5" class="text-end fw-semibold">Total</td><td class="num text-end fw-semibold">{{ inv.total|money:inv.currency }}</td></tr>
+          <tr><td colspan="5" class="text-end">Paid</td><td class="num text-end">{{ inv.amount_paid|money:inv.currency }}</td></tr>
+          <tr><td colspan="5" class="text-end fw-semibold">Balance due</td><td class="num text-end fw-semibold fs-6">{{ inv.outstanding|money:inv.currency }}</td></tr>
+        </tfoot>
+      </table></div>
+    </section>
+    {% with etims=inv.etims_sale %}{% if etims %}<section class="mb-4">{% include "etims/_invoice_block.html" with etims=etims credits=inv.etims_credits %}</section>{% endif %}{% endwith %}
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Payment history</h2></div>
+      {% if payments %}<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Reference</th><th class="text-end">Amount</th><th>Recorded by</th><th></th></tr></thead><tbody>
+        {% for p in payments %}<tr><td>{{ p.reference }}</td><td class="num">{{ p.payment_date|date:"j M Y" }}</td><td>{{ p.get_method_display }}</td><td>{{ p.transaction_reference|default:"—" }}</td><td class="num text-end">{{ p.amount|money:p.currency }}</td><td>{{ p.recorded_by.get_full_name|default:"Online (Paystack)" }}</td><td class="text-end text-nowrap"><a class="btn btn-sm btn-d-ghost" href="{% url 'dashboard:payments_receipt' p.public_id %}">Receipt</a>{% if can_refund %} <a class="btn btn-sm btn-d-ghost" href="{% url 'money:refund_new' p.public_id %}">Refund</a>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<p class="d-panel__body text-muted-d mb-0">No payments recorded yet.</p>{% endif %}
+      {% if refunds %}<div class="d-panel__body border-top"><h3 class="h6">Refunds</h3>
+        {% for r in refunds %}<p class="mb-1"><a href="{% url 'money:refund' r.public_id %}">{{ r.reference }}</a> · {{ r.amount|money:r.currency }} · {% badge r.status r.get_status_display %} <span class="text-muted-d small">{{ r.created_at|date:"j M Y" }}</span></p>{% endfor %}</div>{% endif %}
+    </section>
+    {% if paystack %}<section class="d-panel"><div class="d-panel__head"><h2>Online payment attempts (Paystack)</h2></div><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Reference</th><th>Started</th><th class="text-end">Amount</th><th>Status</th><th>Gateway response</th></tr></thead><tbody>
+      {% for t in paystack %}<tr><td class="small">{{ t.reference }}</td><td class="num">{{ t.created_at|date:"j M, H:i" }}</td><td class="num text-end">{{ t.currency }} {{ t.amount|floatformat:2 }}</td><td>{% badge t.status t.get_status_display %}</td><td class="small">{{ t.gateway_response|default:"—" }}{% if t.channel %} ({{ t.channel }}){% endif %}</td></tr>{% endfor %}
+    </tbody></table></div></section>{% endif %}
+  </div>
+  <div class="col-lg-4">
+    {% if can_pay %}
+    <form method="post" action="{% url 'dashboard:payments_record' inv.public_id %}" class="d-panel mb-4" novalidate data-submit-once>{% csrf_token %}
+      <div class="d-panel__head"><h2>Record a payment</h2></div>
+      <div class="d-panel__body">
+        <p class="small text-muted-d">Record payments received outside the website (bank, M-Pesa, cash). Online Paystack payments are recorded automatically.</p>
+        <div class="row g-2">
+          <div class="col-7">{% include "partials/_field.html" with field=pay_form.amount %}</div>
+          <div class="col-5">{% include "partials/_field.html" with field=pay_form.payment_date %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=pay_form.method %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=pay_form.transaction_reference %}</div>
+          <div class="col-12">{% include "partials/_field.html" with field=pay_form.notes %}</div>
+        </div>
+        <button class="btn btn-d-primary w-100 mt-3" type="submit">Record payment ({{ inv.currency.code }})</button>
+      </div>
+    </form>
+    {% endif %}
+    <section class="d-panel"><div class="d-panel__head"><h2>Details</h2></div>
+      <dl class="d-panel__body small mb-0">
+        <dt>Client</dt><dd><a href="{% url 'dashboard:clients_detail' inv.client.public_id %}">{{ inv.client }}</a><br>{{ inv.client.email }}</dd>
+        <dt>Issued / due</dt><dd>{{ inv.issue_date|date:"j M Y" }} → {{ inv.due_date|date:"j M Y" }}</dd>
+        {% if inv.quotation %}<dt>Quotation</dt><dd><a href="{% url 'dashboard:quotations_detail' inv.quotation.public_id %}">{{ inv.quotation.number }}</a></dd>{% endif %}
+        {% if inv.project %}<dt>Project</dt><dd><a href="{% url 'dashboard:projects_detail' inv.project.public_id %}">{{ inv.project.reference }}</a></dd>{% endif %}
+        {% if inv.issued_at %}<dt>Issued at</dt><dd>{{ inv.issued_at|date:"j M Y, H:i" }}</dd>{% endif %}
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>Photos: {{ p.title }}</h1><p>Upload, preview and delete project photos. Only photos marked public appear in the website portfolio{% if not p.is_public %} — and this project is not yet approved for the website{% endif %}.</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-8"><section class="d-panel"><div class="d-panel__body">
+    {% if images %}<div class="d-photos">{% for i in images %}<figure>
+      <a href="{{ i.image.url }}" target="_blank" rel="noopener"><img src="{{ i.image.url }}" alt="{{ i.caption }}" loading="lazy"></a>
+      <figcaption>{{ i.get_kind_display }}{% if i.caption %} · {{ i.caption|truncatechars:30 }}{% endif %}</figcaption>
+      <div class="d-flex gap-1 mt-1">
+        <form method="post">{% csrf_token %}<input type="hidden" name="toggle" value="{{ i.pk }}"><button class="btn btn-sm {% if i.is_public %}btn-success{% else %}btn-d-ghost{% endif %}" type="submit">{% if i.is_public %}Public{% else %}Make public{% endif %}</button></form>
+        <form method="post" data-confirm="Delete this photo permanently?" data-confirm-button="Delete" data-confirm-danger="1">{% csrf_token %}<input type="hidden" name="delete" value="{{ i.pk }}"><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete photo"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+      </div></figure>{% endfor %}</div>
+    {% else %}<div class="d-empty"><i class="bi bi-images" aria-hidden="true"></i><h3>No photos yet</h3><p>Upload progress and completion photos.</p></div>{% endif %}
+  </div></section></div>
+  <div class="col-lg-4"><form method="post" enctype="multipart/form-data" class="d-panel" novalidate data-submit-once>{% csrf_token %}
+    <div class="d-panel__head"><h2>Upload photo</h2></div>
+    <div class="d-panel__body">{% for f in form.visible_fields %}<div class="mb-3">{% include "partials/_field.html" with field=f %}</div>{% endfor %}<p class="small text-muted-d">JPG, PNG or WEBP, max 5 MB.</p><button class="btn btn-d-primary w-100" type="submit">Upload</button></div>
+  </form></div>
+</div>
+{% endblock %}

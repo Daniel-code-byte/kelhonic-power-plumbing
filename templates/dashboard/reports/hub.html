@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>Reports</h1><p>Business reports built from live records. Filter by date, country and department, then export to CSV, Excel or PDF.</p></div>
+  {% if can_finance %}<a class="btn btn-d-accent" href="{% url 'dashboard:reports_financial' %}"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Financial summary (PDF)</a>{% endif %}</div>
+<div class="d-report-grid">
+  {% for key, title in available %}
+    <a class="d-report-card" href="{% url 'dashboard:reports_view' key %}"><i class="bi bi-{% if key in 'invoices payments outstanding expenses sales' %}cash-stack{% elif key == 'projects' %}kanban{% elif key == 'employees' %}person-badge{% elif key in 'countries services' %}globe2{% else %}table{% endif %}" aria-hidden="true"></i><span>{{ title }}</span></a>
+  {% empty %}<div class="d-empty"><p>Your role doesn't include any reports.</p></div>{% endfor %}
+</div>
+{% endblock %}

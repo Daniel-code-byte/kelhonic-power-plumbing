@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Website content{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>Website content</h1><p>Edit what visitors see on the public website. Changes go live immediately — no code changes needed.</p></div>
+  <a class="btn btn-d-ghost" href="{% url 'website:home' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>View website</a></div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Pages & company details</h2></div>
+      <ul class="d-linklist">{% for key, title in sections %}<li><a href="{% url 'dashboard:content_site' key %}">{{ title }}<i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{% endfor %}</ul></section>
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Country contact details & tax</h2></div>
+      <ul class="d-linklist">{% for c in countries %}<li><a href="{% url 'dashboard:content_country' c.code %}">{{ c.name }}<span class="text-muted-d small ms-2">{{ c.tax_label }} {{ c.default_tax_rate }}%{% if not c.office_established %} · office not yet public{% endif %}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{% endfor %}</ul></section>
+    <section class="d-panel"><div class="d-panel__head"><h2>Legal pages</h2></div>
+      <ul class="d-linklist">{% for l in legal %}<li><a href="{% url 'dashboard:content_legal' l.kind %}">{{ l.title }}<span class="text-muted-d small ms-2">updated {{ l.updated_at|date:"j M Y" }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{% endfor %}</ul></section>
+  </div>
+  <div class="col-lg-6">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Service lines</h2><small>Descriptions, photos and offerings</small></div>
+      <ul class="d-linklist">{% for s in services %}<li><a href="{% url 'dashboard:content_service' s.pk %}"><span><i class="bi bi-{{ s.icon }} me-2" aria-hidden="true"></i>{{ s.name }}</span>{% if not s.image %}<span class="d-badge d-badge--warn ms-2">No photo</span>{% endif %}<i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{% endfor %}</ul></section>
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Collections</h2></div>
+      <ul class="d-linklist">
+        <li><a href="{% url 'dashboard:content_collection' 'industries' %}">Industries <span class="text-muted-d small ms-2">{{ counts.industries }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'faqs' %}">FAQs <span class="text-muted-d small ms-2">{{ counts.faqs }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'testimonials' %}">Testimonials <span class="text-muted-d small ms-2">{{ counts.testimonials }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        {% if user.is_superuser %}<li><a href="{% url 'admin:website_teammember_changelist' %}">Our team in Django admin <span class="text-muted-d small ms-2">photos, bios, phones</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{% endif %}
+        <li><a href="{% url 'dashboard:content_collection' 'team' %}">Our team (founders &amp; staff profiles) <span class="text-muted-d small ms-2">{{ counts.team }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'posts' %}">Tips &amp; articles (blog) <span class="text-muted-d small ms-2">{{ counts.posts }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'stats' %}">Homepage numbers (animated counters) <span class="text-muted-d small ms-2">{{ counts.stats }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'logos' %}">Client logos ("Trusted by") <span class="text-muted-d small ms-2">{{ counts.logos }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'accreditations' %}">Licences &amp; accreditations <span class="text-muted-d small ms-2">{{ counts.accreditations }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'offices' %}">Offices &amp; branches <span class="text-muted-d small ms-2">{{ counts.offices }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'heroes' %}">Page hero pictures <span class="text-muted-d small ms-2">{{ counts.heroes }} of 12 uploaded</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_collection' 'values' %}">Core values <span class="text-muted-d small ms-2">{{ counts.values }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:projects' %}">Project portfolio <span class="text-muted-d small ms-2">{{ counts.public_projects }} public</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:careers' %}">Careers & vacancies<i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_assistant' %}">Chat assistant questions <span class="text-muted-d small ms-2">what visitors ask</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+        <li><a href="{% url 'dashboard:content_messages' %}">Contact messages {% if counts.unread_messages %}<span class="d-badge d-badge--warn ms-2">{{ counts.unread_messages }} unread</span>{% endif %}<i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+      </ul></section>
+  </div>
+</div>
+{% endblock %}

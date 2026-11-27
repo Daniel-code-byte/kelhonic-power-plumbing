@@ -1,0 +1,7 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Hello {{ name }},</p>
+<p>Thank you for creating a Kelhonic client portal account. Please confirm your email address to activate it.</p>
+<p style="margin:24px 0;"><a href="{{ site_url }}{{ link }}" style="background:#102B50;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold;display:inline-block;">Confirm my email</a></p>
+<p style="color:#586577;font-size:13px;">The link is valid for 3 days. If you didn't create an account, you can ignore this email.</p>
+{% endblock %}

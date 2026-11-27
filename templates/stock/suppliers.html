@@ -1,0 +1,7 @@
+{% extends "dashboard/generic/list.html" %}
+{% block thead %}<th>Supplier</th><th>Contact</th><th>Phone</th><th>Email</th><th>KRA PIN / TIN</th>{% endblock %}
+{% block row %}
+<td>{% if create_url %}<a class="fw-semibold" href="{% url 'stock:supplier_edit' obj.pk %}">{{ obj.name }}</a>{% else %}<span class="fw-semibold">{{ obj.name }}</span>{% endif %}{% if not obj.is_active %} <span class="d-badge d-badge--neutral">Inactive</span>{% endif %}</td>
+<td>{{ obj.contact_person|default:"—" }}</td><td>{% if obj.phone %}<a href="tel:{{ obj.phone }}">{{ obj.phone }}</a>{% else %}—{% endif %}</td>
+<td>{% if obj.email %}<a href="mailto:{{ obj.email }}">{{ obj.email }}</a>{% else %}—{% endif %}</td><td>{{ obj.kra_pin|default:"—" }}</td>
+{% endblock %}

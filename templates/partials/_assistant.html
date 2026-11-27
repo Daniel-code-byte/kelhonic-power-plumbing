@@ -1,0 +1,35 @@
+{% load i18n static %}{% comment %}
+  Website chat assistant. Sits just above the WhatsApp button (or in its place
+  when WhatsApp isn't set). Answers come from apps/chatbot/engine.py.
+{% endcomment %}
+<div class="kp-bot{% if site.whatsapp_number %} kp-bot--stacked{% endif %}" data-bot
+     data-endpoint="{% url 'chatbot:message' %}" data-lang="{% if LANGUAGE_CODE == 'sw' %}sw{% else %}en{% endif %}"
+     data-demo="{% get_static_prefix %}assistant-demo.json">
+  <section class="kp-bot__panel" id="kp-bot-panel" role="dialog" aria-labelledby="kp-bot-title" hidden>
+    <header class="kp-bot__head">
+      <span class="kp-bot__avatar" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+      <div class="kp-bot__who">
+        <strong id="kp-bot-title">{% trans "Kelhonic Assistant" %}</strong>
+        <small><span class="kp-bot__dot" aria-hidden="true"></span>{% trans "Automated help, any time" %}</small>
+      </div>
+      <button type="button" class="kp-bot__icon" data-bot-restart title="{% trans 'Start over' %}" aria-label="{% trans 'Start over' %}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+      <button type="button" class="kp-bot__icon" data-bot-close title="{% trans 'Close' %}" aria-label="{% trans 'Close' %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="kp-bot__log" data-bot-log role="log" aria-live="polite" aria-label="{% trans 'Conversation' %}"></div>
+    <div class="kp-bot__chips" data-bot-chips></div>
+    <form class="kp-bot__form" data-bot-form>
+      {% csrf_token %}
+      <label class="visually-hidden" for="kp-bot-input">{% trans "Type your message" %}</label>
+      <textarea id="kp-bot-input" rows="1" maxlength="1000" autocomplete="off" enterkeyhint="send"
+                placeholder="{% trans 'Type your question…' %}" data-default-placeholder="{% trans 'Type your question…' %}"></textarea>
+      <button type="submit" class="kp-bot__send" aria-label="{% trans 'Send' %}"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+    </form>
+    <p class="kp-bot__note">{% trans "Automated assistant. Never share card numbers, PINs or passwords in chat." %}</p>
+  </section>
+  <button type="button" class="kp-bot-float" data-bot-toggle aria-controls="kp-bot-panel" aria-expanded="false"
+          aria-label="{% trans 'Open the chat assistant' %}">
+    <i class="bi bi-chat-dots-fill kp-bot-float__open" aria-hidden="true"></i>
+    <i class="bi bi-x-lg kp-bot-float__close" aria-hidden="true"></i>
+    <span class="kp-bot-float__tip" aria-hidden="true">{% trans "Ask us" %}</span>
+  </button>
+</div>

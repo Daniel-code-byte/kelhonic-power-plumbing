@@ -1,0 +1,10 @@
+{% extends "dashboard/auth/base_auth.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<h2>You don't have access to this page</h2>
+<p class="text-muted-d">Your role doesn't include permission for this area. If you need access, ask a Super Admin to review your role.</p>
+<div class="d-flex flex-wrap gap-2 mt-4">
+  {% if user.is_authenticated %}<a class="btn btn-d-primary" href="{% url 'dashboard:overview' %}">Go to the dashboard</a>{% endif %}
+  <a class="btn btn-d-ghost" href="{% url 'website:home' %}">Public website</a>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}{% load i18n %}
+{% block title %}{% trans "Your data: see, correct or delete it" %}{% endblock %}
+{% block meta_description %}{% trans "Ask Kelhonic for a copy of your personal data, or to correct or delete it. We confirm your email, then reply within the legal deadline." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="legal" heading=_("Your data") lead=_("See, correct or delete the personal data we hold about you.") crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="kp-form-panel">
+          <form method="post" novalidate data-submit-once>{% csrf_token %}{% include "partials/_honeypot.html" %}
+            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+            <fieldset class="mb-4">
+              <legend class="form-label">{{ form.kind.label }}<span class="req" aria-hidden="true">*</span></legend>
+              {% for radio in form.kind %}<div class="form-check mb-1">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>{% endfor %}
+              {% for e in form.kind.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            </fieldset>
+            <div class="row g-3">
+              <div class="col-12">{% include "partials/_field.html" with field=form.full_name %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.email %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.details %}</div>
+            </div>
+            <button type="submit" class="btn btn-navy mt-4" data-loading><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label">{% trans "Send request" %}</span></button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <h2 class="h5">{% trans "What happens next" %}</h2>
+        <ol class="kp-steps-plain">
+          <li>{% trans "We email you a link. Open it to confirm the request is yours. This stops anyone asking about someone else's data." %}</li>
+          <li>{% blocktrans with a=days.access d=days.deletion %}We reply within {{ a }} days for a copy of your data and within {{ d }} days for corrections, deletion or objections.{% endblocktrans %}</li>
+          <li>{% trans "There's no charge." %}</li>
+        </ol>
+        <p class="small text-muted-kp">{% trans "We can't delete invoices, receipts or quotations, because tax law requires us to keep them. We'll tell you exactly what we kept and why." %}</p>
+        <p class="small text-muted-kp">{% trans "Not happy with our answer? You can complain to the Office of the Data Protection Commissioner (Kenya) or the Nigeria Data Protection Commission." %}</p>
+        <p class="small"><a href="{% url 'website:privacy' %}">{% trans "Read our privacy policy" %}</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

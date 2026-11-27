@@ -1,0 +1,8 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ dr.full_name }},</p>
+<p>Your data request {{ dr.reference }} ({{ dr.get_kind_display|lower }}) is now {{ dr.get_status_display|lower }}.</p>
+<div style="white-space:pre-line;border-left:3px solid #DDE3EA;padding:4px 14px;margin:16px 0;">{{ dr.outcome }}</div>
+<p>If you're not satisfied, reply to this email. You can also complain to the Office of the Data Protection Commissioner (Kenya) or the Nigeria Data Protection Commission.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

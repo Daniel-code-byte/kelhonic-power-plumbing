@@ -1,0 +1,24 @@
+{% extends "base/base.html" %}{% load static i18n %}
+{% block title %}{% trans "Report a payment request" %}{% endblock %}
+{% block meta_description %}{% trans "Asked to pay a Kelhonic technician in cash or to a personal number? Report it here so our finance team can check and follow up." %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="kf">
+  <section class="kf-top"><div class="container">
+    <h1 class="kf-title">{% trans "Report a payment request" %}</h1>
+    <p class="kf-lead">{% trans "Kelhonic technicians must never collect money for official jobs. If someone asked you to pay them directly, or anything about a payment worries you, tell management here. Reports go straight to the directors." %}</p>
+  </div></section>
+  <section class="container py-5" style="max-width:720px">
+    <form method="post" novalidate>{% csrf_token %}{% include "partials/_honeypot.html" %}
+      <div class="row g-3">
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.reporter_name %}</div>
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.reporter_phone %}</div>
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.technician_name %}</div>
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.amount_requested %}</div>
+        <div class="col-12">{% include "partials/_field.html" with field=form.details %}</div>
+      </div>
+      <button class="btn kf-go btn-lg mt-4" type="submit">{% trans "Send report" %}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

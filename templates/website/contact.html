@@ -1,0 +1,88 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% load site_tags %}
+{% block title %}{% trans "Contact Us" %}{% endblock %}
+{% block meta_description %}{% trans "Call, email or visit Kelhonic Power & Plumbing in Nairobi or Maralal. Phone numbers for Kenya and Nigeria, office hours, directions and company details." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="contact" heading=_("Contact us") lead=_("Speak to our team about electrical, power, plumbing or drainage work.") crumbs=crumbs %}
+
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <div class="col-md-6 col-lg-4">
+        <div class="kp-office">
+          <h2 class="h3"><i class="bi bi-chat-dots" style="color:var(--kp-copper-dark)" aria-hidden="true"></i>{% trans "General enquiries" %}</h2>
+          <dl>
+            {% if site.primary_phone %}<dt>{% trans "Phone" %}</dt><dd><a href="{{ site.primary_phone|tel_link }}">{{ site.primary_phone }}</a>{% if site.secondary_phone %}<br><a href="{{ site.secondary_phone|tel_link }}">{{ site.secondary_phone }}</a>{% endif %}</dd>{% endif %}
+            {% if site.whatsapp_number %}<dt>{% trans "WhatsApp" %}</dt><dd><a href="{{ site.whatsapp_number|whatsapp_link }}" target="_blank" rel="noopener">+{{ site.whatsapp_number|slice:":3" }} {{ site.whatsapp_number|slice:"3:6" }} {{ site.whatsapp_number|slice:"6:9" }} {{ site.whatsapp_number|slice:"9:" }}</a></dd>{% endif %}
+            {% if site.primary_email %}<dt>{% trans "Enquiries" %}</dt><dd><a href="mailto:{{ site.primary_email }}">{{ site.primary_email }}</a></dd>{% endif %}
+            {% if site.support_email %}<dt>{% trans "Client support" %}</dt><dd><a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a></dd>{% endif %}
+            {% if not site.primary_phone and not site.primary_email %}<dd class="kp-office__pending mt-3">{% trans "Official contact details will be published here shortly. Please use the contact form below." %}</dd>{% endif %}
+          </dl>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            {% if site.whatsapp_number %}<a class="btn kp-whatsapp" href="{{ site.whatsapp_number|whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{% trans "Chat on WhatsApp" %}</a>{% endif %}
+            <a class="btn btn-navy" href="{% url 'callcenter:request' %}"><i class="bi bi-telephone-inbound me-2" aria-hidden="true"></i>{% trans "Request a call back" %}</a>
+          </div>
+        </div>
+      </div>
+      {% for o in offices %}<div class="col-md-6 col-lg-4">{% include "partials/_office_card.html" with o=o %}</div>{% endfor %}
+      {% for c in country_contacts %}{% if c.code != "KE" %}
+        <div class="col-md-6 col-lg-4">
+          <div class="kp-office">
+            <h2 class="h3"><i class="bi bi-geo-alt" style="color:var(--kp-copper-dark)" aria-hidden="true"></i>{{ c.office_label|default:c.name }}</h2>
+            {% if c.office_established or c.has_public_contact %}
+              <dl>
+                {% if c.phone %}<dt>{% trans "Phone" %}</dt><dd><a href="{{ c.phone|tel_link }}">{{ c.phone }}</a>{% if c.phone_secondary %}<br><a href="{{ c.phone_secondary|tel_link }}">{{ c.phone_secondary }}</a>{% endif %}</dd>{% endif %}
+                {% if c.email %}<dt>{% trans "Email" %}</dt><dd><a href="mailto:{{ c.email }}">{{ c.email }}</a></dd>{% endif %}
+                {% if c.operating_hours_list %}<dt>{% trans "Operating hours" %}</dt><dd>{% for h in c.operating_hours_list %}{{ h }}<br>{% endfor %}</dd>{% endif %}
+              </dl>
+              {% if c.whatsapp %}<a class="btn kp-whatsapp btn-sm mt-3" href="{{ c.whatsapp|whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>{% trans "WhatsApp" %} {{ c.name }}</a>{% endif %}
+            {% else %}
+              <p class="kp-office__pending mb-0">{% if c.code == "NG" %}{% trans "Our Nigeria office details will be published once the office is officially established." %}{% else %}{% trans "Office details will be published shortly." %}{% endif %}</p>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}{% endfor %}
+    </div>
+
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <h2 class="kp-heading">{% trans "Send us a message" %}</h2>
+        <p class="text-muted-kp">{% url 'enquiries:request' as qurl %}{% blocktrans %}For project pricing, the <a href="{{ qurl }}">quote request form</a> captures everything our team needs.{% endblocktrans %}</p>
+        <form method="post" class="kp-form-panel mt-4" novalidate data-submit-once>
+          {% csrf_token %}
+          {% include "partials/_honeypot.html" %}
+          <div class="row g-3">
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.full_name %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.email %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.country %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.subject %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.message %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.consent %}</div>
+          </div>
+          <button type="submit" class="btn btn-navy mt-4" data-loading><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label">{% trans "Send message" %}</span></button>
+        </form>
+      </div>
+      <div class="col-lg-5">
+        {% for o in offices %}{% if o.map_embed_url %}
+          <h3 class="h6 mb-2">{{ o.name }}</h3>
+          {% include "partials/_office_map.html" with o=o ratio="4x3" extra_class="mb-4" %}
+        {% endif %}{% endfor %}
+        <section class="kp-company mb-4" aria-labelledby="kp-company-h">
+          <h3 class="h6 mb-2" id="kp-company-h">{% trans "Company details" %}</h3>
+          <dl class="kp-company__list">
+            <dt>{% trans "Registered name" %}</dt><dd>{{ site.company_name }}</dd>
+            {% if site.registration_number %}<dt>{% trans "Registration number" %}</dt><dd>{{ site.registration_number }}</dd>{% endif %}
+            {% if site.kra_pin %}<dt>{% trans "KRA PIN" %}</dt><dd>{{ site.kra_pin }}</dd>{% endif %}
+            {% for o in offices %}{% if o.is_hq and o.address %}<dt>{% trans "Head office" %}</dt><dd>{{ o.address|linebreaksbr }}{% if o.town %}<br>{{ o.town }}{% endif %}, {{ o.country.name }}</dd>{% endif %}{% endfor %}
+            {% if site.primary_phone %}<dt>{% trans "Phone" %}</dt><dd><a href="{{ site.primary_phone|tel_link }}">{{ site.primary_phone }}</a></dd>{% endif %}
+            {% if site.primary_email %}<dt>{% trans "Email" %}</dt><dd><a href="mailto:{{ site.primary_email }}">{{ site.primary_email }}</a></dd>{% endif %}
+          </dl>
+          {% if site.parent_company %}<p class="small text-muted-kp mb-0">{% blocktrans with parent=site.parent_company %}A member of {{ parent }}.{% endblocktrans %}</p>{% endif %}
+        </section>
+        <div class="kp-note">{% trans "Our team replies to messages during business hours. For urgent electrical faults, switch off the supply at the main switch if it is safe to do so, and call us." %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

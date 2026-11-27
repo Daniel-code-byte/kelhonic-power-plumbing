@@ -1,0 +1,14 @@
+{% extends "dashboard/auth/base_auth.html" %}
+{% block content %}
+<h2>Sign in</h2>
+<p class="text-muted-d mb-4">Use your staff username or email address.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+  <div class="mb-3">{% include "partials/_field.html" with field=form.username %}</div>
+  <div class="mb-2">{% include "partials/_field.html" with field=form.password %}</div>
+  <div class="text-end mb-4"><a class="small fw-semibold" href="{% url 'dashboard:password_reset' %}">Forgot password?</a></div>
+  <button type="submit" class="btn btn-d-primary w-100 py-2">Sign in</button>
+</form>
+{% endblock %}

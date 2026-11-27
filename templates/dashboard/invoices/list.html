@@ -1,0 +1,11 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block above_table %}<div class="mb-3"><a class="btn btn-sm btn-d-ghost {% if request.GET.outstanding == '1' %}active{% endif %}" href="?outstanding=1">Outstanding only</a></div>{% endblock %}
+{% block thead %}<th>Invoice</th><th>Client</th><th>Issued</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Balance</th><th>Status</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:invoices_detail' obj.public_id %}">{{ obj.number }}</a></td>
+<td>{{ obj.client.display_name }}</td>
+<td class="num">{{ obj.issue_date|date:"j M Y" }}</td><td class="num">{{ obj.due_date|date:"j M Y" }}</td>
+<td class="num text-end">{{ obj.total|money:obj.currency }}</td>
+<td class="num text-end fw-semibold">{{ obj.outstanding|money:obj.currency }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+{% endblock %}

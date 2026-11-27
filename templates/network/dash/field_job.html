@@ -1,0 +1,107 @@
+{% extends "dashboard/base.html" %}{% load static %}{% load dash %}
+{% block title %}{{ job.reference }}{% endblock %}
+{% block content %}
+<div class="fw">
+  <div class="d-pagehead"><div><h1>{{ job.customer_name }} {% badge job.status job.get_status_display %}</h1><p>{{ job.reference }} · {{ job.location_detail }}, {{ job.town }}{% if job.scheduled_for %} · <strong>visit {{ job.scheduled_for|date:"D j M, H:i" }}</strong>{% endif %}</p></div></div>
+  {% include "network/dash/_job_steps.html" %}
+
+  {% if job.disputed_at %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>The customer reported a problem. The office will contact you.</div>{% endif %}
+  {% if job.office_note and job.status != "rejected" %}<div class="alert alert-secondary"><strong>Office note:</strong> {{ job.office_note }}</div>{% endif %}
+
+  {% if job.status == "assigned" %}
+  <form method="post" class="d-panel mt-3" novalidate>{% csrf_token %}<input type="hidden" name="action" value="assess">
+    <div class="d-panel__head"><h2>Visit, assess and price</h2><small>The office approves it, then the customer pays Kelhonic</small></div>
+    <div class="d-panel__body">
+      <div class="mb-3">{% include "partials/_field.html" with field=assess.assessment %}</div>
+      {{ lines.management_form }}
+      {% for e in lines.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+      <div class="fw-lines">
+        <div class="fw-lines__head" aria-hidden="true"><span>Item / work</span><span>Qty</span><span>Unit</span><span>Price each</span></div>
+        {% for f in lines %}<div class="fw-lines__row">{{ f.description }}{{ f.quantity }}{{ f.unit }}{{ f.unit_price }}{% for e in f.non_field_errors %}<div class="invalid-feedback d-block fw-lines__err">{{ e }}</div>{% endfor %}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="px-3 pb-3"><button class="btn btn-d-primary btn-lg w-100" type="submit">Send price for approval</button></div>
+  </form>
+  {% endif %}
+
+  {% if job.status == "logged" %}<div class="alert alert-info">Waiting for the office. Don't start work or accept any money.</div>{% endif %}
+  {% if job.status == "rejected" %}<div class="alert alert-danger"><strong>Not approved.</strong> {{ job.office_note }}</div>{% endif %}
+  {% if job.status == "approved" %}
+    <div class="fw-pay">
+      <p><strong>Approved: {{ job.invoice.currency.symbol }} {{ job.invoice.total|floatformat:2 }}</strong> (invoice {{ job.invoice.number }}). Send the customer the official link. {% if job.allow_work_before_payment %}The office allows you to start before payment.{% else %}<strong>Start work only after this page shows Paid.</strong>{% endif %}</p>
+      <a class="btn btn-success btn-lg w-100" href="{{ wa_pay }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Send payment link on WhatsApp</a>
+      <button type="button" class="btn btn-d-ghost w-100 mt-2" data-copy="{{ pay_url }}"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>Copy payment link</button>
+    </div>
+  {% endif %}
+  {% if job.status == "paid" %}<div class="alert alert-success"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i><strong>Paid in full.</strong> You can start the work.</div>{% endif %}
+
+  {% if job.status in "logged,assigned,approved,paid,in_progress" %}
+    {% if not job.arrived_at %}
+      {% if job.en_route_at %}
+      <div class="fg-live mt-3" data-live-share="{% url 'netdash:field_job_location' job.public_id %}">
+        <span class="fg-live__dot" aria-hidden="true"></span>
+        <div><strong>On the way — the customer can follow you.</strong><small data-live-status>Starting location sharing… keep this page open.</small></div>
+      </div>
+      {% else %}
+      <form method="post" class="mt-3">{% csrf_token %}<input type="hidden" name="action" value="onmyway">
+        <button class="btn btn-d-ghost btn-lg w-100" type="submit"><i class="bi bi-truck me-1" aria-hidden="true"></i>I'm on my way</button>
+        <p class="small text-muted-d mt-1 mb-0">Shares your live location with the customer until you check in.</p></form>
+      {% endif %}
+      <form method="post" class="mt-3" data-checkin data-offline-form>{% csrf_token %}<input type="hidden" name="action" value="arrive">
+        <input type="hidden" name="lat"><input type="hidden" name="lng"><input type="hidden" name="acc">
+        <button class="btn btn-d-primary btn-lg w-100" type="submit"><i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i><span class="btn-label">I've arrived</span></button>
+        <p class="small text-muted-d mt-1 mb-0">Records your arrival time and location. Allow location when your phone asks.</p></form>
+    {% else %}
+      <div class="alert {% if job.arrival_ok is False %}alert-warning{% else %}alert-success{% endif %} mt-3 mb-0"><i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>Checked in at {{ job.arrived_at|time:"H:i" }}{% if job.arrival_method == "gps" and job.arrival_distance_km is not None %}, {{ job.arrival_distance_km }} km from the site{% elif job.arrival_method == "none" %} without a location{% endif %}.</div>
+    {% endif %}
+  {% endif %}
+
+  {% if job.can_start_work and job.status != "in_progress" and job.status != "completed" and job.status != "confirmed" %}
+  <form method="post" class="mt-3" data-offline-form>{% csrf_token %}<input type="hidden" name="action" value="start">
+    <button class="btn btn-d-primary btn-lg w-100" type="submit" {% if not job.arrived_at %}title="Check in first"{% endif %}><i class="bi bi-play-fill me-1" aria-hidden="true"></i>Start work</button></form>
+  {% endif %}
+
+  {% if job.status == "in_progress" or job.status == "paid" or job.status == "completed" %}<div class="mt-3">{% include "stock/_job_materials.html" %}</div>{% endif %}
+
+  {% if job.status == "in_progress" or job.status == "paid" or job.status == "approved" or job.status == "assigned" %}
+  <form method="post" enctype="multipart/form-data" class="d-panel mt-3" data-offline-form>{% csrf_token %}<input type="hidden" name="action" value="update">
+    <div class="d-panel__head"><h2>Add an update</h2></div>
+    <div class="d-panel__body"><div class="row g-2">
+      <div class="col-sm-4">{% include "partials/_field.html" with field=upd_form.kind %}</div>
+      <div class="col-sm-8">{% include "partials/_field.html" with field=upd_form.photo %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=upd_form.text %}</div>
+      <div class="col-12">{% include "partials/_field.html" with field=upd_form.visible_to_customer %}</div></div></div>
+    <div class="px-3 pb-3"><button class="btn btn-d-ghost w-100" type="submit">Add update</button></div>
+  </form>
+  {% endif %}
+
+  {% if job.status == "in_progress" or job.status == "paid" and job.can_start_work %}
+  <form method="post" enctype="multipart/form-data" class="d-panel mt-3" data-offline-form>{% csrf_token %}<input type="hidden" name="action" value="complete">
+    <div class="d-panel__head"><h2>Finish the job</h2></div>
+    <div class="d-panel__body"><div class="mb-3">{% include "partials/_field.html" with field=form.note %}</div>{% include "partials/_field.html" with field=form.photo %}</div>
+    <div class="px-3 pb-3"><button class="btn btn-d-primary btn-lg w-100" type="submit">Mark as completed</button></div>
+  </form>
+  {% endif %}
+  {% if job.status == "completed" %}<div class="alert alert-info">Completed {{ job.completed_at|date:"j M, H:i" }}. {% if job.customer_signed_off_at %}The customer confirmed the work. Waiting for the office.{% else %}Ask the customer to confirm on their job card.{% endif %}</div>{% endif %}
+  {% if job.status == "confirmed" %}<div class="alert alert-success">Confirmed. {% if job.payout %}Payout {{ job.payout.reference }}: {{ job.payout.currency.symbol }} {{ job.payout.amount|floatformat:2 }} — {{ job.payout.get_status_display }}.{% endif %}</div>{% endif %}
+
+  {% if job.status != "rejected" and job.status != "cancelled" %}
+  <section class="d-panel mt-3"><div class="d-panel__body">
+    <p class="mb-2"><strong>Customer's job card.</strong> They can follow progress, approve the price, pay and confirm the work there.</p>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-success" href="{{ wa_card }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Send job card</a>
+      <button type="button" class="btn btn-d-ghost" data-copy="{{ card_url }}"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>Copy link</button></div>
+  </div></section>
+  {% endif %}
+
+  {% include "network/dash/_timeline.html" %}
+
+  <section class="d-panel mt-3"><div class="d-panel__head"><h2>Details</h2></div><dl class="d-panel__body small mb-0">
+    <dt>Customer</dt><dd>{{ job.customer_name }} · <a href="tel:{{ job.customer_phone }}">{{ job.customer_phone }}</a>{% if job.customer_email %} · {{ job.customer_email }}{% endif %}</dd>
+    <dt>What they need</dt><dd>{{ job.description|linebreaksbr }}</dd>
+    {% if job.assessment %}<dt>Your assessment</dt><dd>{{ job.assessment|linebreaksbr }}</dd>{% endif %}
+    {% if job.items.exists %}<dt>Your proposed price</dt><dd>{% for i in job.items.all %}{{ i.description }} — {{ i.quantity|floatformat:-2 }} {{ i.unit }} × {{ i.unit_price|floatformat:2 }}<br>{% endfor %}<strong>{{ job.currency.code }} {{ job.proposed_total|floatformat:2 }}</strong> before tax</dd>{% endif %}
+    {% if job.warranty_months %}<dt>Warranty</dt><dd>{{ job.warranty_months }} months{% if job.warranty_until %}, until {{ job.warranty_until|date:"j M Y" }}{% endif %}</dd>{% endif %}
+  </dl></section>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-fieldgps.js' %}" defer></script><script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Link copied";});});</script>{% endblock %}

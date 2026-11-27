@@ -1,0 +1,20 @@
+{% extends "base/base.html" %}{% load site_tags i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block meta_description %}{% if LANGUAGE_CODE == "sw" %}{{ title }}: {% trans "how Kelhonic Power & Plumbing Solutions Limited handles this for customers in Kenya and Nigeria." %}{% else %}The {{ page.title }} of Kelhonic Power & Plumbing Solutions Limited, for customers in Kenya and Nigeria.{% endif %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="legal" heading=title crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container">
+    <div class="kp-prose" style="max-width:760px"{% if LANGUAGE_CODE == "sw" %} lang="en"{% endif %}>
+      {% if LANGUAGE_CODE == "sw" %}<p class="kp-note" lang="sw">{% trans "This policy is written in English. If anything is unclear, call or email us and we will explain it in Kiswahili." %}</p>{% endif %}
+      <p class="text-muted-kp">{% if page.effective_date %}{% blocktrans with d=page.effective_date|date:"j F Y" %}Effective {{ d }}.{% endblocktrans %} {% endif %}{% blocktrans with d=page.updated_at|date:"j F Y" %}Last updated {{ d }}.{% endblocktrans %}</p>
+      {% for b in page.blocks %}
+        {% if b.type == "h" %}<h2>{{ b.text }}</h2>
+        {% elif b.type == "ul" %}<ul>{% for i in b.items %}<li>{{ i|contact_links }}</li>{% endfor %}</ul>
+        {% elif b.text|slice:":1" == "[" %}{% if user.is_staff %}<div class="kp-note">{{ b.text }}</div>{% endif %}
+        {% else %}<p>{{ b.text|contact_links|linebreaksbr }}</p>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

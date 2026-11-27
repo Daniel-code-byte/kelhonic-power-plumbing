@@ -1,0 +1,50 @@
+{% extends "base/base.html" %}{% load static i18n site_tags %}
+{% block title %}{% trans "Check a receipt" %}{% endblock %}
+{% block meta_description %}{% trans "Confirm that a Kelhonic Power & Plumbing receipt is genuine." %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="kf">
+  <section class="kf-top"><div class="container">
+    <h1 class="kf-title">{% trans "Is this receipt genuine?" %}</h1>
+    <p class="kf-lead">{% trans "Enter the receipt number (it starts with KPP-PAY) or scan the QR code on the receipt." %}</p>
+    <form class="kf-verify" method="get" action="{% url 'network:verify' %}">
+      <div><label class="form-label" for="v-ref">{% trans "Receipt number" %}</label>
+        <input id="v-ref" class="form-control form-control-lg" name="ref" value="{{ ref }}" required placeholder="KPP-PAY-20261122-AB12C" autocapitalize="characters" spellcheck="false"></div>
+      <div><label class="form-label" for="v-amt">{% trans "Amount on the receipt (optional)" %}</label>
+        <input id="v-amt" class="form-control form-control-lg" name="amount" value="{{ amount }}" inputmode="decimal" placeholder="5000.00"></div>
+      <button class="btn kf-go btn-lg" type="submit">{% trans "Check receipt" %}</button>
+    </form>
+  </div></section>
+
+  {% if result %}
+  <section class="container py-5">
+    {% if result.genuine %}
+    <div class="kf-verdict kf-verdict--ok" role="status">
+      <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+      <div><h2>{% trans "Genuine Kelhonic receipt" %}</h2>
+        <dl class="kf-dl">
+          <dt>{% trans "Receipt" %}</dt><dd>{{ result.payment.reference }}</dd>
+          <dt>{% trans "Amount" %}</dt><dd>{{ result.payment.currency.symbol }} {{ result.payment.amount|floatformat:2 }}</dd>
+          <dt>{% trans "Date" %}</dt><dd>{{ result.payment.payment_date|date:"j M Y" }}</dd>
+          <dt>{% trans "Invoice" %}</dt><dd>{{ result.payment.invoice.number }}</dd>
+          {% if result.masked_name %}<dt>{% trans "Paid by" %}</dt><dd>{{ result.masked_name }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+    {% else %}
+    <div class="kf-verdict kf-verdict--bad" role="alert">
+      <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+      <div><h2>{% if result.reason == "amount_mismatch" %}{% trans "The amount doesn't match our records" %}{% else %}{% trans "We can't find this receipt" %}{% endif %}</h2>
+        <p>{% trans "Don't rely on this receipt. Please contact Kelhonic before paying anything else or starting any work. Our team has been alerted." %}</p>
+        <a class="btn btn-copper" href="{% url 'network:report_payment' %}">{% trans "Report it" %}</a></div>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="kf-trust"><div class="container kf-trust__in">
+    <p><i class="bi bi-shield-check" aria-hidden="true"></i>{% trans "Kelhonic receipts are only issued after payment reaches the company through an invoice or official payment link." %}</p>
+    <p><i class="bi bi-megaphone" aria-hidden="true"></i><a href="{% url 'network:report_payment' %}">{% trans "Were you asked to pay a technician directly? Tell us." %}</a></p>
+  </div></section>
+</div>
+{% endblock %}

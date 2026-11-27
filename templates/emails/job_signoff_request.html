@@ -1,0 +1,9 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ job.customer_name }},</p>
+<p>{{ job.professional.display_name }} has marked job <strong>{{ job.reference }}</strong> as complete.</p>
+<p>Please check the work and confirm it on your job card. If something isn't right, you can tell us there too.</p>
+<p><a href="{{ card_url }}" style="display:inline-block;background:#102B50;color:#fff;padding:12px 20px;text-decoration:none;font-weight:bold;">Confirm the work</a></p>
+{% if job.warranty_months %}<p>This work carries a {{ job.warranty_months }}-month workmanship warranty.</p>{% endif %}
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

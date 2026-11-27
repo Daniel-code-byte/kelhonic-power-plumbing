@@ -1,0 +1,33 @@
+{% load i18n site_tags %}{% load site_tags %}
+<article class="kp-person" id="member-{{ m.pk }}">
+  <div class="kp-person__photo">
+    {% if m.photo %}<img src="{{ m.photo.url }}" alt="{% blocktrans with name=m.full_name %}Portrait of {{ name }}{% endblocktrans %}" loading="lazy">
+    {% else %}<span class="kp-person__initials" aria-hidden="true">{{ m.initials }}</span>{% endif %}
+  </div>
+  <div class="kp-person__body">
+    {% if m.group != "team" %}<span class="kp-person__tag">{% trans m.get_group_display %}</span>{% endif %}
+    <h3 class="kp-person__name">{{ m.full_name }}</h3>
+    <p class="kp-person__role">{{ m.role }}</p>
+    {% if compact %}
+      {% if m.bio_paragraphs %}<p class="kp-person__bio">{{ m.bio_paragraphs.0|truncatewords:28 }}</p>{% endif %}
+      <a class="kp-person__more" href="{% url 'website:team' %}#member-{{ m.pk }}">{% trans "Read full bio" %}</a>
+    {% else %}
+      {% if m.bio_paragraphs %}
+        <div class="kp-person__bio">
+          <p>{{ m.bio_paragraphs.0 }}</p>
+          {% if m.bio_paragraphs|length > 1 %}
+            <div class="collapse" id="bio-{{ m.pk }}">{% for para in m.bio_paragraphs|slice:"1:" %}<p>{{ para }}</p>{% endfor %}</div>
+            <button class="kp-person__more btn btn-link p-0" type="button" data-bs-toggle="collapse" data-bs-target="#bio-{{ m.pk }}" aria-expanded="false" aria-controls="bio-{{ m.pk }}">{% trans "Read full bio" %}</button>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if m.public_phone or m.public_email or m.linkedin_url %}
+      <ul class="kp-person__contact">
+        {% if m.public_phone %}<li><a href="{{ m.public_phone|tel_link }}"><i class="bi bi-telephone" aria-hidden="true"></i>{{ m.public_phone }}</a></li>{% endif %}
+        {% if m.public_email %}<li><a href="mailto:{{ m.public_email }}"><i class="bi bi-envelope" aria-hidden="true"></i>{{ m.public_email }}</a></li>{% endif %}
+        {% if m.linkedin_url %}<li><a href="{{ m.linkedin_url }}" target="_blank" rel="noopener"><i class="bi bi-linkedin" aria-hidden="true"></i>LinkedIn</a></li>{% endif %}
+      </ul>
+      {% endif %}
+    {% endif %}
+  </div>
+</article>

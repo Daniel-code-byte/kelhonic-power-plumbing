@@ -1,0 +1,25 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block actions %}{% if can_edit %}<a class="btn btn-d-accent" href="{% url 'caredash:plan_new' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New plan</a>{% endif %}{% endblock %}
+{% block above_table %}
+<section class="d-panel mb-4"><div class="d-panel__head"><h2>Plans on the website</h2></div>
+  {% if plans %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Plan</th><th>Country</th><th>Trade</th><th>Visits a year</th><th>Customer pays a year</th><th>Active customers</th><th></th></tr></thead>
+    <tbody>{% for p in plans %}<tr>
+      <td class="fw-semibold">{{ p.name }}{% if not p.is_active %} <span class="d-badge d-badge--neutral">Hidden</span>{% endif %}</td>
+      <td>{{ p.country.name }}</td><td>{{ p.get_trade_display }}</td><td>{{ p.visits_per_year }}</td><td>{{ p.price_display }}<span class="d-block small text-muted-d">{{ p.tax_note|default:"no tax" }}</span></td><td>{{ p.n_active }}</td>
+      <td class="text-end">{% if can_edit %}<a class="btn btn-sm btn-d-ghost" href="{% url 'caredash:plan_edit' p.pk %}">Edit</a>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="d-panel__body"><p class="mb-0 text-muted-d">No plans yet. {% if can_edit %}Add one and it appears on the public Maintenance plans page.{% endif %}</p></div>{% endif %}
+</section>
+{% endblock %}
+{% block thead %}<th>Reference</th><th>Customer</th><th>Plan</th><th>Status</th><th>Next visit</th><th>Visits done</th><th>Technician</th>{% endblock %}
+{% block row %}
+<td><a class="fw-semibold" href="{% url 'caredash:subscription' obj.public_id %}">{{ obj.reference }}</a></td>
+<td>{{ obj.customer_name }}<span class="d-cell-sub">{{ obj.phone }} · {{ obj.town.name }}</span></td>
+<td>{{ obj.plan.name }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+<td class="text-nowrap">{% if obj.next_visit_on and obj.status == "active" %}<span class="{% if obj.next_visit_on < today %}text-danger fw-semibold{% endif %}">{{ obj.next_visit_on|date:"j M Y" }}</span>{% else %}—{% endif %}</td>
+<td>{{ obj.visits_done }} of {{ obj.plan.visits_per_year }}</td>
+<td>{{ obj.preferred_professional.display_name|default:"—" }}</td>
+{% endblock %}

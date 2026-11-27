@@ -1,0 +1,141 @@
+{% extends "dashboard/base.html" %}
+{# Shared quotation / invoice editor with multiple line items and live totals. Server recalculates on save. #}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{{ page_title }}</h1><p>Totals update as you type; the server recalculates them on save using Decimal arithmetic.</p></div></div>
+<form method="post" novalidate data-submit-once id="docForm">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <section class="d-panel mb-4"><div class="d-panel__head"><h2>{% if doc_kind == "quotation" %}Client & project{% else %}Bill to{% endif %}</h2></div>
+        <div class="d-panel__body"><div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=form.client %}</div>
+          {% if doc_kind == "quotation" %}
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.enquiry %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.project_title %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.service_category %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.project_location %}</div>
+            <div class="col-12">{% include "partials/_field.html" with field=form.service_description %}</div>
+          {% else %}
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.project %}</div>
+          {% endif %}
+        </div></div>
+      </section>
+      <section class="d-panel mb-4">
+        <div class="d-panel__head"><h2>Line items</h2><button type="button" class="btn btn-sm btn-d-ghost" id="addLine"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add line</button></div>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}<div class="alert alert-danger m-3">{{ formset.non_form_errors|join:" " }}</div>{% endif %}
+        <div class="table-responsive">
+          <table class="table align-middle" id="lines">
+            <thead><tr><th style="min-width:240px">Description</th><th style="width:110px">Qty</th><th style="width:100px">Unit</th><th style="width:150px">Unit price</th><th class="text-end" style="width:140px">Amount</th><th style="width:50px"><span class="visually-hidden">Remove</span></th></tr></thead>
+            <tbody>
+              {% for f in formset %}
+                <tr class="line">
+                  {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+                  <td>{{ f.description }}{% for e in f.description.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+                  <td>{{ f.quantity }}{% for e in f.quantity.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+                  <td>{{ f.unit }}</td>
+                  <td>{{ f.unit_price }}{% for e in f.unit_price.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+                  <td class="num text-end line-total">0.00</td>
+                  <td>{% if f.DELETE %}<label class="visually-hidden" for="{{ f.DELETE.id_for_label }}">Remove line</label>{{ f.DELETE }}{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <template id="lineTpl">
+          <tr class="line">
+            <td><input type="text" name="items-__prefix__-description" maxlength="300" class="form-control" id="id_items-__prefix__-description"></td>
+            <td><input type="number" name="items-__prefix__-quantity" step="0.01" min="0.01" class="form-control"></td>
+            <td><input type="text" name="items-__prefix__-unit" value="pcs" maxlength="30" class="form-control"></td>
+            <td><input type="number" name="items-__prefix__-unit_price" step="0.01" min="0" class="form-control"></td>
+            <td class="num text-end line-total">0.00</td>
+            <td><input type="checkbox" name="items-__prefix__-DELETE" class="form-check-input" aria-label="Remove line"></td>
+          </tr>
+        </template>
+        <p class="small text-muted-d px-3 pb-3 mb-0">Tick the box at the end of a line to remove it. Empty lines are ignored.</p>
+      </section>
+      <section class="d-panel"><div class="d-panel__head"><h2>Terms</h2></div><div class="d-panel__body"><div class="row g-3">
+        {% if doc_kind == "quotation" %}<div class="col-12">{% include "partials/_field.html" with field=form.payment_terms %}</div>
+        {% else %}<div class="col-12">{% include "partials/_field.html" with field=form.notes %}</div>{% endif %}
+        <div class="col-12">{% include "partials/_field.html" with field=form.terms_and_conditions %}</div>
+      </div></div></section>
+    </div>
+    <div class="col-xl-4">
+      <section class="d-panel mb-4" style="position:sticky;top:76px">
+        <div class="d-panel__head"><h2>Country, dates & totals</h2></div>
+        <div class="d-panel__body">
+          <div class="row g-3">
+            <div class="col-6">{% include "partials/_field.html" with field=form.country %}</div>
+            <div class="col-6">{% include "partials/_field.html" with field=form.currency %}</div>
+            <div class="col-6">{% include "partials/_field.html" with field=form.issue_date %}</div>
+            <div class="col-6">{% if doc_kind == "quotation" %}{% include "partials/_field.html" with field=form.expiry_date %}{% else %}{% include "partials/_field.html" with field=form.due_date %}{% endif %}</div>
+            <div class="col-6">{% include "partials/_field.html" with field=form.tax_rate %}</div>
+            <div class="col-6">{% include "partials/_field.html" with field=form.discount %}</div>
+          </div>
+          <dl class="d-totals mt-4 mb-0">
+            <div><dt>Subtotal</dt><dd id="tSub">0.00</dd></div>
+            <div><dt>Discount</dt><dd id="tDisc">0.00</dd></div>
+            <div><dt>Tax</dt><dd id="tTax">0.00</dd></div>
+            <div class="is-total"><dt>Total</dt><dd id="tTotal">0.00</dd></div>
+          </dl>
+        </div>
+        <div class="d-flex gap-2 justify-content-end px-3 py-3 border-top bg-light">
+          <a class="btn btn-d-ghost" href="{{ cancel_url }}">Cancel</a>
+          <button type="submit" class="btn btn-d-primary">Save {{ doc_kind }}</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+{{ taxes|json_script:"country-taxes" }}{{ country_currency|json_script:"country-currency" }}
+{% endblock %}
+{% block extra_js %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var form = document.getElementById("docForm"), body = document.querySelector("#lines tbody");
+  var total = document.getElementById("id_items-TOTAL_FORMS");
+  var taxes = JSON.parse(document.getElementById("country-taxes").textContent);
+  var curr = JSON.parse(document.getElementById("country-currency").textContent);
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function fmt(n) { return n.toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function recalc() {
+    var sub = 0;
+    body.querySelectorAll("tr.line").forEach(function (tr) {
+      var del = tr.querySelector('input[name$="-DELETE"]');
+      var q = num((tr.querySelector('input[name$="-quantity"]') || {}).value), p = num((tr.querySelector('input[name$="-unit_price"]') || {}).value);
+      var lt = (del && del.checked) ? 0 : round2(q * p);
+      tr.querySelector(".line-total").textContent = fmt(lt);
+      tr.style.opacity = (del && del.checked) ? .45 : 1;
+      sub += lt;
+    });
+    sub = round2(sub);
+    var disc = Math.min(num(document.getElementById("id_discount").value), sub);
+    var tax = round2((sub - disc) * num(document.getElementById("id_tax_rate").value) / 100);
+    document.getElementById("tSub").textContent = fmt(sub);
+    document.getElementById("tDisc").textContent = "− " + fmt(disc);
+    document.getElementById("tTax").textContent = fmt(tax);
+    document.getElementById("tTotal").textContent = fmt(round2(sub - disc + tax));
+  }
+  form.addEventListener("input", recalc);
+  form.addEventListener("change", recalc);
+  document.getElementById("addLine").addEventListener("click", function () {
+    var i = parseInt(total.value, 10);
+    body.insertAdjacentHTML("beforeend", document.getElementById("lineTpl").innerHTML.replace(/__prefix__/g, i));
+    total.value = i + 1;
+    body.lastElementChild.querySelector("input").focus();
+  });
+  // Country drives currency (locked pairing) and the default tax rate.
+  var country = document.getElementById("id_country"), currency = document.getElementById("id_currency"), tax = document.getElementById("id_tax_rate");
+  country.addEventListener("change", function () {
+    if (curr[country.value]) currency.value = curr[country.value];
+    if (taxes[country.value] !== undefined && !tax.dataset.touched) tax.value = taxes[country.value];
+    recalc();
+  });
+  tax.addEventListener("input", function () { tax.dataset.touched = "1"; });
+  recalc();
+})();
+</script>
+{% endblock %}

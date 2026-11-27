@@ -1,0 +1,11 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ job.customer_name }},</p>
+<p>Thank you for choosing {{ site.company_name }}. {{ job.professional.display_name }} has completed job {{ job.reference }}.</p>
+<p>Would you rate the work? It takes less than a minute and helps other customers choose with confidence. Only customers with a paid Kelhonic job can leave a review.</p>
+<p style="margin:20px 0;"><a href="{{ review_url }}" style="background:#1E6BFF;color:#fff;padding:11px 20px;text-decoration:none;border-radius:4px;font-weight:bold;">Rate this job</a></p>
+{% if google_url %}<p>You can also review us on Google, whatever you thought of the work. It helps people near you choose:<br><a href="{{ google_url }}">Write a Google review</a></p>{% endif %}
+<p>Kind regards,<br>{{ site.company_name }}</p>
+<p style="font-size:12px;color:#6B7785;">You're getting this because you had a job done by Kelhonic. We only ask once per job.
+<a href="{{ unsubscribe_url }}" style="color:#6B7785;">Unsubscribe from review requests</a>. Invoices and receipts will still reach you.</p>
+{% endblock %}

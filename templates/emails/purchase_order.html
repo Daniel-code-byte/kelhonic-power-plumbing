@@ -1,0 +1,12 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ order.supplier.contact_person|default:order.supplier.name }},</p>
+<p>Please supply the following for order <strong>{{ order.number }}</strong>, delivered to our <strong>{{ order.store.name }}</strong>{% if order.expected_on %} by <strong>{{ order.expected_on|date:"j M Y" }}</strong>{% endif %}.</p>
+<table cellpadding="6" cellspacing="0" border="1" style="border-collapse:collapse;border-color:#dfe4ea;width:100%">
+  <tr style="background:#f3f6f9"><th align="left">Item</th><th align="right">Quantity</th><th align="right">Unit cost ({{ order.currency.code }})</th></tr>
+  {% for l in order.lines.all %}<tr><td>{{ l.material.name }} ({{ l.material.code }})</td><td align="right">{{ l.quantity|floatformat:"-2" }} {{ l.material.unit }}</td><td align="right">{{ l.unit_cost|floatformat:2 }}</td></tr>{% endfor %}
+</table>
+{% if order.notes %}<p>{{ order.notes|linebreaksbr }}</p>{% endif %}
+<p>Please quote the order number on your delivery note and invoice.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

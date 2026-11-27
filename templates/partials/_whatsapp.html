@@ -1,0 +1,26 @@
+{% load i18n site_tags %}{% with wa=site.whatsapp_number|whatsapp_link %}
+<div class="kp-wa" data-wa>
+  <div class="kp-wa__panel" id="kp-wa-panel" hidden role="dialog" aria-labelledby="kp-wa-title">
+    <div class="kp-wa__head">
+      <span class="kp-wa__avatar"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+      <div><strong id="kp-wa-title">{{ site.company_name|default:"Kelhonic Power & Plumbing" }}</strong><small>{% trans "Typically replies during business hours" %}</small></div>
+      <button type="button" class="kp-wa__close" data-wa-close aria-label="{% trans 'Close' %}">&times;</button>
+    </div>
+    <div class="kp-wa__body">
+      <p class="kp-wa__bubble">{% trans "Hello! How can we help you today? Choose an option and we'll continue on WhatsApp." %}</p>
+      {% trans "Hello Kelhonic Power & Plumbing, I would like a quotation for a project." as m1 %}
+      {% trans "Hello Kelhonic Power & Plumbing, I need to report an electrical or plumbing fault." as m2 %}
+      {% trans "Hello Kelhonic Power & Plumbing, I'd like to book a site visit." as m3 %}
+      {% trans "Hello Kelhonic Power & Plumbing, I have a question about my invoice or payment." as m4 %}
+      {% trans "Hello Kelhonic Power & Plumbing, I would like to make an enquiry." as m5 %}
+      <a class="kp-wa__opt" href="{{ wa }}?text={{ m1|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{% trans "Get a quote" %}</a>
+      <a class="kp-wa__opt" href="{{ wa }}?text={{ m2|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{% trans "Report a fault" %}</a>
+      <a class="kp-wa__opt" href="{{ wa }}?text={{ m3|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-calendar-check" aria-hidden="true"></i>{% trans "Book a site visit" %}</a>
+      <a class="kp-wa__opt" href="{{ wa }}?text={{ m4|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-receipt" aria-hidden="true"></i>{% trans "Invoice or payment" %}</a>
+      <a class="kp-wa__opt" href="{{ wa }}?text={{ m5|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-chat-dots" aria-hidden="true"></i>{% trans "Something else" %}</a>
+      <div class="kp-wa__links"><a href="{% url 'enquiries:request' %}">{% trans "Use the quote form" %}</a> · <a href="{% url 'pay_invoice' %}">{% trans "Pay an invoice online" %}</a></div>
+    </div>
+  </div>
+  <a class="kp-wa-float" href="{{ wa }}?text={{ m5|default:'Hello'|urlencode }}" target="_blank" rel="noopener" data-wa-toggle aria-controls="kp-wa-panel" aria-expanded="false" aria-label="{% trans 'Chat with us on WhatsApp' %}"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+</div>
+{% endwith %}

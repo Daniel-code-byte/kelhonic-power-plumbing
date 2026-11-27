@@ -1,0 +1,9 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block thead %}<th>Request</th><th>Person</th><th>Type</th><th>Status</th><th>Answer by</th>{% endblock %}
+{% block row %}
+<td><a class="fw-semibold" href="{% url 'privacy_dash:detail' obj.public_id %}">{{ obj.reference }}</a></td>
+<td>{{ obj.full_name }}<span class="d-cell-sub">{{ obj.email }}</span></td>
+<td>{{ obj.get_kind_display }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+<td class="text-nowrap">{% if obj.due_on %}{{ obj.due_on|date:"j M Y" }}{% if obj.is_overdue %} <span class="d-badge d-badge--danger">Overdue</span>{% elif obj.status == "open" or obj.status == "in_progress" %}<span class="d-cell-sub">{{ obj.days_left }} day{{ obj.days_left|pluralize }} left</span>{% endif %}{% endif %}</td>
+{% endblock %}

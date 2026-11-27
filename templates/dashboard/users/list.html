@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Users</h1><p>Staff accounts and their roles. Access to every page is enforced by role on the server.</p></div>
+  <a class="btn btn-d-accent" href="{% url 'dashboard:users_create' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Add user</a>
+</div>
+
+<section class="d-panel">
+  <form method="get" class="d-filters" data-auto-filter role="search">
+    <div class="d-search">
+      <label class="form-label visually-hidden" for="q">Search users</label>
+      <input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="Search name, username, email or phone">
+    </div>
+    <div>
+      <label class="form-label visually-hidden" for="f-role">Role</label>
+      <select class="form-select" id="f-role" name="role">
+        <option value="">All roles</option>
+        {% for r in roles %}<option value="{{ r.code }}" {% if f_role == r.code %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label visually-hidden" for="f-status">Status</label>
+      <select class="form-select" id="f-status" name="status">
+        <option value="">Any status</option>
+        <option value="active" {% if f_status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if f_status == "inactive" %}selected{% endif %}>Deactivated</option>
+      </select>
+    </div>
+    <button class="btn btn-d-ghost" type="submit">Search</button>
+    {% if is_filtered %}<a class="btn btn-link" href="{% url 'dashboard:users' %}">Clear</a>{% endif %}
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead><tr><th>Name</th><th>Role</th><th>Country</th><th>Status</th><th>Last sign-in</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          {% for u in page_obj %}
+            <tr>
+              <td><a class="d-cell-main" href="{% url 'dashboard:users_edit' u.public_id %}">{{ u.get_full_name|default:u.username }}</a><span class="d-cell-sub">{{ u.email }}</span></td>
+              <td>{% if u.role %}{{ u.role.name }}{% elif u.is_superuser %}System administrator{% else %}<span class="text-muted-d">No role</span>{% endif %}</td>
+              <td>{{ u.country.name|default:"All" }}</td>
+              <td>
+                {% if not u.is_active %}<span class="d-badge d-badge--bad">Deactivated</span>
+                {% elif u.must_change_password %}<span class="d-badge d-badge--warn">Password change pending</span>
+                {% else %}<span class="d-badge d-badge--ok">Active</span>{% endif %}
+              </td>
+              <td class="text-muted-d">{% if u.last_login %}{{ u.last_login|date:"j M Y, H:i" }}{% else %}Never{% endif %}</td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-d-ghost" href="{% url 'dashboard:users_edit' u.public_id %}">Edit</a>
+                {% include "dashboard/partials/_delete_btn.html" with obj=u small=True %}
+                {% if u != user %}
+                  <form method="post" action="{% url 'dashboard:users_toggle' u.public_id %}" class="d-inline"
+                        data-confirm="{% if u.is_active %}{{ u.get_full_name|default:u.username }} will be signed out immediately and will no longer be able to sign in. Their records and history are kept.{% else %}{{ u.get_full_name|default:u.username }} will be able to sign in again with their existing password.{% endif %}"
+                        data-confirm-title="{% if u.is_active %}Deactivate this user?{% else %}Reactivate this user?{% endif %}"
+                        data-confirm-button="{% if u.is_active %}Deactivate{% else %}Reactivate{% endif %}" {% if u.is_active %}data-confirm-danger="1"{% endif %}>
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-d-ghost{% endif %}">{% if u.is_active %}Deactivate{% else %}Reactivate{% endif %}</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "dashboard/partials/_pagination.html" %}
+  {% elif is_filtered %}
+    <div class="d-empty"><i class="bi bi-search" aria-hidden="true"></i><h3>No users match these filters</h3><p>Try a different search term or clear the filters.</p><a class="btn btn-d-ghost" href="{% url 'dashboard:users' %}">Clear filters</a></div>
+  {% else %}
+    <div class="d-empty"><i class="bi bi-people" aria-hidden="true"></i><h3>No staff users yet</h3><p>Add your team so each person can sign in with the access their role allows.</p><a class="btn btn-d-accent" href="{% url 'dashboard:users_create' %}">Add user</a></div>
+  {% endif %}
+</section>
+{% endblock %}

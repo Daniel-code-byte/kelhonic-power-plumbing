@@ -1,0 +1,8 @@
+{% extends "admin/change_list.html" %}
+{% block content_subtitle %}{{ block.super }}
+<div class="kp-slots" role="status">
+  {% for label, used, limit in slot_usage %}
+    <span class="kp-slot{% if used >= limit %} kp-slot--full{% endif %}"><strong>{{ label }}</strong> {{ used }} / {{ limit }}{% if used >= limit %} · full{% endif %}</span>
+  {% endfor %}
+</div>
+{% endblock %}

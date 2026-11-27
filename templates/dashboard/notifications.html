@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>Notifications</h1><p>Alerts about enquiries, applications, approvals and payments that concern your role.</p></div>
+  {% if unread_count %}
+    <form method="post" action="{% url 'dashboard:notifications_mark_all' %}">{% csrf_token %}<button class="btn btn-d-ghost" type="submit"><i class="bi bi-check2-all me-1" aria-hidden="true"></i>Mark all as read</button></form>
+  {% endif %}
+</div>
+<section class="d-panel">
+  <div class="d-filters">
+    <ul class="nav nav-pills">
+      <li class="nav-item"><a class="nav-link {% if show != 'unread' %}active{% endif %}" href="?show=all">All</a></li>
+      <li class="nav-item"><a class="nav-link {% if show == 'unread' %}active{% endif %}" href="?show=unread">Unread{% if unread_count %} ({{ unread_count }}){% endif %}</a></li>
+    </ul>
+  </div>
+  {% for n in page_obj %}
+    <div class="d-notif-row {% if not n.is_read %}is-unread{% endif %}">
+      <span class="d-feed__icon"><i class="bi bi-{% if n.category == 'enquiry' %}inbox{% elif n.category == 'application' %}person-badge{% elif n.category == 'payment' %}cash-coin{% elif n.category == 'contact' %}chat-dots{% elif n.category == 'callback' %}telephone{% else %}bell{% endif %}" aria-hidden="true"></i></span>
+      <div>
+        <strong>{{ n.title }}</strong>
+        {% if n.message %}<span class="d-cell-sub">{{ n.message }}</span>{% endif %}
+        <small class="text-muted-d">{{ n.get_category_display }} · {{ n.created_at|date:"j M Y, H:i" }}</small>
+      </div>
+      <form method="post" action="{% url 'dashboard:notifications_open' n.pk %}">{% csrf_token %}
+        <button class="btn btn-sm btn-d-ghost" type="submit">{% if n.is_read %}Open{% else %}Mark read{% endif %}</button>
+      </form>
+      {% include "dashboard/partials/_delete_btn.html" with obj=n small=True %}
+    </div>
+  {% empty %}
+    <div class="d-empty"><i class="bi bi-bell-slash" aria-hidden="true"></i><h3>{% if show == 'unread' %}No unread notifications{% else %}No notifications yet{% endif %}</h3><p>You'll be notified here when something needs your attention.</p></div>
+  {% endfor %}
+  {% include "dashboard/partials/_pagination.html" %}
+</section>
+{% endblock %}

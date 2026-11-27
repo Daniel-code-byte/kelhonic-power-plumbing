@@ -1,0 +1,139 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ req.full_name }} · {{ req.reference }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ req.full_name }} {% badge req.status req.get_status_display %} {% badge req.priority req.get_priority_display %}</h1>
+    <p>{{ req.reference }} · {{ req.get_topic_display }} · {{ req.get_source_display }} · received {{ req.created_at|date:"D j M Y, H:i" }}</p></div>
+  <div class="d-flex flex-wrap gap-2">{% include "dashboard/partials/_delete_btn.html" with obj=req %}</div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="d-panel mb-4 cc-callcard">
+      <div class="d-panel__body">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="flex-grow-1">
+            <div class="cc-phone">{{ req.phone }}</div>
+            <div class="text-muted-d small">{{ req.get_country_display }}{% if req.location %} · {{ req.location }}{% endif %}{% if req.language == "sw" %} · prefers Kiswahili{% endif %}</div>
+          </div>
+          <a class="btn btn-lg btn-d-primary" href="tel:{{ req.tel }}"><i class="bi bi-telephone-fill me-2" aria-hidden="true"></i>Call now</a>
+          <a class="btn btn-lg btn-success" href="{{ wa_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp</a>
+        </div>
+        {% if req.is_open %}
+        <p class="mt-3 mb-0 {% if req.is_overdue %}text-danger fw-semibold{% endif %}"><i class="bi bi-alarm me-1" aria-hidden="true"></i>
+          {% if req.is_overdue %}Overdue: should have been called by {{ req.due_at|date:"D j M, H:i" }}{% else %}Call by {{ req.due_at|date:"D j M, H:i" }}{% endif %}
+          {% if req.preferred_time != "asap" %} · customer asked for the {{ req.get_preferred_time_display|lower }}{% endif %}</p>
+        {% endif %}
+        {% if danger and req.is_open %}<div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i><strong>Possible danger: {{ danger|lower }}.</strong> Call first. Ask them to switch off at the main switch if it is safe, and to call 999 / 112 if anyone is hurt.</div>{% endif %}
+        {% if req.message %}<div class="cc-note mt-3"><strong>Customer's note</strong><br>{{ req.message|linebreaksbr }}</div>{% endif %}
+      </div>
+    </section>
+
+    {% if req.is_open %}
+      {% if not req.assigned_to %}
+      <form method="post" class="d-panel mb-4">{% csrf_token %}<input type="hidden" name="action" value="take">
+        <div class="d-panel__body d-flex flex-wrap align-items-center gap-3"><p class="mb-0 flex-grow-1">No one has taken this call yet.</p><button class="btn btn-d-primary" type="submit">Take this call</button></div>
+      </form>
+      {% endif %}
+      {% if is_mine or can_manage or not req.assigned_to %}
+      <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="log">
+        <div class="d-panel__head"><h2>Log a call</h2><small>After {{ max_tries }} unanswered tries it's marked unreachable</small></div>
+        <div class="d-panel__body">
+          <fieldset class="mb-3"><legend class="form-label">{{ log_form.result.label }}</legend>
+            <div class="cc-results">{% for r in log_form.result %}<label class="cc-result">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+            {% for e in log_form.result.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          </fieldset>
+          <div class="row g-3">
+            <div class="col-12">{% include "partials/_field.html" with field=log_form.notes %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=log_form.minutes %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=log_form.call_again_at %}</div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Save call</button></div>
+      </form>
+
+      <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="complete">
+        <div class="d-panel__head"><h2>Finish this call-back</h2></div>
+        <div class="d-panel__body"><div class="row g-3">
+          <div class="col-md-6">{% include "partials/_field.html" with field=done_form.outcome %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=done_form.note %}</div></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 justify-content-end px-3 py-3 border-top bg-light">
+          <button class="btn btn-d-ghost" type="submit">Complete</button>
+          <button class="btn btn-d-primary" type="submit" name="next" value="1">Complete and open next call</button>
+        </div>
+      </form>
+      {% endif %}
+    {% else %}
+      <section class="d-panel mb-4"><div class="d-panel__body d-flex flex-wrap gap-3 align-items-center">
+        <div class="flex-grow-1">{% if req.outcome %}<strong>{{ req.get_outcome_display }}</strong>{% endif %}{% if req.outcome_note %}<p class="mb-0">{{ req.outcome_note|linebreaksbr }}</p>{% endif %}
+          <small class="text-muted-d">Closed {{ req.completed_at|date:"D j M Y, H:i" }}</small></div>
+        <form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="reopen"><button class="btn btn-d-ghost" type="submit">Reopen</button></form>
+      </div></section>
+    {% endif %}
+
+    <section class="d-panel mb-4">
+      <div class="d-panel__head"><h2>Call history</h2><small>{{ attempts|length }} call{{ attempts|length|pluralize }}</small></div>
+      <div class="d-panel__body">
+        {% for a in attempts %}
+          <div class="cc-attempt">
+            <span class="cc-attempt__icon cc-attempt__icon--{% if a.result == 'answered' %}ok{% elif a.result == 'wrong_number' %}bad{% else %}warn{% endif %}"><i class="bi bi-{% if a.direction == 'in' %}telephone-inbound{% else %}telephone-outbound{% endif %}" aria-hidden="true"></i></span>
+            <div><strong>{{ a.get_result_display }}</strong>{% if a.minutes %} · {{ a.minutes }} min{% endif %}
+              <span class="d-cell-sub">{{ a.created_at|date:"D j M, H:i" }} · {{ a.agent.get_full_name|default:a.agent.username|default:"—" }} · {{ a.get_direction_display }}</span>
+              {% if a.notes %}<p class="mb-0 mt-1">{{ a.notes|linebreaksbr }}</p>{% endif %}</div>
+          </div>
+        {% empty %}<p class="text-muted-d mb-0">No calls yet.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Handling</h2></div>
+      <div class="d-panel__body">
+        <p class="mb-2">Taken by: <strong>{% if req.assigned_to %}{{ req.assigned_to.get_full_name|default:req.assigned_to.username }}{% else %}nobody yet{% endif %}</strong></p>
+        {% if can_manage and req.is_open %}
+        <form method="post" class="d-flex gap-2 mb-3">{% csrf_token %}<input type="hidden" name="action" value="assign">
+          <label class="visually-hidden" for="agent">Assign to</label>
+          <select class="form-select" id="agent" name="agent"><option value="">Unassigned</option>{% for u in agents %}<option value="{{ u.pk }}" {% if u.pk == req.assigned_to_id %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select>
+          <button class="btn btn-d-ghost" type="submit">Assign</button></form>
+        {% endif %}
+        {% if req.is_open %}
+        <form method="post" class="d-flex gap-2 mb-3">{% csrf_token %}<input type="hidden" name="action" value="priority">
+          <label class="visually-hidden" for="priority">Priority</label>
+          <select class="form-select" id="priority" name="priority">{% for v, l in priorities %}<option value="{{ v }}" {% if v == req.priority %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+          <button class="btn btn-d-ghost" type="submit">Set priority</button></form>
+        <form method="post" class="m-0" data-confirm="Cancel this call-back? Use this for duplicates or requests made by mistake.">{% csrf_token %}<input type="hidden" name="action" value="cancel">
+          <button class="btn btn-link text-danger p-0" type="submit">Cancel this call-back</button></form>
+        {% endif %}
+      </div></section>
+
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Next steps</h2></div>
+      <div class="d-panel__body d-grid gap-2">
+        {% if req.enquiry %}<a class="btn btn-d-ghost text-start" href="{% url 'dashboard:enquiries_detail' req.enquiry.public_id %}"><i class="bi bi-inbox me-2" aria-hidden="true"></i>Quote request {{ req.enquiry.reference }}</a>
+        {% else %}{% can "manage_enquiries" as can_enq %}{% if can_enq %}<a class="btn btn-d-ghost text-start" href="{% url 'dashboard:enquiries_create' %}?callback={{ req.public_id }}"><i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>Create a quote request from this call</a>{% endif %}{% endif %}
+        {% can "manage_network" as can_dispatch %}{% if can_dispatch %}<a class="btn btn-d-ghost text-start" href="{% url 'netdash:dispatch' %}?callback={{ req.public_id }}"><i class="bi bi-person-gear me-2" aria-hidden="true"></i>Send a technician (create a job)</a>{% endif %}
+        {% if req.email %}<a class="btn btn-d-ghost text-start" href="mailto:{{ req.email }}?subject={{ req.reference|urlencode }}"><i class="bi bi-envelope me-2" aria-hidden="true"></i>Email {{ req.email }}</a>{% endif %}
+      </div></section>
+
+    {% if others or enquiries %}
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Same phone number</h2></div>
+      <div class="d-panel__body">
+        {% for o in others %}<p class="mb-1"><a href="{% url 'calls:detail' o.public_id %}">{{ o.reference }}</a> · {{ o.get_topic_display }} · {% badge o.status o.get_status_display %} <span class="text-muted-d small">{{ o.created_at|date:"j M Y" }}</span></p>{% endfor %}
+        {% for e in enquiries %}<p class="mb-1"><a href="{% url 'dashboard:enquiries_detail' e.public_id %}">{{ e.reference }}</a> · quote request · {% badge e.status e.get_status_display %}</p>{% endfor %}
+      </div></section>
+    {% endif %}
+
+    <section class="d-panel"><div class="d-panel__head"><h2>Call guide</h2></div>
+      <div class="d-panel__body small">
+        <ol class="ps-3 mb-0">
+          <li>Introduce yourself: "Hello, this is [your name] from Kelhonic Power &amp; Plumbing, returning your call."</li>
+          <li>Confirm the name and the reason for the call.</li>
+          <li>If there is any danger (sparks, burning smell, shock, flooding near power), tell them to switch off at the main switch if it is safe, and give priority.</li>
+          <li>For work: get the location and what's needed, then create a quote request or book a technician.</li>
+          <li>Remind them: <strong>all payments go to Kelhonic only</strong>, never to a technician.</li>
+          <li>Log the call and record the outcome before moving on.</li>
+        </ol>
+      </div></section>
+  </div>
+</div>
+{% endblock %}

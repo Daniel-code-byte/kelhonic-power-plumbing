@@ -1,0 +1,12 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Dear {{ invoice.client.name }},</p>
+<p>Please find attached invoice <strong>{{ invoice.number }}</strong>.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;margin:16px 0;">
+<tr><td style="padding:9px 13px;background:#F5F7FA;width:40%;">Amount due</td><td style="padding:9px 13px;font-weight:bold;">{{ invoice.currency.symbol }} {{ invoice.outstanding|floatformat:2 }}</td></tr>
+<tr><td style="padding:9px 13px;background:#F5F7FA;">Due date</td><td style="padding:9px 13px;">{{ invoice.due_date|date:"j F Y" }}</td></tr></table>
+<p>You can pay securely online by card, bank or mobile money through Paystack:</p>
+<p style="margin:24px 0;"><a href="{{ pay_url }}" style="background:#102B50;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:bold;display:inline-block;">View and pay invoice</a></p>
+<p style="color:#586577;font-size:13px;">This payment link is unique to your invoice and valid for 90 days. For other payment options, reply to this email or call {{ site.primary_phone }}.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}

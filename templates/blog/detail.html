@@ -1,0 +1,41 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block meta_description %}{{ post.excerpt }}{% endblock %}
+{% block extra_head %}
+<meta property="og:type" content="article"><meta property="og:title" content="{{ post.title }}"><meta property="og:description" content="{{ post.excerpt }}">
+{% if post.cover_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.cover_image.url }}">{% endif %}
+{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="tips" heading=post.title lead=post.excerpt crumbs=crumbs image=post.cover_image %}
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <article class="col-lg-8 kp-article">
+        <p class="kp-post__meta mb-4"><span class="kp-person__tag">{% trans post.get_category_display %}</span> {{ post.published_at|date:"j F Y" }}{% if post.author %} · {{ post.author.get_full_name|default:post.author.username }}{% endif %} · {% blocktrans count m=post.reading_minutes %}{{ m }} min read{% plural %}{{ m }} min read{% endblocktrans %}</p>
+        {% if post.cover_image %}<img class="kp-article__cover" src="{{ post.cover_image.url }}" alt="">{% endif %}
+        <div class="kp-prose">
+          {% for b in post.blocks %}
+            {% if b.type == "h" %}<h2>{{ b.text }}</h2>{% elif b.type == "ul" %}<ul>{% for i in b.items %}<li>{{ i }}</li>{% endfor %}</ul>{% else %}<p>{{ b.text|linebreaksbr }}</p>{% endif %}
+          {% endfor %}
+        </div>
+        <div class="kp-share mt-5">
+          <span>{% trans "Share" %}:</span>
+          {% with url=request.build_absolute_uri %}
+          <a href="https://wa.me/?text={{ post.title|urlencode }}%20{{ url|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-facebook" aria-hidden="true"></i> Facebook</a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ url|urlencode }}" target="_blank" rel="noopener"><i class="bi bi-linkedin" aria-hidden="true"></i> LinkedIn</a>
+          {% endwith %}
+        </div>
+      </article>
+      <aside class="col-lg-4">
+        <div class="kp-office">
+          <h2 class="h4">{% trans "Need a professional?" %}</h2>
+          <p>{% trans "Our technicians handle electrical, solar, plumbing and drainage work across Kenya." %}</p>
+          <a class="btn btn-copper w-100" href="{% url 'enquiries:request' %}">{% trans "Request a quote" %}</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% if related %}<section class="kp-section kp-section--light"><div class="container"><h2 class="kp-heading mb-5">{% trans "More tips" %}</h2><div class="kp-posts">{% for post in related %}{% include "blog/_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

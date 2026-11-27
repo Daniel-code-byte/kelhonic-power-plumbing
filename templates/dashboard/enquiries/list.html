@@ -1,0 +1,20 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block above_table %}
+<div class="d-pipeline mb-3" role="list" aria-label="Pipeline by status">
+  {% for v, l, n in pipeline %}<a role="listitem" class="d-pipe {% if request.GET.status == v %}is-active{% endif %}" href="?status={{ v }}"><span>{{ l }}</span><strong>{{ n }}</strong></a>{% endfor %}
+</div>
+<div class="d-flex flex-wrap gap-2 mb-3 small">
+  <a class="btn btn-sm btn-d-ghost {% if request.GET.mine == '1' %}active{% endif %}" href="?mine=1">Assigned to me</a>
+  <a class="btn btn-sm btn-d-ghost {% if request.GET.due == '1' %}active{% endif %}" href="?due=1">Follow-ups due</a>
+</div>
+{% endblock %}
+{% block thead %}<th>Reference</th><th>Client</th><th>Service</th><th>Country</th><th>Status</th><th>Assigned</th><th>Follow-up</th><th>Received</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:enquiries_detail' obj.public_id %}">{{ obj.reference }}</a>{% if obj.source == "manual" %}<span class="d-cell-sub">Recorded by staff</span>{% endif %}</td>
+<td>{{ obj.full_name }}<span class="d-cell-sub">{{ obj.organisation|default:obj.email }}</span></td>
+<td>{{ obj.service.short_title }}</td><td>{{ obj.get_country_display }}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+<td>{{ obj.assigned_to.get_full_name|default:"—" }}</td>
+<td class="num">{{ obj.follow_up_date|date:"j M"|default:"—" }}</td>
+<td class="num text-muted-d">{{ obj.created_at|date:"j M Y" }}</td>
+{% endblock %}

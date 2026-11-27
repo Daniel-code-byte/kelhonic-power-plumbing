@@ -1,0 +1,22 @@
+{% extends "base/base.html" %}{% load i18n %}
+{% block title %}{% trans "Areas we serve" %}{% endblock %}
+{% block meta_description %}{% trans "Towns where verified Kelhonic electricians and plumbers work in Kenya and Nigeria." %}{% endblock %}
+{% block content %}
+{% trans "Areas we serve" as heading %}{% trans "Towns where verified Kelhonic technicians work today. Choose a town to see who is near and available." as lead %}
+{% include "partials/_page_header.html" with page="contact" heading=heading lead=lead crumbs=crumbs %}
+<section class="kp-section">
+  <div class="container">
+    {% for g in groups %}
+      <h2 class="kp-heading mt-2">{{ g.label }}</h2>
+      {% if g.regions %}
+      <div class="kp-areas">
+        {% for key, towns in g.regions %}<div class="kp-areas__region"><h3 class="h6">{{ key.1 }} <small class="text-muted-kp">· {{ key.0 }}</small></h3>
+          <ul class="kp-townlinks">{% for t in towns %}<li><a href="{{ t.page_url }}">{{ t.name }}</a></li>{% endfor %}</ul></div>{% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted-kp mb-5">{% trans "No towns listed yet. Our office can still arrange a visit." %} <a href="{% url 'callcenter:request' %}">{% trans "Ask us to call you" %}</a></p>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

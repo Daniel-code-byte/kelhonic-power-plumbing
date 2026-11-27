@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}System status{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>System status {% if ok and not warnings %}<span class="d-badge d-badge--ok">Healthy</span>{% elif ok %}<span class="d-badge d-badge--warn">Needs attention</span>{% else %}<span class="d-badge d-badge--bad">Problem</span>{% endif %}</h1>
+    <p>Database: {{ db_engine }} · uptime check at <code>/healthz/</code></p></div>
+  {% if can_backup %}<form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="backup"><button class="btn btn-d-accent" type="submit" data-loading><i class="bi bi-hdd me-1" aria-hidden="true"></i>Back up now</button></form>{% endif %}
+</div>
+{% if warnings %}<div class="alert alert-warning"><ul class="mb-0 ps-3">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+<section class="d-ledger mb-4" aria-label="Summary">
+  <div class="d-ledger__cell"><div class="d-ledger__label">Database</div><div class="d-ledger__value">{% if checks.database == "ok" %}OK{% else %}Error{% endif %}</div></div>
+  <div class="d-ledger__cell{% if flags_open %} d-ledger__cell--accent{% endif %}"><div class="d-ledger__label">Open security alerts</div><div class="d-ledger__value"><a href="{% url 'security:alerts' %}">{{ flags_open }}</a></div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Failed sign-ins, 24 h</div><div class="d-ledger__value">{{ failed_logins_24h }}{% if lockouts_24h %}<small class="d-block fs-6 fw-normal">{{ lockouts_24h }} lockout{{ lockouts_24h|pluralize }}</small>{% endif %}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Staff with two-step</div><div class="d-ledger__value">{{ staff_2fa }} of {{ staff_total }}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Server errors, 24 h</div><div class="d-ledger__value">{{ errors_24h }}</div></div>
+  <div class="d-ledger__cell"><div class="d-ledger__label">Disk free</div><div class="d-ledger__value">{% if disk %}{{ disk.free_gb }} GB{% else %}—{% endif %}</div></div>
+</section>
+<div class="row g-4">
+  <div class="col-xl-6">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Backups</h2><small>{% if last_backup %}Last good: {{ last_backup.started_at|timesince }} ago{% else %}None yet{% endif %}</small></div>
+      {% if backups %}<div class="table-responsive"><table class="table align-middle mb-0"><tbody>
+        {% for b in backups %}<tr><td class="text-nowrap">{{ b.started_at|date:"j M Y H:i" }}</td><td>{% badge b.status b.get_status_display %}</td><td>{{ b.method }}</td><td class="text-end text-nowrap">{% if b.size_bytes %}{{ b.size_bytes|filesizeformat }}{% endif %}</td>
+          <td class="text-nowrap">{% if b.offsite_status == "ok" %}<span class="d-badge d-badge--ok" title="{{ b.offsite_location }}">Off-site copy</span>{% elif b.offsite_status == "failed" %}<span class="d-badge d-badge--danger">Off-site failed</span>{% elif b.offsite_status == "skipped" %}<span class="d-badge d-badge--neutral">This server only</span>{% endif %}</td></tr>
+        {% if b.error %}<tr><td colspan="5" class="small text-danger">{{ b.error|truncatechars:200 }}</td></tr>{% endif %}
+        {% if b.offsite_error %}<tr><td colspan="5" class="small text-danger">Off-site: {{ b.offsite_error|truncatechars:200 }}</td></tr>{% endif %}{% endfor %}
+      </tbody></table></div>{% else %}<div class="d-panel__body"><p class="mb-0 text-muted-d">Schedule <code>deploy/backup.sh</code> every night. It backs up the database and uploads, and copies an encrypted set off-site when <code>OFFSITE_REMOTE</code> is set.</p></div>{% endif %}
+      {% if not offsite_configured %}<div class="d-panel__body border-top small"><strong>Off-site copies are off.</strong> A backup on the same server is lost with the server. Set <code>OFFSITE_REMOTE</code> and <code>BACKUP_ENCRYPTION_KEY</code> in .env (see README, "Database backups").</div>{% endif %}</section>
+    <section class="d-panel"><div class="d-panel__head"><h2>Scheduled jobs</h2></div>
+      <div class="table-responsive"><table class="table align-middle mb-0"><tbody>
+        {% for name, r in jobs.items %}<tr><td><code>{{ name }}</code></td><td>{% if r %}{% if r.ok %}<span class="d-badge d-badge--ok">OK</span>{% else %}<span class="d-badge d-badge--bad">Failed</span>{% endif %}{% else %}<span class="d-badge d-badge--neutral">Never run</span>{% endif %}</td><td class="text-end small text-muted-d">{% if r %}{{ r.started_at|timesince }} ago{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div></section>
+  </div>
+  <div class="col-xl-6">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Server errors</h2><small>Grouped by where they happen</small></div>
+      {% if errors %}<ul class="rec-list">{% for e in errors %}<li class="rec-item rec-item--bad"><i class="bi bi-bug" aria-hidden="true"></i>
+        <div class="flex-grow-1"><strong>{{ e.exception }}</strong> × {{ e.count }}<p class="mb-0 small">{{ e.message|truncatechars:140 }}</p><p class="mb-0 small text-muted-d">{{ e.method }} {{ e.path }} · {{ e.location }} · last {{ e.last_seen|timesince }} ago</p></div>
+        <form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="resolve_error"><input type="hidden" name="pk" value="{{ e.pk }}"><button class="btn btn-sm btn-d-ghost" type="submit">Fixed</button></form></li>{% endfor %}</ul>
+      {% else %}<div class="d-panel__body"><p class="mb-0 text-muted-d">No unresolved server errors.</p></div>{% endif %}</section>
+    {% if staff_without_2fa %}<section class="d-panel"><div class="d-panel__head"><h2>Staff without two-step sign-in</h2></div><div class="d-panel__body">
+      <p class="small text-muted-d">Ask them to turn it on from their account menu. Set <code>STAFF_2FA_REQUIRED=True</code> to make it compulsory.</p>
+      <p class="mb-0">{% for u in staff_without_2fa %}{{ u.get_full_name|default:u.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div></section>{% endif %}
+  </div>
+</div>
+{% endblock %}

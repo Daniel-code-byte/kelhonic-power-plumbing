@@ -1,0 +1,9 @@
+{% extends "dashboard/generic/list.html" %}
+{% block thead %}<th>Client</th><th>Category</th><th>Country</th><th>Contact</th><th class="num">Projects</th><th class="num">Invoices</th><th>Portal</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:clients_detail' obj.public_id %}">{{ obj.name }}</a><span class="d-cell-sub">{{ obj.client_number }}{% if obj.organisation %} · {{ obj.organisation }}{% endif %}</span></td>
+<td>{{ obj.get_category_display }}</td><td>{{ obj.country.name }}</td>
+<td>{{ obj.phone }}<span class="d-cell-sub">{{ obj.email }}</span></td>
+<td class="num">{{ obj.n_projects }}</td><td class="num">{{ obj.n_invoices }}</td>
+<td>{% if obj.portal_user_id %}<span class="d-badge d-badge--ok">Active</span>{% else %}<span class="text-muted-d">—</span>{% endif %}</td>
+{% endblock %}

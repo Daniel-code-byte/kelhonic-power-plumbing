@@ -1,0 +1,30 @@
+{% extends "dashboard/generic/list.html" %}
+{% block above_table %}
+<div class="row g-3 mb-3">
+  <div class="col-12 col-lg-4"><section class="d-panel h-100 p-3">
+    <h2 class="h6 mb-3">Last 30 days</h2>
+    <p class="mb-1"><strong class="fs-4">{{ stats.total }}</strong> messages</p>
+    {% if stats.rate is not None %}<p class="mb-1"><strong>{{ stats.rate }}%</strong> answered</p>{% endif %}
+    <p class="mb-0 text-muted-d small">{{ stats.unanswered }} the assistant couldn't answer</p>
+  </section></div>
+  <div class="col-12 col-md-6 col-lg-4"><section class="d-panel h-100 p-3">
+    <h2 class="h6 mb-3">Most asked about</h2>
+    {% if top_topics %}<ol class="mb-0 ps-3 small">{% for name, n in top_topics %}<li>{{ name }} <span class="text-muted-d">({{ n }})</span></li>{% endfor %}</ol>
+    {% else %}<p class="text-muted-d small mb-0">Nothing yet.</p>{% endif %}
+  </section></div>
+  <div class="col-12 col-md-6 col-lg-4"><section class="d-panel h-100 p-3">
+    <h2 class="h6 mb-1">Questions it couldn't answer</h2>
+    <p class="text-muted-d small">Add these as FAQs in Website content and the assistant will start answering them.</p>
+    {% if missed %}<ul class="mb-0 ps-3 small">{% for m in missed %}<li>{{ m.question }}{% if m.n > 1 %} <span class="text-muted-d">(×{{ m.n }})</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="text-muted-d small mb-0">None in the last 30 days.</p>{% endif %}
+  </section></div>
+</div>
+{% endblock %}
+{% block thead %}<th>Question</th><th>Topic</th><th>Answered</th><th>Language</th><th>When</th>{% endblock %}
+{% block row %}
+<td>{{ obj.question }}{% if obj.page %}<span class="d-cell-sub">on {{ obj.page }}</span>{% endif %}</td>
+<td>{{ obj.topic_name }}</td>
+<td>{% if obj.answered %}<span class="d-badge d-badge--ok">Yes</span>{% else %}<span class="d-badge d-badge--warn">No</span>{% endif %}</td>
+<td>{% if obj.language == "sw" %}Kiswahili{% else %}English{% endif %}</td>
+<td class="num text-muted-d text-nowrap">{{ obj.created_at|date:"j M Y H:i" }}</td>
+{% endblock %}

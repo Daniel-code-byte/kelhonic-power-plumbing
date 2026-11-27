@@ -1,0 +1,12 @@
+{% comment %}Shows a signature record. Expects sig, intact.{% endcomment %}
+<div class="kp-signed{% if not intact %} kp-signed--changed{% endif %}">
+  <div class="kp-signed__head"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+    <strong>Signed by {{ sig.signer_name }}{% if sig.signer_title %}, {{ sig.signer_title }}{% endif %}</strong></div>
+  {% if sig.signature_png %}<img class="kp-signed__img" src="data:image/png;base64,{{ sig_b64 }}" alt="Signature of {{ sig.signer_name }}">{% endif %}
+  <dl class="kp-signed__meta">
+    <dt>Signed</dt><dd>{{ sig.signed_at|date:"j F Y, H:i" }} ({{ sig.get_method_display|lower }})</dd>
+    <dt>Revision</dt><dd>{{ sig.revision }}</dd>
+    <dt>Fingerprint</dt><dd class="kp-signed__hash">{{ sig.document_hash }}</dd>
+  </dl>
+  {% if not intact %}<p class="kp-signed__warn mb-0"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> This quotation has changed since it was signed. The signature applies only to revision {{ sig.revision }}.</p>{% endif %}
+</div>

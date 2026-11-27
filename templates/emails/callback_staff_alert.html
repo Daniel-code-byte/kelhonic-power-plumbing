@@ -1,0 +1,12 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p style="font-size:17px;font-weight:bold;margin-top:0;">{{ req.get_priority_display }} call-back request</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #DDE3EA;margin:12px 0;">
+  <tr><td style="padding:8px 12px;background:#F5F7FA;width:38%;">Customer</td><td style="padding:8px 12px;font-weight:bold;">{{ req.full_name }}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Phone</td><td style="padding:8px 12px;"><a href="tel:{{ req.tel }}">{{ req.phone }}</a></td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">About</td><td style="padding:8px 12px;">{{ req.get_topic_display }}</td></tr>
+  <tr><td style="padding:8px 12px;background:#F5F7FA;">Call by</td><td style="padding:8px 12px;">{{ req.due_at|date:"j M Y, H:i" }}</td></tr>
+</table>
+{% if req.message %}<p>{{ req.message|linebreaksbr }}</p>{% endif %}
+<p><a href="{{ site_url }}/dashboard/calls/{{ req.public_id }}/">Open it in the call desk</a></p>
+{% endblock %}

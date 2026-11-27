@@ -1,0 +1,12 @@
+# Kelhonic scheduled jobs. Install for the app user with:  crontab -u kelhonic deploy/crontab.txt
+# (times are the server's local time; set the server to Africa/Nairobi)
+APP=/var/www/kelhonic/app
+
+# Daily housekeeping: contract billing, eTIMS retries, reminders, fraud scan, stock alerts, visitor data pruning
+30 5 * * *   cd $APP && venv/bin/python manage.py daily_tasks >> /var/log/kelhonic-daily.log 2>&1
+
+# Nightly backup, encrypted off-site copy when OFFSITE_REMOTE is set
+15 2 * * *   $APP/deploy/backup.sh >> /var/log/kelhonic-backup.log 2>&1
+
+# Health watch: emails the owner about database, disk, backup or scheduled-job problems
+*/15 * * * * cd $APP && venv/bin/python manage.py monitor --quiet >> /var/log/kelhonic-monitor.log 2>&1

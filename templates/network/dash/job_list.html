@@ -1,0 +1,10 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block actions %}{% can "manage_network" as can_m %}{% if can_m %}<a class="btn btn-d-ghost" href="{% url 'netdash:schedule' %}"><i class="bi bi-calendar-week me-1" aria-hidden="true"></i>Schedule</a><a class="btn btn-d-accent" href="{% url 'netdash:dispatch' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Assign a job</a>{% endif %}{% endblock %}
+{% block thead %}<th>Job</th><th>Technician</th><th>Location</th><th class="num">Amount</th><th>Status</th>{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'netdash:job' obj.public_id %}">{{ obj.customer_name }}</a><span class="d-cell-sub">{{ obj.reference }} · {{ obj.created_at|date:"j M, H:i" }}</span></td>
+<td>{{ obj.professional.display_name }}{% if obj.scheduled_for %}<span class="d-cell-sub"><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ obj.scheduled_for|date:"D j M, H:i" }}</span>{% endif %}</td>
+<td>{{ obj.town.name }}<span class="d-cell-sub">{{ obj.location_detail|truncatechars:40 }}</span></td>
+<td class="num">{% if obj.invoice %}{{ obj.invoice.total|money:obj.invoice.currency }}{% else %}{{ obj.proposed_total|floatformat:2 }} <span class="d-cell-sub">proposed, pre-tax</span>{% endif %}</td>
+<td>{% badge obj.status obj.get_status_display %}{% if obj.disputed_at %}<span class="d-cell-sub text-danger"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> customer problem</span>{% elif obj.customer_signed_off_at and obj.status == "completed" %}<span class="d-cell-sub">customer signed off</span>{% endif %}</td>
+{% endblock %}

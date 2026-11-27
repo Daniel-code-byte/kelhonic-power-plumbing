@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ c.name }}</h1><p>{{ c.client_number }} · {{ c.get_category_display }} · {{ c.country.name }} · registered {{ c.created_at|date:"j M Y" }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    {% can "manage_quotations" as mq %}{% if mq %}<a class="btn btn-d-ghost" href="{% url 'dashboard:quotations_create' %}?client={{ c.public_id }}">New quotation</a>{% endif %}
+    {% can "manage_invoices" as mi %}{% if mi %}<a class="btn btn-d-ghost" href="{% url 'dashboard:invoices_create' %}?client={{ c.public_id }}">New invoice</a>{% endif %}
+    {% can "manage_projects" as mp %}{% if mp %}<a class="btn btn-d-ghost" href="{% url 'dashboard:projects_create' %}?client={{ c.public_id }}">New project</a>{% endif %}
+    {% include "dashboard/partials/_delete_btn.html" with obj=c %}
+    {% can "manage_clients" as mc %}{% if mc %}<a class="btn btn-d-primary" href="{% url 'dashboard:clients_edit' c.public_id %}">Edit</a>{% endif %}
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Details</h2></div>
+      <dl class="d-panel__body small mb-0">
+        {% if c.organisation %}<dt>Organisation</dt><dd>{{ c.organisation }}</dd>{% endif %}
+        <dt>Email</dt><dd><a href="mailto:{{ c.email }}">{{ c.email }}</a></dd>
+        <dt>Phone</dt><dd><a href="tel:{{ c.phone }}">{{ c.phone }}</a></dd>
+        <dt>Address</dt><dd>{{ c.physical_address|linebreaksbr|default:"—" }}{% if c.city or c.county_state %}<br>{{ c.city }}{% if c.county_state %}, {{ c.county_state }}{% endif %}{% endif %}</dd>
+        {% if c.kra_pin %}<dt>KRA PIN</dt><dd>{{ c.kra_pin }}</dd>{% endif %}
+        {% if c.registration_details %}<dt>Registration</dt><dd>{{ c.registration_details }}</dd>{% endif %}
+        {% if c.notes %}<dt>Internal notes</dt><dd style="white-space:pre-line">{{ c.notes }}</dd>{% endif %}
+      </dl>
+    </section>
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Client portal</h2></div>
+      <div class="d-panel__body small">
+        {% if c.portal_user %}<p>Portal account: <strong>{% if c.portal_user.is_active %}active{% else %}inactive{% endif %}</strong>{% if c.portal_user.last_login %}, last sign-in {{ c.portal_user.last_login|date:"j M Y" }}{% endif %}.</p>{% else %}<p>No portal account yet. Inviting sends a secure link to set a password.</p>{% endif %}
+        {% if mc %}<form method="post" action="{% url 'dashboard:clients_invite' c.public_id %}">{% csrf_token %}<button class="btn btn-sm btn-d-accent" type="submit">{% if c.portal_user %}Re-send portal link{% else %}Invite to portal{% endif %}</button></form>{% endif %}
+      </div>
+    </section>
+    {% if mc %}<form method="post" action="{% url 'dashboard:clients_archive' c.public_id %}" data-confirm="The client is hidden from lists and their portal access is switched off. All records are kept." data-confirm-button="Archive client" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">Archive client</button></form>{% endif %}
+  </div>
+  <div class="col-lg-8">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Enquiries</h2></div>
+      {% if enquiries %}<div class="table-responsive"><table class="table table-sm"><tbody>{% can "view_enquiries" as can_enq %}{% for e in enquiries %}<tr><td><a {% if can_enq %}href="{% url 'dashboard:enquiries_detail' e.public_id %}"{% endif %}>{{ e.reference }}</a></td><td>{{ e.service.short_title }}</td><td>{% badge e.status e.get_status_display %}</td><td class="num text-muted-d">{{ e.created_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="d-panel__body text-muted-d mb-0">No enquiries.</p>{% endif %}
+    </section>
+    {% if quotations is not None %}<section class="d-panel mb-4"><div class="d-panel__head"><h2>Quotations</h2></div>
+      {% if quotations %}<div class="table-responsive"><table class="table table-sm"><tbody>{% for q in quotations %}<tr><td><a href="{% url 'dashboard:quotations_detail' q.public_id %}">{{ q.number }}</a></td><td>{{ q.project_title|truncatechars:40 }}</td><td class="num text-end">{{ q.grand_total|money:q.currency }}</td><td>{% badge q.status q.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="d-panel__body text-muted-d mb-0">No quotations.</p>{% endif %}
+    </section>{% endif %}
+    {% if projects is not None %}<section class="d-panel mb-4"><div class="d-panel__head"><h2>Projects</h2></div>
+      {% if projects %}<div class="table-responsive"><table class="table table-sm"><tbody>{% for p in projects %}<tr><td><a href="{% url 'dashboard:projects_detail' p.public_id %}">{{ p.reference }}</a></td><td>{{ p.title|truncatechars:40 }}</td><td>{{ p.progress }}%</td><td>{% badge p.status p.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="d-panel__body text-muted-d mb-0">No projects.</p>{% endif %}
+    </section>{% endif %}
+    {% if invoices is not None %}<section class="d-panel mb-4"><div class="d-panel__head"><h2>Invoices</h2></div>
+      {% if invoices %}<div class="table-responsive"><table class="table table-sm"><tbody>{% can "manage_invoices" "view_financials" as can_inv %}{% for i in invoices %}<tr><td><a {% if can_inv %}href="{% url 'dashboard:invoices_detail' i.public_id %}"{% endif %}>{{ i.number }}</a></td><td class="num text-end">{{ i.total|money:i.currency }}</td><td class="num text-end">Balance {{ i.outstanding|money:i.currency }}</td><td>{% badge i.status i.get_status_display %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="d-panel__body text-muted-d mb-0">No invoices.</p>{% endif %}
+    </section>{% endif %}
+    {% if tickets %}<section class="d-panel"><div class="d-panel__head"><h2>Support requests</h2></div><div class="table-responsive"><table class="table table-sm"><tbody>{% for t in tickets %}<tr><td>{{ t.reference }}</td><td>{{ t.subject }}</td><td>{% badge t.status t.get_status_display %}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+  </div>
+</div>
+{% endblock %}

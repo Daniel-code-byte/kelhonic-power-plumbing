@@ -1,0 +1,23 @@
+{% extends "base/base.html" %}{% load i18n %}
+{% block title %}{% if dr %}{% trans "Request confirmed" %}{% else %}{% trans "Link expired" %}{% endif %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="kp-section">
+  <div class="container" style="max-width:760px">
+    <div class="kp-form-panel text-center">
+      {% if dr %}
+        <i class="bi bi-check-circle" style="font-size:3.5rem;color:#1F7A4A" aria-hidden="true"></i>
+        <h1 class="h2 mt-3">{% trans "Your request is confirmed" %}</h1>
+        <p class="lead mx-auto">{% trans "Keep this reference:" %}</p>
+        <p class="kp-display my-3" style="font-size:2rem;color:var(--kp-navy)">{{ dr.reference }}</p>
+        {% if dr.due_on %}<p>{% blocktrans with due=dr.due_on|date:"j F Y" %}We'll reply by email by {{ due }}.{% endblocktrans %}</p>{% endif %}
+      {% else %}
+        <i class="bi bi-exclamation-circle" style="font-size:3.5rem;color:#B2541B" aria-hidden="true"></i>
+        <h1 class="h2 mt-3">{% trans "This link has expired" %}</h1>
+        <p class="lead mx-auto">{% trans "Confirmation links work for 3 days. Please send your request again." %}</p>
+        <a class="btn btn-navy mt-2" href="{% url 'privacy:request' %}">{% trans "Start again" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

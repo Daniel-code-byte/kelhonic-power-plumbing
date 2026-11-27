@@ -1,0 +1,10 @@
+{% load i18n %}{% if client_logos %}
+<section class="kp-logos" aria-labelledby="logos-title">
+  <div class="container">
+    <h2 id="logos-title" class="kp-logos__title">{% trans "Trusted by" %}</h2>
+    <ul class="kp-logos__row">
+      {% for c in client_logos %}<li>{% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener" title="{{ c.name }}">{% endif %}<img src="{{ c.logo.url }}" alt="{{ c.name }}" loading="lazy">{% if c.website %}</a>{% endif %}</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

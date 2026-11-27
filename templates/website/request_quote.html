@@ -1,0 +1,76 @@
+{% extends "base/base.html" %}{% load i18n site_tags %}
+{% block title %}{% trans "Request a Quote" %}{% endblock %}
+{% block meta_description %}{% trans "Request a quotation for electrical, power, plumbing or drainage work in Kenya or Nigeria." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="quote" heading=_("Request a quote") lead=_("Tell us about your project. You'll receive an enquiry reference straight away, and our team will contact you to discuss the next steps.") crumbs=crumbs %}
+
+<section class="kp-section kp-section--light">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        <form method="post" enctype="multipart/form-data" class="kp-form-panel" novalidate data-submit-once>
+          {% csrf_token %}
+          {% include "partials/_honeypot.html" %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+          <fieldset class="kp-fieldset">
+            <legend>{% trans "Your details" %}</legend>
+            <div class="row g-3">
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.full_name %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.organisation %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.email %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.phone %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.preferred_contact_method %}</div>
+            </div>
+          </fieldset>
+
+          <fieldset class="kp-fieldset">
+            <legend>{% trans "Project location" %}</legend>
+            <div class="row g-3">
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.country %}</div>
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.county_state %}</div>
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.city %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.project_location %}</div>
+            </div>
+          </fieldset>
+
+          <fieldset class="kp-fieldset">
+            <legend>{% trans "Project requirements" %}</legend>
+            <div class="row g-3">
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.service %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.project_type %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.description %}</div>
+              <div class="col-md-5">{% include "partials/_field.html" with field=form.estimated_budget %}</div>
+              <div class="col-md-3">{% include "partials/_field.html" with field=form.budget_currency %}</div>
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.preferred_start_date %}</div>
+              <div class="col-12">{% include "partials/_field.html" with field=form.attachment %}</div>
+            </div>
+          </fieldset>
+
+          <div class="mb-4">{% include "partials/_field.html" with field=form.consent %}</div>
+          <p class="form-text mb-4">{% url 'website:privacy' as purl %}{% blocktrans %}Read how we handle your information in our <a href="{{ purl }}">Privacy Policy</a>.{% endblocktrans %}</p>
+          <button type="submit" class="btn btn-copper btn-lg" data-loading>
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label">{% trans "Submit quote request" %}</span>
+          </button>
+        </form>
+      </div>
+      <div class="col-lg-4">
+        <aside class="kp-aside">
+          <h3>{% trans "What happens next" %}</h3>
+          <ol class="kp-scope">
+            <li>{% trans "You receive an enquiry reference." %}</li>
+            <li>{% trans "Our team reviews your requirements." %}</li>
+            <li>{% trans "We contact you by your preferred method." %}</li>
+            <li>{% trans "Where needed, we arrange a site assessment." %}</li>
+            <li>{% trans "You receive an itemised quotation." %}</li>
+          </ol>
+          {% if site.whatsapp_number %}
+            {% load site_tags %}
+            <a class="btn kp-whatsapp w-100 mt-4" href="{{ site.whatsapp_number|whatsapp_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{% trans "Prefer WhatsApp?" %}</a>
+          {% endif %}
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

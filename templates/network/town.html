@@ -1,0 +1,66 @@
+{% extends "base/base.html" %}{% load static i18n %}
+{% block title %}{{ title }} — {% trans "verified, available today" %}{% endblock %}
+{% block meta_description %}{% blocktrans with trades=t.plural|lower town=town.name region=town.region.name %}Verified Kelhonic {{ trades }} serving {{ town }}, {{ region }}. See who is available now, call or WhatsApp them, and pay safely through Kelhonic.{% endblocktrans %}{% endblock %}
+{% block extra_head %}<script type="application/ld+json">{{ schema }}</script>{% endblock %}
+{% block content %}
+<div class="kf">
+<section class="kp-pagehead">
+  <div class="container">
+    <nav aria-label="{% trans 'Breadcrumb' %}"><ol class="breadcrumb kp-crumbs"><li class="breadcrumb-item"><a href="{% url 'website:home' %}">{% trans "Home" %}</a></li><li class="breadcrumb-item"><a href="{% url 'network:areas' %}">{% trans "Areas we serve" %}</a></li><li class="breadcrumb-item active" aria-current="page">{{ town.name }}</li></ol></nav>
+    <h1>{{ title }}</h1>
+    <p class="lead">{% blocktrans with town=town.name region=town.region.name one=t.singular many=t.plural|lower count n=total %}{{ n }} verified Kelhonic {{ one }} covers {{ town }}, {{ region }}.{% plural %}{{ n }} verified Kelhonic {{ many }} cover {{ town }}, {{ region }}.{% endblocktrans %}
+      {% if available %}{% blocktrans count n=available %}{{ n }} is available right now.{% plural %}{{ n }} are available right now.{% endblocktrans %}{% endif %}</p>
+  </div>
+</section>
+
+<section class="kf-results">
+  <div class="container">
+    <div class="kf-results__head">
+      <h2 class="kf-results__title">{% blocktrans with town=town.name %}Near {{ town }}{% endblocktrans %}</h2>
+      <p class="kf-results__sub">{% trans "Positions are approximate. Call or WhatsApp a technician directly, or let us arrange the visit." %}</p>
+    </div>
+    <ol class="kf-list">{% for r in results %}{% include "network/_row.html" %}{% endfor %}</ol>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a class="btn btn-navy" href="{{ find_url }}"><i class="bi bi-map me-1" aria-hidden="true"></i>{% if total > results|length %}{% blocktrans with n=total %}See all {{ n }} on the map{% endblocktrans %}{% else %}{% trans "See them on the map" %}{% endif %}</a>
+      <a class="btn btn-copper" href="{% url 'enquiries:request' %}?type=residential">{% trans "Request a quote" %}</a>
+      <a class="btn btn-outline-navy" href="{% url 'callcenter:request' %}?topic=technician"><i class="bi bi-telephone-inbound me-1" aria-hidden="true"></i>{% trans "Ask us to call you" %}</a>
+    </div>
+  </div>
+</section>
+
+{% if cats %}
+<section class="kp-section kp-section--light">
+  <div class="container">
+    <h2 class="kp-heading">{% blocktrans with trades=t.plural|lower town=town.name %}What our {{ trades }} do in {{ town }}{% endblocktrans %}</h2>
+    <div class="row g-4">
+      {% for c in cats %}<div class="col-md-6"><div class="kp-note h-100">
+        <h3 class="h5"><a href="{{ c.get_absolute_url }}">{% if LANGUAGE_CODE == "sw" and c.name_sw %}{{ c.name_sw }}{% else %}{{ c.name }}{% endif %}</a></h3>
+        <ul class="kp-checklist mb-0">{% for s in c.services.all|slice:":8" %}{% if s.is_active %}<li>{{ s.name }}</li>{% endif %}{% endfor %}</ul>
+      </div></div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="kp-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <h2 class="kp-heading">{% trans "Questions people ask" %}</h2>
+        <div class="accordion kp-faq" id="townFaq">
+          {% for q, a in faqs %}<div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button{% if not forloop.first %} collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#tf{{ forloop.counter }}" aria-expanded="{{ forloop.first|yesno:'true,false' }}">{{ q }}</button></h3>
+            <div id="tf{{ forloop.counter }}" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}" data-bs-parent="#townFaq"><div class="accordion-body">{{ a }}</div></div></div>{% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        {% if nearby %}<h2 class="h5">{% blocktrans with trades=t.plural %}{{ trades }} in nearby towns{% endblocktrans %}</h2>
+        <ul class="kp-townlinks">{% for n in nearby %}<li><a href="{{ n.page_url }}">{{ n.name }}</a></li>{% endfor %}</ul>{% endif %}
+        {% if other_url %}<p class="mt-3"><a class="kp-link" href="{{ other_url }}">{% if other_trade == "plumbers" %}{% blocktrans with town=town.name %}Plumbers in {{ town }}{% endblocktrans %}{% else %}{% blocktrans with town=town.name %}Electricians in {{ town }}{% endblocktrans %}{% endif %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>{% endif %}
+        <div class="kp-note mt-4">{% trans "All payments go to Kelhonic only. Never pay a technician directly." %} <a href="{% url 'network:report_payment' %}">{% trans "Report a payment request" %}</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-find.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}{{ p.reference }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">{{ p.title }} {% badge p.status p.get_status_display %}</h1>
+<p class="text-muted-d">{{ p.reference }} · {{ p.category.name }} · {{ p.location }}, {{ p.country.name }}</p>
+<section class="p-card mb-4"><div class="p-3"><div class="d-flex align-items-center gap-3"><div class="d-progress flex-grow-1" style="height:10px"><span style="width:{{ p.progress }}%"></span></div><strong>{{ p.progress }}%</strong></div>
+  <div class="row small mt-3 g-2"><div class="col-sm-4">Start: <strong>{{ p.start_date|date:"j M Y"|default:"to be scheduled" }}</strong></div><div class="col-sm-4">Expected completion: <strong>{{ p.expected_completion_date|date:"j M Y"|default:"—" }}</strong></div>{% if p.completion_date %}<div class="col-sm-4">Completed: <strong>{{ p.completion_date|date:"j M Y" }}</strong></div>{% endif %}</div></div></section>
+<div class="row g-4">
+  <div class="col-lg-5"><section class="p-card mb-4"><h2 class="h6 p-card__head">Milestones</h2><ul class="list-unstyled mb-0">
+    {% for m in milestones %}<li class="p-row"><i class="bi bi-{% if m.is_done %}check-circle-fill text-success{% else %}circle text-muted-d{% endif %}" aria-hidden="true"></i><span class="{% if m.is_done %}text-muted-d{% endif %}">{{ m.title }}</span><small class="ms-auto text-muted-d">{% if m.is_done %}Done {{ m.completed_at|date:"j M" }}{% else %}{{ m.due_date|date:"j M Y" }}{% endif %}</small></li>
+    {% empty %}<li class="p-row text-muted-d">Milestones will appear here once the schedule is set.</li>{% endfor %}</ul></section>
+    {% if documents %}<section class="p-card"><h2 class="h6 p-card__head">Documents</h2><ul class="list-unstyled mb-0">{% for d in documents %}<li class="p-row"><a href="{% url 'portal:project_document' p.public_id d.pk %}"><i class="bi bi-file-earmark me-1" aria-hidden="true"></i>{{ d.title }}</a><small class="ms-auto text-muted-d">{{ d.get_kind_display }}</small></li>{% endfor %}</ul></section>{% endif %}
+  </div>
+  <div class="col-lg-7"><section class="p-card"><h2 class="h6 p-card__head">Updates</h2><ul class="d-feed">
+    {% for u in updates %}<li><span class="d-feed__icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span><div><strong>{{ u.get_kind_display }}</strong>{% if u.progress is not None %} · {{ u.progress }}%{% endif %}<span class="d-cell-sub" style="white-space:pre-line">{{ u.body }}</span></div><time>{{ u.created_at|date:"j M Y" }}</time></li>
+    {% empty %}<li class="d-block text-muted-d">Updates from our team will appear here.</li>{% endfor %}</ul></section>
+    {% if photos %}<section class="p-card mt-4"><h2 class="h6 p-card__head">Photos</h2><div class="p-3 d-photos">{% for ph in photos %}<figure><img src="{{ ph.image.url }}" alt="{{ ph.caption }}" loading="lazy"></figure>{% endfor %}</div></section>{% endif %}
+  </div>
+</div>
+<p class="small mt-4"><a href="{% url 'portal:support' %}">Have a question about this project? Raise a support request.</a></p>
+{% endblock %}

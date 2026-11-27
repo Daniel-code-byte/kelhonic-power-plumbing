@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Overview{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Welcome, {{ request.client.name|default:user.first_name }}</h1>
+<p class="text-muted-d mb-4">Client ID {{ request.client.client_number }}</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><a class="p-stat" href="{% url 'portal:quotations' %}"><span>Quotations awaiting you</span><strong>{{ awaiting_quotes|length }}</strong></a></div>
+  <div class="col-6 col-lg-3"><a class="p-stat" href="{% url 'portal:invoices' %}"><span>Invoices to pay</span><strong>{{ open_invoices|length }}</strong></a></div>
+  <div class="col-6 col-lg-3"><a class="p-stat" href="{% url 'portal:projects' %}"><span>Active projects</span><strong>{{ active_projects|length }}</strong></a></div>
+  <div class="col-6 col-lg-3"><a class="p-stat" href="{% url 'portal:support' %}"><span>Open support requests</span><strong>{{ open_tickets }}</strong></a></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="p-card mb-4"><h2 class="h6 p-card__head">Needs your attention</h2>
+      <ul class="list-unstyled mb-0">
+        {% for q in awaiting_quotes %}<li class="p-row"><div><a class="fw-semibold" href="{% url 'portal:quotation_detail' q.public_id %}">Quotation {{ q.number }}</a><span class="d-cell-sub">{{ q.project_title }} · valid until {{ q.expiry_date|date:"j M Y" }}</span></div><span class="ms-auto fw-semibold">{{ q.grand_total|money:q.currency }}</span></li>{% endfor %}
+        {% for i in open_invoices %}<li class="p-row"><div><a class="fw-semibold" href="{% url 'portal:invoice_detail' i.public_id %}">Invoice {{ i.number }}</a><span class="d-cell-sub">Due {{ i.due_date|date:"j M Y" }} {% badge i.status i.get_status_display %}</span></div><span class="ms-auto fw-semibold">{{ i.outstanding|money:i.currency }}</span></li>{% endfor %}
+        {% if not awaiting_quotes and not open_invoices %}<li class="p-row text-muted-d">You're all up to date.</li>{% endif %}
+      </ul>
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="p-card mb-4"><h2 class="h6 p-card__head">Projects in progress</h2>
+      <ul class="list-unstyled mb-0">{% for p in active_projects %}<li class="p-row d-block"><a class="fw-semibold" href="{% url 'portal:project_detail' p.public_id %}">{{ p.title }}</a><div class="d-flex align-items-center gap-2 mt-1"><div class="d-progress flex-grow-1"><span style="width:{{ p.progress }}%"></span></div><small>{{ p.progress }}%</small>{% badge p.status p.get_status_display %}</div></li>
+      {% empty %}<li class="p-row text-muted-d">No active projects.</li>{% endfor %}</ul>
+    </section>
+    <section class="p-card"><h2 class="h6 p-card__head">Notifications on this device</h2><div class="p-3 small">
+      <p class="mb-2">Get an alert when we send a quotation, an invoice or a project update.</p>
+      <button class="btn btn-sm btn-d-ghost" type="button" data-push-toggle hidden>Turn on notifications</button>
+      <button class="btn btn-sm btn-d-ghost" type="button" data-install-app hidden><i class="bi bi-phone me-1" aria-hidden="true"></i>Install the app</button>
+      <p class="text-muted-d mb-0 mt-2" data-push-status></p></div></section>
+  </div>
+</div>
+{% endblock %}

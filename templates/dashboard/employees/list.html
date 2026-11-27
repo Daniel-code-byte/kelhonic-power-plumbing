@@ -1,0 +1,10 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block above_table %}{% if show_sensitive %}<div class="mb-3"><a class="btn btn-sm btn-d-ghost {% if request.GET.licences == '1' %}active{% endif %}" href="?licences=1">Licences expiring within 60 days</a></div>{% endif %}{% endblock %}
+{% block thead %}<th>Employee</th><th>Department</th><th>Country</th><th>Status</th><th class="num">Active projects</th>{% if show_sensitive %}<th>Licence expiry</th>{% endif %}{% endblock %}
+{% block row %}
+<td><a class="d-cell-main" href="{% url 'dashboard:employees_detail' obj.public_id %}">{{ obj.full_name }}</a><span class="d-cell-sub">{{ obj.employee_number }} · {{ obj.position }}</span></td>
+<td>{{ obj.department.name }}</td><td>{{ obj.country.name }}<span class="d-cell-sub">{{ obj.work_location }}</span></td>
+<td>{% badge obj.employment_status obj.get_employment_status_display %}</td>
+<td class="num">{{ obj.n_projects }}</td>
+{% if show_sensitive %}<td class="num">{% if obj.licence_expiry %}<span class="{% if obj.licence_days_left < 0 %}text-danger fw-semibold{% elif obj.licence_days_left <= 30 %}text-warning fw-semibold{% endif %}">{{ obj.licence_expiry|date:"j M Y" }}</span>{% else %}—{% endif %}</td>{% endif %}
+{% endblock %}

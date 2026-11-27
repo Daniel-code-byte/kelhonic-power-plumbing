@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Pay invoice {{ inv.number }}{% endblock %}
+{% block content %}<div class="row justify-content-center"><div class="col-md-8 col-lg-6"><section class="p-card p-pay"><div class="p-4 p-md-5">
+  <p class="small text-muted-d mb-1">Invoice {{ inv.number }} for {{ inv.client.display_name }}</p>
+  <h1 class="h3">Balance due</h1><div class="p-pay__amount">{{ inv.outstanding|money:inv.currency }}</div>
+  <p class="small text-muted-d">Due {{ inv.due_date|date:"j F Y" }} · {% badge inv.status inv.get_status_display %}</p>
+  {% if can_pay_online %}
+    <button type="button" class="btn btn-d-accent w-100 py-2 mt-2" data-bs-toggle="modal" data-bs-target="#receiptModal"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Pay securely with Paystack</button>
+    <p class="small text-muted-d mt-3">Card, bank or mobile money. You'll pay on Paystack's secure page; we never see your card details. A receipt is emailed to the address on the invoice.</p>
+  {% elif inv.outstanding > 0 %}<p class="mt-3">Online payment isn't available for this invoice. Contact us on {{ site.primary_phone }} or {{ site.support_email }}.</p>
+  {% else %}<p class="mt-3 text-success fw-semibold">This invoice is fully paid. Thank you.</p>{% endif %}
+  <hr><p class="small mb-0">Have a portal account? <a href="{% url 'portal:login' %}">Sign in</a> to see all your invoices and download PDFs.</p>
+</div></section>
+  {% if items %}<section class="p-card mt-3"><h2 class="h6 p-card__head">Invoice items</h2><div class="table-responsive"><table class="table mb-0 small"><tbody>{% for i in items %}<tr><td>{{ i.description }}</td><td class="text-end">{{ i.quantity|floatformat:2 }} {{ i.unit }}</td><td class="text-end">{{ i.line_total|money:inv.currency }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+</div></div>
+{% if can_pay_online %}{% include "portal/_receipt_modal.html" with action=request.path %}{% endif %}
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base/base.html" %}{% load static i18n site_tags %}
+{% block title %}{{ pro.display_name }} — {% if pro.profession == "plumber" %}{% trans "Plumber" %}{% elif pro.profession == "electrician" %}{% trans "Electrician" %}{% else %}{% trans "Electrician & plumber" %}{% endif %}{% endblock %}
+{% block meta_description %}{% blocktrans with name=pro.display_name %}{{ name }} is a verified Kelhonic technician. See availability and call or WhatsApp directly.{% endblocktrans %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="kf kf-profile">
+  <section class="kf-top kf-top--profile">
+    <div class="container">
+      <a class="kf-back" href="{% url 'network:find' %}?trade={% if pro.profession == 'plumber' %}plumber{% else %}electrician{% endif %}&amp;country={{ pro.country.code }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {% trans "Back to results" %}</a>
+      <div class="kf-hero">
+        <span class="kf-avatar kf-avatar--lg kf-avatar--{{ pro.profession }}" data-status="{{ status }}">
+          {% if pro.public_photo %}<img src="{{ pro.public_photo.url }}" alt="{% blocktrans with name=pro.display_name %}Photo of {{ name }}{% endblocktrans %}" width="112" height="112">{% else %}<span aria-hidden="true">{{ pro.initials }}</span>{% endif %}
+        </span>
+        <div>
+          <h1 class="kf-hero__name">{{ pro.display_name }}</h1>
+          <p class="kf-hero__trade">{% if pro.profession == "electrician" %}{% trans "Electrician" %}{% elif pro.profession == "plumber" %}{% trans "Plumber" %}{% else %}{% trans "Electrician & plumber" %}{% endif %}{% if pro.headline %} · {{ pro.headline }}{% endif %}</p>
+          <p class="kf-hero__badges">
+            {% if pro.is_approved %}<span class="kf-badge"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> {% trans "Verified Kelhonic employee" %}</span>{% endif %}
+            <span class="kf-pill kf-pill--{{ status }}"><span class="kf-dot" aria-hidden="true"></span>{% if status == "available" %}{% trans "Available" %}{% elif status == "busy" %}{% trans "Busy" %}{% else %}{% trans "Offline" %}{% endif %}</span>
+            {% if rating %}<span class="kf-rating"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ rating }} · {% blocktrans count n=review_count %}{{ n }} review{% plural %}{{ n }} reviews{% endblocktrans %}</span>{% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container kf-profile__body">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <div class="kf-cta" data-sticky-cta>
+          <a class="kf-cta__btn kf-cta__btn--call" href="tel:{{ pro.call_phone }}" data-track="{% url 'network:track' pro.slug 'call' %}"><i class="bi bi-telephone-fill" aria-hidden="true"></i> {% trans "Call now" %}</a>
+          {% if pro.wa_number %}<a class="kf-cta__btn kf-cta__btn--wa" href="{{ wa_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>{% endif %}
+        </div>
+        <p class="kf-phone">{{ pro.call_phone }}{% if status == "offline" %} · {% trans "Not taking new work right now. You can still leave a message." %}{% endif %}</p>
+
+        {% if pro.bio %}<h2 class="kf-h2">{% trans "About" %}</h2><p>{{ pro.bio|linebreaksbr }}</p>{% endif %}
+        {% if pro.years_experience %}<p class="text-muted-kp">{% blocktrans count n=pro.years_experience %}{{ n }} year of experience{% plural %}{{ n }} years of experience{% endblocktrans %}</p>{% endif %}
+        {% if jobs_done %}<p class="text-muted-kp">{% blocktrans count n=jobs_done %}{{ n }} Kelhonic job completed{% plural %}{{ n }} Kelhonic jobs completed{% endblocktrans %}</p>{% endif %}
+
+        {% if credentials %}
+        <h2 class="kf-h2">{% trans "Checked by Kelhonic" %}</h2>
+        <ul class="kf-creds">{% for q in credentials %}<li><i class="bi bi-shield-fill-check" aria-hidden="true"></i><span><strong>{{ q.public_label }}</strong>{% if q.show_publicly and q.kind != "id_check" and q.kind != "police" %}<small>{{ q.title }}</small>{% endif %}<small>{% if q.expires_on %}{% blocktrans with d=q.expires_on|date:"M Y" %}Valid until {{ d }}{% endblocktrans %}{% else %}{% blocktrans with d=q.verified_at|date:"M Y" %}Checked {{ d }}{% endblocktrans %}{% endif %}</small></span></li>{% endfor %}</ul>
+        {% endif %}
+
+        {% if skills %}
+        <h2 class="kf-h2">{% trans "Skills" %}</h2>
+        <p class="kf-skills">{% for k in skills %}<span class="kf-skill">{{ k.name }}</span>{% endfor %}</p>
+        {% endif %}
+
+        <h2 class="kf-h2">{% trans "Areas covered" %}</h2>
+        <ul class="kf-areas">{% for a in areas %}<li><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span><strong>{{ a.town.name }}</strong>, {{ a.town.region.name }}{% if a.neighbourhoods %}<small>{{ a.neighbourhoods }}</small>{% endif %}<small>{% blocktrans with r=a.radius_km %}Travels up to {{ r }} km{% endblocktrans %}</small></span></li>{% endfor %}</ul>
+
+        {% if reviews %}
+        <h2 class="kf-h2">{% trans "Reviews from paid Kelhonic jobs" %}</h2>
+        <ul class="kf-reviews">{% for rv in reviews %}<li><span class="kf-stars" aria-label="{% blocktrans with r=rv.rating %}{{ r }} out of 5{% endblocktrans %}">{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= rv.rating %}-fill{% endif %}" aria-hidden="true"></i>{% endfor %}</span>{% if rv.comment %}<p>{{ rv.comment }}</p>{% endif %}<small>{{ rv.reviewer_name }} · {{ rv.created_at|date:"M Y" }}</small></li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      <aside class="col-lg-5">
+        <div class="kf-howpay">
+          <h2 class="kf-h2">{% trans "How paying works" %}</h2>
+          <ol>
+            <li>{% trans "Call or WhatsApp and describe the job." %}</li>
+            <li>{% trans "The technician assesses it and sends the price to Kelhonic." %}</li>
+            <li>{% trans "Kelhonic approves it and sends you an official payment link." %}</li>
+            <li>{% trans "You pay Kelhonic online and get a receipt right away." %}</li>
+            <li>{% trans "Work starts once your payment is confirmed." %}</li>
+          </ol>
+          <p class="kf-howpay__warn"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>{% trans "Never pay a technician in cash or to a personal M-Pesa or bank account. If you're asked to, please tell us." %}</p>
+          <p class="mb-0"><a href="{% url 'network:report_payment' %}?tech={{ pro.display_name|urlencode }}">{% trans "Report a payment request" %}</a> · <a href="{% url 'network:verify' %}">{% trans "Check a receipt" %}</a></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-find.js' %}" defer></script>{% endblock %}

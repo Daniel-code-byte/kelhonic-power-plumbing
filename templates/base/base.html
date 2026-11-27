@@ -1,0 +1,64 @@
+{% load static i18n site_tags %}<!doctype html>
+<html lang="{% if LANGUAGE_CODE == "sw" %}sw{% else %}en{% endif %}" data-theme="light">
+<head>
+  <script nonce="{{ csp_nonce }}">(function(){var t=null;try{t=localStorage.getItem("kp-theme");}catch(e){}if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t==="dark"){var d=document.documentElement;d.setAttribute("data-theme","dark");d.setAttribute("data-bs-theme","dark");}})();</script>
+  {% include "partials/_motion_head.html" %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.slogan }}{% endblock %} | {{ site.short_name|default:site.company_name }}</title>
+  <meta name="description" content="{% block meta_description %}{% if LANGUAGE_CODE == "sw" %}{{ site.company_name }} hutoa huduma za ufungaji wa umeme, nishati, mabomba na mifereji nchini Kenya na Nigeria.{% else %}{{ site.company_name }} provides electrical installation, power and energy solutions, plumbing and drainage services across Kenya and Nigeria.{% endif %}{% endblock %}">
+  <meta name="theme-color" content="#102B50">
+  <meta property="og:title" content="{% block og_title %}{{ site.company_name }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ site.slogan }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% lang_url "en-gb" as url_en %}{% lang_url "sw" as url_sw %}{% if url_sw != "/sw/" or request.path == "/" or request.path == "/sw/" %}<link rel="alternate" hreflang="en" href="{{ request.scheme }}://{{ request.get_host }}{{ url_en }}">
+  <link rel="alternate" hreflang="sw" href="{{ request.scheme }}://{{ request.get_host }}{{ url_sw }}">{% endif %}
+  {% if site.favicon %}<link rel="icon" href="{{ site.favicon.url }}">{% else %}<link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">{% endif %}
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{% static 'images/icons/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kelhonic">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}" rel="stylesheet">
+  <link href="{% static 'css/find.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"{{ site.company_name|escapejs }}","parentOrganization":{"@type":"Organization","name":"{{ site.parent_company|escapejs }}"},"slogan":"{{ site.slogan|escapejs }}","url":"{{ request.scheme }}://{{ request.get_host }}/"{% if site.primary_email %},"email":"{{ site.primary_email|escapejs }}"{% endif %}{% if site.primary_phone %},"telephone":"{{ site.primary_phone|escapejs }}"{% endif %}}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">{% trans "Skip to main content" %}</a>
+  {% include "partials/_navbar.html" %}
+  {% include "partials/_messages.html" %}
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "partials/_footer.html" %}
+  {% include "partials/_cookie_notice.html" %}
+  {% if request.user.is_authenticated and request.user.is_superuser %}
+  <nav class="kp-owner-bar" aria-label="Owner shortcuts">
+    <span><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Owner</span>
+    <a href="{% url 'admin:index' %}">Admin dashboard</a>
+    <a href="{% url 'dashboard:overview' %}">Staff dashboard</a>
+  </nav>
+  {% endif %}
+  {% include "partials/_install.html" %}
+  {% if site.whatsapp_number %}{% include "partials/_whatsapp.html" %}
+  {% endif %}
+  {% include "partials/_assistant.html" %}
+  {% include "partials/_callfab.html" %}
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/site.js' %}"></script>
+  <script src="{% static 'js/pwa.js' %}"></script>
+  <script src="{% static 'js/kp-wa.js' %}" defer></script>
+  <script src="{% static 'js/kp-assistant.js' %}" defer></script>
+  <script src="{% static 'js/kp-callfab.js' %}" defer></script>
+  <script src="{% static 'js/kp-theme.js' %}" defer></script>
+  {% include "partials/_motion_js.html" with scope="site" %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

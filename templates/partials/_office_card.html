@@ -1,0 +1,14 @@
+{% load i18n site_tags %}{% load site_tags %}
+<article class="kp-officecard{% if o.is_hq %} kp-officecard--hq{% endif %}">
+  {% if o.photo %}<img class="kp-officecard__photo" src="{{ o.photo.url }}" alt="{{ o.name }}" loading="lazy">{% endif %}
+  <span class="kp-person__tag">{% if o.is_hq %}{% trans "Headquarters" %}{% else %}{% trans "Branch" %}{% endif %}</span>
+  <h3 class="kp-officecard__name">{{ o.name }}</h3>
+  <p class="kp-office-address"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>{{ o.address|default:o.town|linebreaksbr }}</span></p>
+  <ul class="kp-office-contact">
+    {% if o.phone %}<li><i class="bi bi-telephone" aria-hidden="true"></i><span><a href="{{ o.phone|tel_link }}">{{ o.phone }}</a>{% if o.phone_secondary %} · <a href="{{ o.phone_secondary|tel_link }}">{{ o.phone_secondary }}</a>{% endif %}</span></li>{% endif %}
+    {% if o.email %}<li><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:{{ o.email }}">{{ o.email }}</a></li>{% endif %}
+    {% if o.operating_hours_list %}<li><i class="bi bi-clock" aria-hidden="true"></i><span>{% for h in o.operating_hours_list %}{{ h }}<br>{% endfor %}</span></li>{% endif %}
+  </ul>
+  {% if o.map_embed_url and with_map %}{% include "partials/_office_map.html" with o=o ratio="16x9" extra_class="mt-3" %}{% endif %}
+  <a class="btn btn-copper btn-sm mt-3 align-self-start" href="{{ o.directions_url }}" target="_blank" rel="noopener"><i class="bi bi-sign-turn-right me-1" aria-hidden="true"></i>{% trans "Get directions" %}</a>
+</article>

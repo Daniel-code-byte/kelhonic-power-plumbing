@@ -1,0 +1,2 @@
+{% extends "portal/auth/base_auth.html" %}{% block title %}Check your email{% endblock %}
+{% block auth %}<h1 class="h3">Confirm your email</h1><p>We've sent a confirmation link to <strong>{{ email }}</strong>. Open it to activate your account. The link is valid for 3 days.</p><p class="text-muted-d small mb-0">Nothing arrived? Check your spam folder, or contact {{ site.support_email|default:"support@getkelhonic.com" }}.</p>{% endblock %}

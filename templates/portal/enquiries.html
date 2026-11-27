@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Enquiries{% endblock %}
+{% block content %}<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0">Your enquiries</h1><a class="btn btn-d-accent" href="{% url 'enquiries:request' %}">New quote request</a></div>
+<section class="p-card">{% if enquiries %}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Reference</th><th>Service</th><th>Location</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
+{% for e in enquiries %}<tr><td class="fw-semibold">{{ e.reference }}</td><td>{{ e.service.short_title }}</td><td>{{ e.project_location }}</td><td>{{ e.created_at|date:"j M Y" }}</td><td>{% badge e.status e.get_status_display %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="d-empty"><i class="bi bi-inbox" aria-hidden="true"></i><h3>No enquiries</h3><p>Quote requests made with your email address appear here.</p></div>{% endif %}</section>
+{% endblock %}

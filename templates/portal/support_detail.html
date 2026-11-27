@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}{{ t.reference }}{% endblock %}
+{% block content %}<h1 class="h4 mb-1">{{ t.subject }} {% badge t.status t.get_status_display %}</h1><p class="text-muted-d">{{ t.reference }} · {{ t.get_category_display }}</p>
+<section class="p-card mb-4">{% for m in thread %}<div class="d-msg {% if m.from_staff %}is-staff{% endif %}"><div class="d-msg__meta"><strong>{% if m.from_staff %}Kelhonic support{% else %}You{% endif %}</strong> · {{ m.created_at|date:"j M Y, H:i" }}</div><div style="white-space:pre-line">{{ m.body }}</div></div>{% endfor %}</section>
+{% if t.status != "closed" %}<form method="post" class="p-card p-4" novalidate data-submit-once>{% csrf_token %}{% include "partials/_field.html" with field=form.body %}<button class="btn btn-d-primary mt-3" type="submit">Send reply</button></form>{% endif %}
+<p class="mt-3"><a href="{% url 'portal:support' %}">Back to support</a></p>
+{% endblock %}

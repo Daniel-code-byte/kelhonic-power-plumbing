@@ -1,0 +1,13 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Support{% endblock %}
+{% block content %}<h1 class="h3 mb-4">Support</h1>
+<div class="row g-4">
+  <div class="col-lg-5"><form method="post" class="p-card p-4" novalidate data-submit-once>{% csrf_token %}<h2 class="h6">New request</h2>
+    <div class="mb-3">{% include "partials/_field.html" with field=form.category %}</div><div class="mb-3">{% include "partials/_field.html" with field=form.project %}</div>
+    <div class="mb-3">{% include "partials/_field.html" with field=form.subject %}</div><div class="mb-3">{% include "partials/_field.html" with field=form.message %}</div>
+    <button class="btn btn-d-primary w-100" type="submit">Submit request</button>
+    <p class="small text-muted-d mt-3 mb-0">For an electrical emergency, switch off the main supply if it's safe to do so and call {{ site.primary_phone|default:"0768 294 026" }}.</p></form></div>
+  <div class="col-lg-7"><section class="p-card"><h2 class="h6 p-card__head">Your requests</h2><ul class="list-unstyled mb-0">
+    {% for t in tickets %}<li class="p-row"><div><a class="fw-semibold" href="{% url 'portal:support_detail' t.public_id %}">{{ t.subject }}</a><span class="d-cell-sub">{{ t.reference }} · {{ t.get_category_display }} · updated {{ t.updated_at|date:"j M Y" }}</span></div><span class="ms-auto">{% badge t.status t.get_status_display %}</span></li>
+    {% empty %}<li class="p-row text-muted-d">No requests yet.</li>{% endfor %}</ul></section></div>
+</div>
+{% endblock %}

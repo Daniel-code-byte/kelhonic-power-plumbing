@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Quotations{% endblock %}
+{% block content %}<h1 class="h3 mb-4">Quotations</h1>
+<section class="p-card">{% if quotations %}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Quotation</th><th>Issued</th><th>Valid until</th><th class="text-end">Total</th><th>Status</th></tr></thead><tbody>
+{% for q in quotations %}<tr><td><a class="fw-semibold" href="{% url 'portal:quotation_detail' q.public_id %}">{{ q.number }}</a><span class="d-cell-sub">{{ q.project_title }}</span></td><td>{{ q.issue_date|date:"j M Y" }}</td><td>{{ q.expiry_date|date:"j M Y" }}</td><td class="text-end fw-semibold">{{ q.grand_total|money:q.currency }}</td><td>{% badge q.status q.get_status_display %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="d-empty"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><h3>No quotations yet</h3><p>Quotations we send you appear here.</p><a class="btn btn-d-accent" href="{% url 'enquiries:request' %}">Request a quote</a></div>{% endif %}</section>
+{% endblock %}

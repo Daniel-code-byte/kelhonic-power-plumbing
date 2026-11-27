@@ -1,0 +1,20 @@
+User-agent: *
+Disallow: /dashboard/
+Disallow: /portal/
+Disallow: /pay/
+Disallow: /assistant/
+Disallow: /call-me/received/
+Disallow: /sw/call-me/received/
+Disallow: /review/
+Disallow: /sw/review/
+Disallow: /report-payment/
+Disallow: /sw/report-payment/
+Disallow: /*/whatsapp/
+Disallow: /*/track/
+Disallow: /track-request/
+Disallow: /sw/track-request/
+Disallow: /job/
+Disallow: /sw/job/
+Disallow: /request-quote/received/
+Disallow: /sw/request-quote/received/
+Sitemap: {{ request.scheme }}://{{ request.get_host }}/sitemap.xml

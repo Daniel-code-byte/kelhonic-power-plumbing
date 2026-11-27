@@ -1,0 +1,7 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p style="font-size:17px;font-weight:bold;margin-top:0;">{{ title }}</p>
+{% if message %}<p>{{ message|linebreaksbr }}</p>{% endif %}
+{% if link %}<p style="margin:22px 0;"><a href="{{ site_url }}{{ link }}" style="background:#102B50;color:#ffffff;padding:11px 20px;text-decoration:none;font-weight:bold;display:inline-block;">Open in dashboard</a></p>{% endif %}
+<p style="color:#586577;font-size:12px;">You receive this because of your role at {{ site.company_name }}.</p>
+{% endblock %}

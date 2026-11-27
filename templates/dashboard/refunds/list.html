@@ -1,0 +1,14 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block actions %}<a class="btn btn-d-ghost" href="{% url 'money:reconciliation' %}"><i class="bi bi-check2-square me-1" aria-hidden="true"></i>Reconciliation</a>{% endblock %}
+{% block above_table %}{% if waiting_for_me %}<div class="alert alert-warning">{{ waiting_for_me }} refund{{ waiting_for_me|pluralize }} waiting for your approval.</div>{% endif %}{% endblock %}
+{% block thead %}<th>Refund</th><th>Client</th><th>Invoice</th><th class="text-end">Amount</th><th>Method</th><th>Status</th><th>Requested by</th><th>Approved by</th>{% endblock %}
+{% block row %}
+<td><a class="fw-semibold" href="{% url 'money:refund' obj.public_id %}">{{ obj.reference }}</a><span class="d-cell-sub">{{ obj.created_at|date:"j M Y" }}</span></td>
+<td>{{ obj.invoice.client.display_name }}</td>
+<td><a href="{% url 'dashboard:invoices_detail' obj.invoice.public_id %}">{{ obj.invoice.number }}</a><span class="d-cell-sub">{{ obj.payment.reference }}</span></td>
+<td class="num text-end fw-semibold">{{ obj.amount|money:obj.currency }}</td>
+<td>{% if obj.method == "paystack" %}Paystack{% else %}Manual{% endif %}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+<td>{{ obj.requested_by.get_full_name|default:obj.requested_by.username }}</td>
+<td>{% if obj.approved_by %}{{ obj.approved_by.get_full_name|default:obj.approved_by.username }}{% else %}—{% endif %}</td>
+{% endblock %}

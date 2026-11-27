@@ -1,0 +1,91 @@
+{% extends "dashboard/base.html" %}
+{% load static humanize %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div>
+    <h1>Good {{ greeting }}, {{ user.first_name|default:user.username }}</h1>
+    <p>{% now "l, j F Y" %} · Figures are live from company records.</p>
+  </div>
+</div>
+
+{% if kpis %}
+  <section class="d-ledger mb-4" aria-label="Key figures">
+    {% for k in kpis %}
+      <div class="d-ledger__cell{% if k.accent and k.value %} d-ledger__cell--accent{% endif %}">
+        <div class="d-ledger__label"><i class="bi bi-{{ k.icon }}" aria-hidden="true"></i>{{ k.label }}</div>
+        <div class="d-ledger__value">{{ k.value|intcomma }}</div>
+      </div>
+    {% endfor %}
+  </section>
+{% endif %}
+
+{% if money %}
+  <section class="d-money mb-4" aria-label="Financial summary">
+    {% for m in money %}
+      <div class="d-money__item">
+        <h3>{{ m.label }}</h3>
+        {% for r in m.rows %}<div class="d-money__row"><span>{{ r.code }}</span><strong>{{ r.symbol }} {{ r.amount|floatformat:2|intcomma }}</strong></div>{% endfor %}
+      </div>
+    {% endfor %}
+  </section>
+{% endif %}
+
+{% if charts_json %}
+<div class="row g-4 mb-4">
+  {% if charts_json.enquiries %}
+  <div class="col-xl-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>Monthly enquiries</h2><small>Last 12 months</small></div><div class="d-panel__body"><div class="d-chart"><canvas id="c-enquiries" role="img" aria-label="Bar chart of enquiries received per month"></canvas></div></div></section></div>
+  {% endif %}
+  {% if charts_json.quotations %}
+  <div class="col-xl-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>Monthly quotations</h2><small>By issue date</small></div><div class="d-panel__body"><div class="d-chart"><canvas id="c-quotations" role="img" aria-label="Line chart of quotations issued per month"></canvas></div></div></section></div>
+  {% endif %}
+  {% if charts_json.revenue %}
+  <div class="col-xl-8"><section class="d-panel h-100"><div class="d-panel__head"><h2>Revenue trend</h2><small>Payments received, per currency — never converted</small></div><div class="d-panel__body"><div class="d-chart d-chart--tall"><canvas id="c-revenue" role="img" aria-label="Line chart of payments received per month for each currency"></canvas></div></div></section></div>
+  {% endif %}
+  {% if charts_json.project_status %}
+  <div class="col-xl-4"><section class="d-panel h-100"><div class="d-panel__head"><h2>Project status</h2></div><div class="d-panel__body"><div class="d-chart d-chart--tall"><canvas id="c-status" role="img" aria-label="Doughnut chart of projects by status"></canvas></div></div></section></div>
+  {% endif %}
+  {% if charts_json.services %}
+  <div class="col-xl-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>Service line performance</h2></div><div class="d-panel__body"><div class="d-chart"><canvas id="c-services" role="img" aria-label="Bar chart of enquiries and projects by service line"></canvas></div></div></section></div>
+  {% endif %}
+  {% if charts_json.countries %}
+  <div class="col-xl-6"><section class="d-panel h-100"><div class="d-panel__head"><h2>Activity by country</h2></div><div class="d-panel__body"><div class="d-chart"><canvas id="c-countries" role="img" aria-label="Bar chart of business activity by country"></canvas></div></div></section></div>
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="d-panel">
+  <div class="d-panel__head">
+    <h2>{% if recent_kind == "audit" %}Recent activity{% elif recent_kind == "enquiries" %}Latest enquiries{% else %}Your notifications{% endif %}</h2>
+    {% if recent_kind == "audit" %}<a class="small fw-semibold" href="{% url 'dashboard:audit_logs' %}">Full audit log</a>
+    {% elif recent_kind == "notifications" %}<a class="small fw-semibold" href="{% url 'dashboard:notifications' %}">Notification centre</a>{% endif %}
+  </div>
+  {% if recent %}
+    <ul class="d-feed">
+      {% for r in recent %}
+        {% if recent_kind == "audit" %}
+          <li><span class="d-feed__icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <div><strong>{{ r.username|default:"System" }}</strong> — {{ r.get_action_display }}{% if r.object_repr %}: <span class="text-muted-d">{{ r.object_repr }}</span>{% endif %}</div>
+            <time datetime="{{ r.timestamp|date:'c' }}">{{ r.timestamp|timesince }} ago</time></li>
+        {% elif recent_kind == "enquiries" %}
+          <li><span class="d-feed__icon"><i class="bi bi-inbox" aria-hidden="true"></i></span>
+            <div><strong>{{ r.reference }}</strong> — {{ r.full_name }}<span class="d-cell-sub">{{ r.service.name }} · {{ r.get_country_display }} · {{ r.get_status_display }}</span></div>
+            <time datetime="{{ r.created_at|date:'c' }}">{{ r.created_at|timesince }} ago</time></li>
+        {% else %}
+          <li><span class="d-feed__icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+            <div><strong>{{ r.title }}</strong>{% if r.message %}<span class="d-cell-sub">{{ r.message }}</span>{% endif %}</div>
+            <time datetime="{{ r.created_at|date:'c' }}">{{ r.created_at|timesince }} ago</time></li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="d-empty"><i class="bi bi-clock-history" aria-hidden="true"></i><h3>Nothing to show yet</h3><p>Activity will appear here as enquiries arrive and work is recorded.</p></div>
+  {% endif %}
+</section>
+
+{{ charts_json|json_script:"chart-data" }}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/dashboard-charts.js' %}"></script>
+{% endblock %}

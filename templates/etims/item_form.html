@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block title %}eTIMS item{% endblock %}
+{% block content %}
+<div class="d-pagehead"><div><h1>{% if item %}{{ item.name }}{% else %}New eTIMS item{% endif %}</h1><p>Items are registered with KRA once; invoice lines are reported under them.</p></div></div>
+<form method="post" class="d-panel" novalidate style="max-width:860px">{% csrf_token %}
+  <div class="d-panel__body"><div class="row g-3">
+    <div class="col-md-8">{% include "partials/_field.html" with field=form.name %}</div>
+    <div class="col-md-4">{% include "partials/_field.html" with field=form.key %}</div>
+    <div class="col-12">{% include "partials/_field.html" with field=form.keywords %}</div>
+    <div class="col-md-6">
+      <label class="form-label" for="{{ form.item_class.id_for_label }}">{{ form.item_class.label }}</label>
+      <input class="form-control{% if form.item_class.errors %} is-invalid{% endif %}" id="{{ form.item_class.id_for_label }}" name="{{ form.item_class.html_name }}" value="{{ form.item_class.value|default:'' }}" list="kra-classes" autocomplete="off">
+      {% if classes %}<datalist id="kra-classes">{% for c in classes %}<option value="{{ c.code }}">{{ c.name }}</option>{% endfor %}</datalist>
+      <div class="form-text">Start typing a code or name from KRA's list.</div>{% else %}<div class="form-text">Download KRA codes in eTIMS settings to pick from KRA's list.</div>{% endif %}
+      {% for e in form.item_class.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-6">{% include "partials/_field.html" with field=form.product_type %}</div>
+    <div class="col-md-3">{% include "partials/_field.html" with field=form.pkg_unit %}</div>
+    <div class="col-md-3">{% include "partials/_field.html" with field=form.qty_unit %}</div>
+    <div class="col-md-3">{% include "partials/_field.html" with field=form.order %}</div>
+    <div class="col-md-3 d-flex align-items-end">{% include "partials/_field.html" with field=form.is_default %}</div>
+  </div>
+  {% if item.registered_at %}<div class="alert alert-info mt-3 mb-0">Registered with KRA as <code>{{ item.item_code }}</code>. Changing the class here won't update KRA's copy.</div>{% endif %}</div>
+  <div class="d-flex justify-content-end gap-2 px-3 py-3 border-top bg-light"><a class="btn btn-d-ghost" href="{% url 'etims:settings' %}">Cancel</a><button class="btn btn-d-primary" type="submit">Save item</button></div>
+</form>
+{% endblock %}

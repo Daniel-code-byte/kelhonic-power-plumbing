@@ -1,0 +1,24 @@
+/* Kelhonic branding for Django admin (navy + copper) */
+:root, html[data-theme="light"] {
+  --primary: #102B50; --secondary: #0A1A31; --accent: #E7A94B;
+  --primary-fg: #fff; --header-color: #E3E9F0; --header-branding-color: #E7A94B; --header-bg: #0A1A31; --header-link-color: #fff;
+  --breadcrumbs-bg: #102B50; --breadcrumbs-link-fg: #F2C27A; --breadcrumbs-fg: #C9D3DF;
+  --link-fg: #1C4F8C; --link-hover-color: #9A6315; --link-selected-fg: #9A6315;
+  --button-bg: #102B50; --button-hover-bg: #0A1A31; --default-button-bg: #B97B22; --default-button-hover-bg: #9A6315;
+  --selected-row: #FFF6E5; --object-tools-bg: #102B50; --object-tools-hover-bg: #B97B22;
+  --font-family-primary: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#header { border-bottom: 3px solid #E7A94B; padding-top: 12px; padding-bottom: 12px; }
+.kp-admin-brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+.kp-admin-brand img { height: 44px; width: auto; display: block; }
+.kp-admin-brand span { color: #C9D3DF; font-size: .95rem; font-weight: 500; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.2); }
+#site-name a:link, #site-name a:visited { color: inherit; }
+.module h2, .module caption, .inline-group h2 { background: #102B50; }
+#content h1 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; color: #102B50; letter-spacing: .01em; }
+html[data-theme="dark"] #content h1 { color: #F2C27A; }
+.dashboard .module table th { width: auto; }
+@media (max-width: 767px) { .kp-admin-brand img { height: 34px; } .kp-admin-brand span { display: none; } }
+.kp-slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.kp-slot { background: #F5F7FA; border: 1px solid #DDE3EA; border-left: 4px solid #E7A94B; padding: 6px 12px; font-size: 13px; color: #17263C; }
+.kp-slot--full { border-left-color: #2E8B57; background: #EEF8F2; }
+html[data-theme="dark"] .kp-slot { background: #1d2a3a; color: #e3e9f0; border-color: #33465c; }

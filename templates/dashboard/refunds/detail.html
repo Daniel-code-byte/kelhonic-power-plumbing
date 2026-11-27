@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ refund.reference }}{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ refund.amount|money:refund.currency }} refund {% badge refund.status refund.get_status_display %}</h1>
+    <p>{{ refund.reference }} · {{ refund.invoice.client.display_name }} · invoice <a href="{% url 'dashboard:invoices_detail' refund.invoice.public_id %}">{{ refund.invoice.number }}</a> · receipt {{ refund.payment.reference }}</p></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="d-panel mb-4"><div class="d-panel__head"><h2>Reason</h2></div><div class="d-panel__body"><p class="mb-0">{{ refund.reason|linebreaksbr }}</p>
+      {% if refund.note %}<p class="mt-3 mb-0 text-muted-d"><strong>Note:</strong> {{ refund.note }}</p>{% endif %}</div></section>
+
+    {% if refund.status == "requested" %}
+      {% if can_decide %}
+      <section class="d-panel mb-4"><div class="d-panel__head"><h2>Decide</h2><small>{% if refund.method == "paystack" %}Approving sends the refund to Paystack straight away{% else %}After approving, pay the customer and record the reference{% endif %}</small></div>
+        <div class="d-panel__body d-flex flex-wrap gap-2 align-items-end">
+          <form method="post" class="m-0" data-confirm="Approve refunding {{ refund.amount }} {{ refund.currency.code }}?">{% csrf_token %}<input type="hidden" name="action" value="approve"><button class="btn btn-d-primary" type="submit">Approve refund</button></form>
+          <form method="post" class="d-flex gap-2 flex-grow-1 m-0">{% csrf_token %}<input type="hidden" name="action" value="reject">
+            <label class="visually-hidden" for="rj-note">Reason for rejecting</label><input class="form-control" id="rj-note" name="note" placeholder="Reason for rejecting">
+            <button class="btn btn-d-ghost text-danger" type="submit">Reject</button></form>
+        </div></section>
+      {% else %}<div class="alert alert-info">Waiting for a different finance user to approve. You can't approve a refund you requested.</div>{% endif %}
+    {% elif refund.status == "approved" %}
+      <form method="post" class="d-panel mb-4" novalidate>{% csrf_token %}<input type="hidden" name="action" value="paid">
+        <div class="d-panel__head"><h2>Record the refund payment</h2></div>
+        <div class="d-panel__body"><label class="form-label" for="tx">M-Pesa code or bank reference</label><input class="form-control" id="tx" name="transaction_reference" required maxlength="100"></div>
+        <div class="d-flex justify-content-end px-3 py-3 border-top bg-light"><button class="btn btn-d-primary" type="submit">Mark as refunded</button></div></form>
+    {% elif refund.status == "processing" %}
+      <section class="d-panel mb-4"><div class="d-panel__body d-flex flex-wrap gap-3 align-items-center"><p class="mb-0 flex-grow-1">Paystack is processing this refund ({{ refund.gateway_status|default:"pending" }}). It usually completes within a few days.</p>
+        <form method="post" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="recheck"><button class="btn btn-d-ghost" type="submit">Check with Paystack</button></form></div></section>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    <section class="d-panel"><div class="d-panel__head"><h2>Trail</h2></div><div class="d-panel__body">
+      <dl class="row mb-0 small">
+        <dt class="col-5">Method</dt><dd class="col-7">{{ refund.get_method_display }}</dd>
+        <dt class="col-5">Requested</dt><dd class="col-7">{{ refund.requested_by.get_full_name|default:refund.requested_by.username }}, {{ refund.created_at|date:"j M Y H:i" }}</dd>
+        <dt class="col-5">Decided</dt><dd class="col-7">{% if refund.approved_by %}{{ refund.approved_by.get_full_name|default:refund.approved_by.username }}, {{ refund.approved_at|date:"j M Y H:i" }}{% else %}—{% endif %}</dd>
+        <dt class="col-5">Completed</dt><dd class="col-7">{{ refund.completed_at|date:"j M Y H:i"|default:"—" }}</dd>
+        {% if refund.transaction_reference %}<dt class="col-5">Reference</dt><dd class="col-7">{{ refund.transaction_reference }}</dd>{% endif %}
+        {% if refund.gateway_id %}<dt class="col-5">Paystack refund</dt><dd class="col-7">{{ refund.gateway_id }}</dd>{% endif %}
+        {% if refund.cancel_invoice %}<dt class="col-5">Invoice</dt><dd class="col-7">Cancelled once nothing is left paid</dd>{% endif %}
+      </dl></div></section>
+  </div>
+</div>
+{% endblock %}
