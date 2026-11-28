@@ -53,3 +53,21 @@ class StaffTwoStepRequiredMiddleware:
                 messages.warning(request, "Set up two-step sign-in to continue.")
                 return redirect("security:two_step")
         return self.get_response(request)
+
+
+class HealthCheckMiddleware:
+    """Answer /healthz/ before any host or HTTPS rule runs.
+
+    Hosting platforms (Render, Railway, load balancers) call the health check on an internal address over plain HTTP.
+    Without this, SecurityMiddleware would redirect it to HTTPS or reject the internal Host header, and the platform
+    would think the site is down. The response only says whether the database and cache work; it reveals nothing else.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path_info == "/healthz/" and request.method in ("GET", "HEAD"):
+            from apps.security.views import healthz
+            return healthz(request)
+        return self.get_response(request)

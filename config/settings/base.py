@@ -22,6 +22,9 @@ environ.Env.read_env(BASE_DIR / ".env")
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+# Render tells the app its public address; accept it even if ALLOWED_HOSTS wasn't updated for it.
+if env("RENDER_EXTERNAL_HOSTNAME", default="") and env("RENDER_EXTERNAL_HOSTNAME", default="") not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, env("RENDER_EXTERNAL_HOSTNAME")]
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
 # ---------------------------------------------------------------------------
@@ -71,6 +74,7 @@ LOCAL_APPS = [
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
+    "apps.security.middleware.HealthCheckMiddleware",   # first: hosting health checks skip host/HTTPS rules
     "django.middleware.security.SecurityMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",

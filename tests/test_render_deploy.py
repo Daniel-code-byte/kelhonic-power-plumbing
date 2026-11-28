@@ -119,3 +119,17 @@ class MediaServingTests(TestCase):
         self.assertTrue({"SERVE_MEDIA", "OWNER_PASSWORD", "PAYSTACK_SECRET_KEY", "ADMIN_URL"} <= keys)
         paid = yaml.safe_load((Path(s.BASE_DIR) / "deploy" / "render.paid.yaml").read_text())
         self.assertEqual(paid["services"][0]["plan"], "starter")
+
+
+class HealthCheckBehindProxyTests(TestCase):
+    @override_settings(ALLOWED_HOSTS=["example.onrender.com"], SECURE_SSL_REDIRECT=True)
+    def test_internal_health_check_is_answered(self):
+        r = self.client.get("/healthz/", HTTP_HOST="10.201.4.7:10000")   # internal address, plain HTTP
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["status"], "ok")
+
+    @override_settings(ALLOWED_HOSTS=["example.onrender.com"], SECURE_SSL_REDIRECT=True)
+    def test_other_pages_still_enforce_host_and_https(self):
+        c = self.client_class(raise_request_exception=False)
+        self.assertEqual(c.get("/", HTTP_HOST="evil.example").status_code, 400)
+        self.assertEqual(self.client.get("/", HTTP_HOST="example.onrender.com").status_code, 301)
