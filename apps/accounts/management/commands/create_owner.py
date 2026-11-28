@@ -5,8 +5,14 @@ command also removes superuser rights from every other account, so the owner sta
 
     python manage.py create_owner --username daniel --email you@example.com
     python manage.py create_owner --list          # show who currently has owner/superuser rights
+
+On a host without a terminal (Render's first deploy), pass the password through an environment variable:
+
+    OWNER_PASSWORD=... python manage.py create_owner --username daniel --email you@example.com \
+        --password-env OWNER_PASSWORD --if-missing
 """
 import getpass
+import os
 
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError
@@ -27,6 +33,9 @@ class Command(BaseCommand):
         parser.add_argument("--keep-other-superusers", action="store_true",
                             help="Do not remove superuser rights from other accounts.")
         parser.add_argument("--list", action="store_true", help="List accounts with superuser rights and exit.")
+        parser.add_argument("--password-env", help="Read the password from this environment variable instead of asking.")
+        parser.add_argument("--if-missing", action="store_true",
+                            help="Do nothing if this account already exists (safe to run on every deploy).")
 
     def handle(self, *args, **o):
         if o["list"]:
@@ -39,9 +48,20 @@ class Command(BaseCommand):
         if not o["username"] or not o["email"]:
             raise CommandError("--username and --email are required.")
 
-        password = getpass.getpass("Owner password: ")
-        if password != getpass.getpass("Repeat password: "):
-            raise CommandError("Passwords do not match.")
+        if o["if_missing"] and CustomUser.objects.filter(username=o["username"]).exists():
+            self.stdout.write(f"Owner account '{o['username']}' already exists; left unchanged.")
+            return
+        if o["password_env"]:
+            password = os.environ.get(o["password_env"], "")
+            if not password:
+                if o["if_missing"]:
+                    self.stdout.write(f"{o['password_env']} is not set; owner account not created.")
+                    return
+                raise CommandError(f"Environment variable {o['password_env']} is empty.")
+        else:
+            password = getpass.getpass("Owner password: ")
+            if password != getpass.getpass("Repeat password: "):
+                raise CommandError("Passwords do not match.")
         user = CustomUser.objects.filter(username=o["username"]).first() or CustomUser(username=o["username"])
         user.email = o["email"]
         try:

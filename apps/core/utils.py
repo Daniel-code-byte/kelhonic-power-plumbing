@@ -38,9 +38,29 @@ def get_client_ip(request):
     """
     remote = (request.META.get("REMOTE_ADDR") or "").strip()
     xff = request.META.get("HTTP_X_FORWARDED_FOR")
-    if xff and remote in set(getattr(settings, "TRUSTED_PROXIES", ["127.0.0.1", "::1", ""])):
+    if xff and _is_trusted_proxy(remote):
         return xff.split(",")[-1].strip()[:45]
     return remote[:45]
+
+
+def _is_trusted_proxy(remote):
+    """TRUSTED_PROXIES holds exact addresses and/or networks such as 10.0.0.0/8 (a hosting provider's load balancers)."""
+    import ipaddress
+    entries = getattr(settings, "TRUSTED_PROXIES", ["127.0.0.1", "::1", ""])
+    if remote in entries:
+        return True
+    try:
+        ip = ipaddress.ip_address(remote)
+    except ValueError:
+        return False
+    for e in entries:
+        if "/" in e:
+            try:
+                if ip in ipaddress.ip_network(e, strict=False):
+                    return True
+            except ValueError:
+                continue
+    return False
 
 
 def is_rate_limited(request, scope):

@@ -56,7 +56,9 @@ class Command(BaseCommand):
         max_age = timedelta(hours=getattr(settings, "BACKUP_MAX_AGE_HOURS", 36))
         last = BackupRecord.objects.order_by("-started_at").first()
         last_ok = BackupRecord.objects.filter(status=BackupRecord.Status.OK).order_by("-started_at").first()
-        if last is None:
+        if getattr(settings, "BACKUPS_MANAGED_BY_HOST", False):
+            notes.append("database backups handled by the host")
+        elif last is None:
             problems.append(("backup-none", "No backup has ever run",
                              ["Schedule deploy/backup.sh nightly with cron (see README)."]))
         elif last_ok is None or now - last_ok.started_at > max_age:

@@ -325,6 +325,10 @@ To change the scene, edit `frontend/hero3d/main.js` and rebuild (needs Node.js 1
 cd frontend && npm ci && npm run build      # writes static/js/kp-hero3d.js; commit it
 ```
 
+## Hosting on Render
+
+See `deploy/RENDER.md`: `render.yaml` sets up the database, website, disk and scheduled jobs in one step.
+
 ## Owner-only admin dashboard
 
 The Django admin (back office) is restricted to the platform owner:

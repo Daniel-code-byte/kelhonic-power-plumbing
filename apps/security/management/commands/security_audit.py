@@ -29,7 +29,7 @@ PLACEHOLDER = re.compile(r"(x{6,}|X{6,}|0{8,}|your|example|placeholder|changeme)
 
 
 def find_secrets(text):
-    """Real-looking keys in text, ignoring obvious placeholders such as sk_live_xxxxxxxx."""
+    """Real-looking keys in text, ignoring obvious placeholders (a key prefix followed only by x characters)."""
     return [m.group(0) for m in SECRET_PATTERNS.finditer(text) if not PLACEHOLDER.search(m.group(0))]
 
 

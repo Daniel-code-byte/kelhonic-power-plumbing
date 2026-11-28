@@ -310,6 +310,8 @@ DATA_REQUEST_DAYS = {"access": 7, "correction": 14, "deletion": 14, "objection":
 ALERT_EMAILS = env.list("ALERT_EMAILS", default=[])
 ERROR_ALERT_THRESHOLD = env.int("ERROR_ALERT_THRESHOLD", default=10)   # server errors in 10 minutes
 BACKUP_MAX_AGE_HOURS = env.int("BACKUP_MAX_AGE_HOURS", default=36)
+# True on hosts that back up the database themselves (e.g. Render PostgreSQL): the monitor then skips its backup checks.
+BACKUPS_MANAGED_BY_HOST = env.bool("BACKUPS_MANAGED_BY_HOST", default=False)
 
 # Off-site backups (see apps/security/offsite.py): an rclone remote, e.g. "b2:kelhonic-backups".
 OFFSITE_REMOTE = env("OFFSITE_REMOTE", default="")
