@@ -1,6 +1,15 @@
 # Deploying to Render
 
-`render.yaml` describes everything Render needs: a PostgreSQL 16 database, the website (Gunicorn, with a 2 GB disk
+Two blueprints:
+
+- `render.yaml` (in use): **free** demo hosting, no card. The site sleeps after ~15 minutes without visitors (the
+  next visit takes about a minute), Render deletes the free database after 30 days, uploads are lost when the site
+  restarts, and there are no scheduled jobs. Fine for showing the platform; not for real customers or payments.
+- `deploy/render.paid.yaml`: the **paid** setup described below. To switch, move it to the repository root as
+  `render.yaml` (replacing the free one), push, and apply the Blueprint again in Render.
+
+
+The paid blueprint describes everything Render needs: a PostgreSQL 16 database, the website (Gunicorn, with a 2 GB disk
 for uploaded photos and documents) and two scheduled jobs (health check every 15 minutes, daily tasks at 05:30
 Nairobi time). All in the Frankfurt region, the nearest to Kenya and Nigeria.
 

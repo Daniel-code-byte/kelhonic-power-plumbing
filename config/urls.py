@@ -68,3 +68,9 @@ handler403 = "apps.core.views.permission_denied"
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif settings.SERVE_MEDIA:
+    # Hosts with no web server in front (Render, Railway): Django serves public uploads itself. Private files
+    # (CVs, signed quotes, job photos) live in PRIVATE_MEDIA_ROOT and are only ever served by permission-checked views.
+    from django.urls import re_path
+    from django.views.static import serve
+    urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]

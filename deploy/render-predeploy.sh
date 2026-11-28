@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Render pre-deploy step: runs before each new version goes live, with the database and the disk attached.
 set -o errexit
-mkdir -p "$MEDIA_ROOT" "$PRIVATE_MEDIA_ROOT" "$BACKUP_DIR"
+mkdir -p "${MEDIA_ROOT:-media}" "${PRIVATE_MEDIA_ROOT:-private_media}" "${BACKUP_DIR:-backups}"
 python manage.py migrate --noinput
 python manage.py load_initial_content          # adds missing standard content only; never overwrites your edits
 if [ -n "${OWNER_USERNAME:-}" ] && [ -n "${OWNER_EMAIL:-}" ]; then

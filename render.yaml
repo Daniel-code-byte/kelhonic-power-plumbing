@@ -1,17 +1,28 @@
-# Render Blueprint for Kelhonic Power & Plumbing.
-# Render → New → Blueprint → pick this repository. It creates the database, the website and two scheduled jobs.
-# Values marked "sync: false" are asked for once in Render's form (see deploy/RENDER.md).
+# FREE Render Blueprint for Kelhonic Power & Plumbing (demo hosting, no card needed).
+# Render → New → Blueprint → pick this repository → fill in the boxes → Apply.
+#
+# Free-plan limits: the site sleeps after ~15 minutes without visitors (the next visit takes about a minute);
+# the free database is deleted by Render after 30 days; uploaded photos and documents are lost when the site
+# restarts; no scheduled jobs. For real customers use deploy/render.paid.yaml instead (see deploy/RENDER.md).
 
 databases:
   - name: kelhonic-db
-    plan: basic-256mb          # paid; keeps data and has daily backups (the free database is deleted after 30 days)
-    region: frankfurt          # nearest Render region to Kenya and Nigeria
+    plan: free
+    region: frankfurt
     databaseName: kelhonic
     user: kelhonic
     postgresMajorVersion: "16"
 
-envVarGroups:
-  - name: kelhonic-settings
+services:
+  - type: web
+    name: kelhonic-power-plumbing
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: ./deploy/render-build.sh
+    startCommand: ./deploy/render-start.sh
+    healthCheckPath: /healthz/
+    autoDeploy: true
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.production
@@ -21,16 +32,22 @@ envVarGroups:
         value: "False"
       - key: SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        fromDatabase: { name: kelhonic-db, property: connectionString }
       - key: ALLOWED_HOSTS
         value: ".onrender.com"
       - key: CSRF_TRUSTED_ORIGINS
         value: "https://*.onrender.com"
       - key: TRUSTED_PROXIES
-        value: "10.0.0.0/8"    # Render's load balancers; lets rate limits see each visitor's real address
+        value: "10.0.0.0/8"
       - key: DB_SSLMODE
         value: prefer
+      - key: SERVE_MEDIA
+        value: "True"
       - key: BACKUPS_MANAGED_BY_HOST
-        value: "True"           # Render backs up the paid database daily
+        value: "True"
+      - key: WEB_CONCURRENCY
+        value: "2"
       - key: SITE_URL
         sync: false
       - key: ADMIN_URL
@@ -39,43 +56,8 @@ envVarGroups:
         sync: false
       - key: PAYSTACK_SECRET_KEY
         sync: false
-      - key: EMAIL_HOST
-        sync: false
-      - key: EMAIL_HOST_USER
-        sync: false
-      - key: EMAIL_HOST_PASSWORD
-        sync: false
-      - key: DEFAULT_FROM_EMAIL
-        sync: false
       - key: ALERT_EMAILS
         sync: false
-
-services:
-  - type: web
-    name: kelhonic-power-plumbing
-    runtime: python
-    plan: starter              # paid; needed for the disk that keeps uploaded photos and documents
-    region: frankfurt
-    buildCommand: ./deploy/render-build.sh
-    preDeployCommand: ./deploy/render-predeploy.sh
-    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 60 --access-logfile -
-    healthCheckPath: /healthz/
-    autoDeploy: true
-    disk:
-      name: kelhonic-files
-      mountPath: /var/data
-      sizeGB: 2
-    envVars:
-      - fromGroup: kelhonic-settings
-      - key: DATABASE_URL
-        fromDatabase: { name: kelhonic-db, property: connectionString }
-      - key: MEDIA_ROOT
-        value: /var/data/media
-      - key: PRIVATE_MEDIA_ROOT
-        value: /var/data/private_media
-      - key: BACKUP_DIR
-        value: /var/data/backups
-      # First deploy only: the owner and demo client accounts are created from these, then left alone.
       - key: OWNER_USERNAME
         sync: false
       - key: OWNER_EMAIL
@@ -86,28 +68,3 @@ services:
         sync: false
       - key: DEMO_CLIENT_PASSWORD
         sync: false
-
-  # Scheduled jobs (times are UTC; Kenya is UTC+3)
-  - type: cron
-    name: kelhonic-monitor
-    runtime: python
-    region: frankfurt
-    schedule: "*/15 * * * *"
-    buildCommand: pip install -r requirements.txt
-    startCommand: python manage.py monitor --quiet
-    envVars:
-      - fromGroup: kelhonic-settings
-      - key: DATABASE_URL
-        fromDatabase: { name: kelhonic-db, property: connectionString }
-
-  - type: cron
-    name: kelhonic-daily
-    runtime: python
-    region: frankfurt
-    schedule: "30 2 * * *"     # 05:30 in Nairobi
-    buildCommand: pip install -r requirements.txt
-    startCommand: python manage.py daily_tasks
-    envVars:
-      - fromGroup: kelhonic-settings
-      - key: DATABASE_URL
-        fromDatabase: { name: kelhonic-db, property: connectionString }

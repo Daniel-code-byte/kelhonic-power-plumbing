@@ -82,3 +82,40 @@ class HostBackupsTests(TestCase):
         problems, notes = Command().checks()
         self.assertFalse([p for p in problems if p[0].startswith("backup")])
         self.assertIn("database backups handled by the host", notes)
+
+
+class MediaServingTests(TestCase):
+    """On Render there is no nginx: with SERVE_MEDIA=True Django serves public uploads, never private ones."""
+
+    def test_public_uploads_served_when_enabled(self):
+        import tempfile, importlib
+        from pathlib import Path
+        from django.urls import clear_url_caches
+        with tempfile.TemporaryDirectory() as media, tempfile.TemporaryDirectory() as private:
+            (Path(media) / "logos").mkdir()
+            (Path(media) / "logos" / "a.txt").write_text("logo")
+            (Path(private) / "cv.txt").write_text("secret")
+            with override_settings(DEBUG=False, SERVE_MEDIA=True, MEDIA_ROOT=media, PRIVATE_MEDIA_ROOT=private):
+                import config.urls
+                importlib.reload(config.urls); clear_url_caches()
+                try:
+                    self.assertEqual(self.client.get("/media/logos/a.txt").status_code, 200)
+                    self.assertEqual(self.client.get("/media/cv.txt").status_code, 404)        # private files aren't there
+                    c = self.client_class(raise_request_exception=False)
+                    self.assertNotEqual(c.get("/media/%2e%2e/cv.txt").status_code, 200)        # no climbing out
+                finally:
+                    with override_settings(SERVE_MEDIA=False):
+                        importlib.reload(config.urls); clear_url_caches()
+
+    def test_free_blueprint_is_free_and_paid_one_kept(self):
+        import yaml
+        from pathlib import Path
+        from django.conf import settings as s
+        free = yaml.safe_load((Path(s.BASE_DIR) / "render.yaml").read_text())
+        self.assertEqual(free["services"][0]["plan"], "free")
+        self.assertEqual(free["databases"][0]["plan"], "free")
+        self.assertNotIn("disk", free["services"][0])
+        keys = {e["key"] for e in free["services"][0]["envVars"]}
+        self.assertTrue({"SERVE_MEDIA", "OWNER_PASSWORD", "PAYSTACK_SECRET_KEY", "ADMIN_URL"} <= keys)
+        paid = yaml.safe_load((Path(s.BASE_DIR) / "deploy" / "render.paid.yaml").read_text())
+        self.assertEqual(paid["services"][0]["plan"], "starter")
