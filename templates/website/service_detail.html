@@ -1,6 +1,7 @@
 {% extends "base/base.html" %}{% load i18n site_tags %}
 {% block title %}{{ category|tr:"name" }}{% endblock %}
 {% block meta_description %}{% if LANGUAGE_CODE == "sw" and category.short_description_sw %}{{ category.short_description_sw|truncatechars:165 }}{% else %}{{ category.meta_description|default:category.short_description }}{% endif %}{% endblock %}
+{% block og_image %}{% if category.image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ category.image.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
 {% include "partials/_page_header.html" with page="services" heading=category|tr:"name" lead=category|tr:"tagline" crumbs=crumbs image=category.image %}
 

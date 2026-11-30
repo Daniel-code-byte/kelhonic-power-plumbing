@@ -77,6 +77,7 @@ MIDDLEWARE = [
     "apps.security.middleware.HealthCheckMiddleware",   # first: hosting health checks skip host/HTTPS rules
     "django.middleware.security.SecurityMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
+    "apps.website.middleware.SeoMiddleware",            # page titles into share tags; noindex on private areas
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "apps.core.middleware.SiteLanguageMiddleware",
@@ -259,6 +260,11 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 # Public base URL, used in emails and payment callbacks (no trailing slash)
 SITE_URL = env("SITE_URL", default="http://localhost:8000")
+
+# Search engines: paste the codes from Google Search Console / Bing Webmaster Tools
+# ("HTML tag" method, only the content="..." value).
+GOOGLE_SITE_VERIFICATION = env("GOOGLE_SITE_VERIFICATION", default="")
+BING_SITE_VERIFICATION = env("BING_SITE_VERIFICATION", default="")
 
 # ---------------------------------------------------------------------------
 # Paystack (online payments). Keys come ONLY from the environment.

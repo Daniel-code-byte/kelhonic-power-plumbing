@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}{% load i18n %}
 {% block title %}{% trans "Track my request" %}{% endblock %}
 {% block meta_description %}{% trans "Check the progress of your Kelhonic quote request, call-back, job or payment report using the reference we sent you." %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block content %}
 {% trans "Track my request" as heading %}{% trans "Enter the reference we sent you and the phone number you gave us." as lead %}
 {% include "partials/_page_header.html" with page="contact" heading=heading lead=lead crumbs=crumbs %}

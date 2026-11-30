@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
 {% block title %}Pay an invoice{% endblock %}
 {% block meta_description %}Pay a Kelhonic Power & Plumbing invoice securely online by card, bank or mobile money.{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block content %}
 {% include "partials/_page_header.html" with page="pay" heading="Pay an invoice" lead="Pay securely online by card, bank or mobile money. You'll need your invoice number and the email address the invoice was sent to." crumbs=crumbs %}
 <section class="kp-section kp-section--light">

@@ -21,7 +21,7 @@ class StaticSitemap(Bilingual, Sitemap):
         return [
             "website:home", "website:about", "website:team", "services:list", "projects:list", "website:industries",
             "careers:list", "blog:list", "enquiries:request", "callcenter:request", "care:plans", "network:areas", "website:contact", "website:faq", "network:find",
-            "network:verify", "network:request", "website:privacy", "website:terms", "website:cookies", "website:refund", "privacy:request",
+            "network:request", "website:privacy", "website:terms", "website:cookies", "website:refund", "privacy:request",
         ]
 
     def location(self, item):

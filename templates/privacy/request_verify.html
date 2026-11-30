@@ -1,6 +1,6 @@
 {% extends "base/base.html" %}{% load i18n %}
 {% block title %}{% if dr %}{% trans "Request confirmed" %}{% else %}{% trans "Link expired" %}{% endif %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block content %}
 <section class="kp-section">
   <div class="container" style="max-width:760px">

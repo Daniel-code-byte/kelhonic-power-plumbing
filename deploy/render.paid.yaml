@@ -42,6 +42,10 @@ envVarGroups:
         sync: false
       - key: VAPID_PRIVATE_KEY
         sync: false
+      - key: GOOGLE_SITE_VERIFICATION   # Search Console -> HTML tag -> the content="..." code
+        sync: false
+      - key: BING_SITE_VERIFICATION
+        sync: false
       - key: PAYSTACK_PUBLIC_KEY
         sync: false
       - key: PAYSTACK_SECRET_KEY

@@ -448,8 +448,7 @@ SW = {
     "Find a plumber near you": "Tafuta fundi bomba karibu nawe",
     "Find an electrician": "Tafuta fundi umeme",
     "Find a plumber": "Tafuta fundi bomba",
-    "Find a verified Kelhonic electrician or plumber near you in Kenya or Nigeria, see who is available now, and call or WhatsApp them directly.":
-        "Tafuta fundi umeme au fundi bomba wa Kelhonic aliyethibitishwa karibu nawe Kenya au Nigeria, ona aliye tayari sasa, kisha mpigie simu au mwandikie WhatsApp moja kwa moja.",
+    'Find a verified Kelhonic electrician or plumber near you in Kenya or Nigeria, see who is available now, and call or WhatsApp them directly.': 'Tafuta fundi umeme au bomba aliyethibitishwa karibu nawe Kenya au Nigeria, ona aliye tayari sasa, kisha mpigie au mtumie WhatsApp.',
     "Need an electrician or plumber today?": "Unahitaji fundi umeme au fundi bomba leo?",
     "See verified Kelhonic technicians near you, who is free right now, and call or WhatsApp them directly.":
         "Ona mafundi wa Kelhonic waliothibitishwa karibu nawe, aliye huru sasa hivi, kisha mpigie simu au mwandikie WhatsApp moja kwa moja.",
@@ -927,6 +926,10 @@ SW = {
     'Your technician has already arrived or started. Please call them or Kelhonic to cancel.': 'Fundi wako tayari amefika au ameanza. Tafadhali mpigie yeye au Kelhonic kughairi.',
     'This request is already closed.': 'Ombi hili tayari limefungwa.',
     'min': 'dak',
+    'Electricians & Plumbers, Kenya & Nigeria': 'Mafundi Umeme na Mabomba Kenya na Nigeria',
+    'Verified electricians and plumbers in Kenya and Nigeria: wiring, solar, backup power, plumbing and drainage. Request a technician now or get a free quote.': 'Mafundi umeme na mabomba waliothibitishwa Kenya na Nigeria: umeme, sola, mabomba na mifereji. Omba fundi sasa au pata makadirio bila malipo.',
+    'Electrical, solar and plumbing tips from Kelhonic technicians.': 'Vidokezo vya umeme, nishati ya jua na mabomba kutoka kwa mafundi wa Kelhonic.',
+    'Electrical installation, power and energy solutions, plumbing and drainage services across Kenya and Nigeria.': 'Ufungaji wa umeme, suluhisho za nishati, huduma za mabomba na mifereji nchini Kenya na Nigeria.',
 }
 
 # Strings used dynamically (form labels, choices, crumbs) that the extractor can't see.

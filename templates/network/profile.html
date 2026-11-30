@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}{% load static i18n site_tags %}
 {% block title %}{{ pro.display_name }} — {% if pro.profession == "plumber" %}{% trans "Plumber" %}{% elif pro.profession == "electrician" %}{% trans "Electrician" %}{% else %}{% trans "Electrician & plumber" %}{% endif %}{% endblock %}
 {% block meta_description %}{% blocktrans with name=pro.display_name %}{{ name }} is a verified Kelhonic technician. See availability and call or WhatsApp directly.{% endblocktrans %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block content %}
 <div class="kf kf-profile">
   <section class="kf-top kf-top--profile">

@@ -1,6 +1,7 @@
 {% extends "base/base.html" %}{% load i18n site_tags %}
 {% block title %}{{ project.title }}{% endblock %}
 {% block meta_description %}{{ project.summary|default:project.description|truncatechars:155 }}{% endblock %}
+{% block og_image %}{% if project.display_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ project.display_image.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
 {% include "partials/_page_header.html" with page="projects" heading=project.title lead=project.summary crumbs=crumbs image=project.display_image %}
 

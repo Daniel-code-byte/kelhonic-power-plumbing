@@ -122,3 +122,23 @@ def contact_links(text, autoescape=True):
     out = _PHONE_RE.sub(lambda m: f'<a href="tel:{re.sub(r"[^0-9+]", "", m.group(1))}">{m.group(1)}</a>', out)
     out = _URL_RE.sub(lambda m: f'<a href="{m.group(1)}">{m.group(1)}</a>', out)
     return mark_safe(out)  # noqa: S308 - input escaped above; only our own anchors added
+
+
+@register.simple_tag(takes_context=True)
+def seo_schema(context):
+    """The page's JSON-LD @graph (company, offices, website, breadcrumb, page item)."""
+    from apps.website.seo import schema_for
+    return schema_for(context.flatten())
+
+
+@register.simple_tag(takes_context=True)
+def canonical_url(context):
+    from apps.website.seo import canonical_url as build
+    request = context.get("request")
+    return build(request) if request else ""
+
+
+@register.simple_tag
+def site_verification(engine):
+    from apps.website.seo import verification_tags
+    return verification_tags().get(engine, "")

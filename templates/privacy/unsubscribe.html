@@ -1,6 +1,7 @@
 {% extends "base/base.html" %}{% load i18n %}
 {% block title %}{% trans "Email preferences" %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block extra_head %}<meta name="referrer" content="same-origin">{% endblock %}
 {% block content %}
 <section class="kp-section">
   <div class="container" style="max-width:640px">

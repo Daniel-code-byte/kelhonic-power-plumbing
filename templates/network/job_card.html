@@ -1,6 +1,7 @@
 {% extends "base/base.html" %}{% load static i18n site_tags %}
 {% block title %}{% blocktrans with ref=job.reference %}Job card {{ ref }}{% endblocktrans %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="same-origin">{% if job.en_route_at and not job.arrived_at %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endif %}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block extra_head %}<meta name="referrer" content="same-origin">{% if job.en_route_at and not job.arrived_at %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endif %}{% endblock %}
 {% block content %}
 <div class="kf jc">
   <section class="kf-top"><div class="container">

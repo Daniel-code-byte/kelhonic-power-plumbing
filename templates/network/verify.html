@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}{% load static i18n site_tags %}
 {% block title %}{% trans "Check a receipt" %}{% endblock %}
 {% block meta_description %}{% trans "Confirm that a Kelhonic Power & Plumbing receipt is genuine." %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block content %}
 <div class="kf">
   <section class="kf-top"><div class="container">

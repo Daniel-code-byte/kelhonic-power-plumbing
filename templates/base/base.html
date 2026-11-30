@@ -8,12 +8,29 @@
   <title>{% block title %}{{ site.slogan }}{% endblock %} | {{ site.short_name|default:site.company_name }}</title>
   <meta name="description" content="{% block meta_description %}{% if LANGUAGE_CODE == "sw" %}{{ site.company_name }} hutoa huduma za ufungaji wa umeme, nishati, mabomba na mifereji nchini Kenya na Nigeria.{% else %}{{ site.company_name }} provides electrical installation, power and energy solutions, plumbing and drainage services across Kenya and Nigeria.{% endif %}{% endblock %}">
   <meta name="theme-color" content="#102B50">
-  <meta property="og:title" content="{% block og_title %}{{ site.company_name }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{{ site.slogan }}{% endblock %}">
-  <meta property="og:type" content="website">
-  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endblock %}">
+  {% canonical_url as canon %}<link rel="canonical" href="{% block canonical %}{{ canon }}{% endblock %}">
   {% lang_url "en-gb" as url_en %}{% lang_url "sw" as url_sw %}{% if url_sw != "/sw/" or request.path == "/" or request.path == "/sw/" %}<link rel="alternate" hreflang="en" href="{{ request.scheme }}://{{ request.get_host }}{{ url_en }}">
-  <link rel="alternate" hreflang="sw" href="{{ request.scheme }}://{{ request.get_host }}{{ url_sw }}">{% endif %}
+  <link rel="alternate" hreflang="sw" href="{{ request.scheme }}://{{ request.get_host }}{{ url_sw }}">
+  <link rel="alternate" hreflang="x-default" href="{{ request.scheme }}://{{ request.get_host }}{{ url_en }}">{% endif %}
+  {# Social sharing: WhatsApp, Facebook, LinkedIn, X #}
+  <meta property="og:site_name" content="{{ site.short_name|default:site.company_name }}">
+  <meta property="og:locale" content="{% if LANGUAGE_CODE == "sw" %}sw_KE{% else %}en_KE{% endif %}">
+  <meta property="og:locale:alternate" content="{% if LANGUAGE_CODE == "sw" %}en_KE{% else %}sw_KE{% endif %}">
+  <meta property="og:url" content="{{ canon }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  {# __PAGE_TITLE__ / __PAGE_DESCRIPTION__ are filled from <title> and the meta description by SeoMiddleware #}
+  <meta property="og:title" content="{% block og_title %}__PAGE_TITLE__{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}__PAGE_DESCRIPTION__{% endblock %}">
+  {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/og-default.png' %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">{% endblock %}
+  <meta property="og:image:alt" content="{{ site.company_name }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% if site.x_url %}<meta name="twitter:site" content="@{{ site.x_url|cut:'https://x.com/'|cut:'https://twitter.com/'|cut:'/' }}">{% endif %}
+  {% site_verification "google" as gv %}{% if gv %}<meta name="google-site-verification" content="{{ gv }}">{% endif %}
+  {% site_verification "bing" as bv %}{% if bv %}<meta name="msvalidate.01" content="{{ bv }}">{% endif %}
+  <link rel="alternate" type="application/rss+xml" title="{% trans "Tips & advice" %}" href="{% url 'blog:feed' %}">
   {% if site.favicon %}<link rel="icon" href="{{ site.favicon.url }}">{% else %}<link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">{% endif %}
 
   <link rel="manifest" href="/manifest.webmanifest">
@@ -26,9 +43,7 @@
   <link href="{% static 'css/site.css' %}" rel="stylesheet">
   <link href="{% static 'css/find.css' %}" rel="stylesheet">
   {% block extra_head %}{% endblock %}
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Organization","name":"{{ site.company_name|escapejs }}","parentOrganization":{"@type":"Organization","name":"{{ site.parent_company|escapejs }}"},"slogan":"{{ site.slogan|escapejs }}","url":"{{ request.scheme }}://{{ request.get_host }}/"{% if site.primary_email %},"email":"{{ site.primary_email|escapejs }}"{% endif %}{% if site.primary_phone %},"telephone":"{{ site.primary_phone|escapejs }}"{% endif %}}
-  </script>
+  <script type="application/ld+json">{% seo_schema %}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">{% trans "Skip to main content" %}</a>

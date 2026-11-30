@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}{% load i18n site_tags care_tags %}
 {% block title %}{% if lang == "sw" and plan.name_sw %}{{ plan.name_sw }}{% else %}{{ plan.name }}{% endif %}{% endblock %}
 {% block meta_description %}{% if lang == "sw" and plan.summary_sw %}{{ plan.summary_sw|truncatechars:165 }}{% elif plan.summary %}{{ plan.summary|truncatechars:165 }}{% else %}{{ block.super }}{% endif %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block content %}
 {% trans "Request a maintenance plan" as heading %}
 {% include "partials/_page_header.html" with page="services" heading=heading crumbs=crumbs %}

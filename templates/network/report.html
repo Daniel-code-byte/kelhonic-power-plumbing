@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}{% load static i18n %}
 {% block title %}{% trans "Report a payment request" %}{% endblock %}
 {% block meta_description %}{% trans "Asked to pay a Kelhonic technician in cash or to a personal number? Report it here so our finance team can check and follow up." %}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block robots %}noindex{% endblock %}
 {% block content %}
 <div class="kf">
   <section class="kf-top"><div class="container">

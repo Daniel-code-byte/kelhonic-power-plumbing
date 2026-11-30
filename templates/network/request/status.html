@@ -1,6 +1,7 @@
 {% extends "base/base.html" %}{% load static i18n %}
 {% block title %}{% trans "Finding your technician" %} — {{ req.reference }}{% endblock %}
-{% block extra_head %}<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="same-origin">{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block extra_head %}<meta name="referrer" content="same-origin">{% endblock %}
 {% block content %}
 <div class="kf kr">
   <section class="kr-live" data-kr-status data-kr-push data-poll="{% url 'network:request_poll' req.token %}" data-push-url="{% url 'network:request_push' req.token %}"

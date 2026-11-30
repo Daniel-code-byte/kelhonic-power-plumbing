@@ -350,6 +350,22 @@ plumber, say what's wrong and drop a pin ("Use my location" or tap the map).
 - Settings: `REQUEST_NOW` in `config/settings/base.py` (offer time, technicians per round, search distances).
   There's no background worker: the customer's page, the field app and the 15-minute monitor move requests along.
 
+## Search engines (SEO)
+
+Built in, nothing to install:
+
+- **Structured data (JSON-LD)** on every public page: the company, each office as a local Electrician and Plumber business (address, map point, phone, opening hours), the website, breadcrumbs, plus Service (service pages), FAQPage (FAQ), JobPosting (open vacancies, for Google for Jobs), BlogPosting (tips) and project details. Town pages keep their own Service and FAQ data. Code: `apps/website/seo.py`.
+- **Share previews** for WhatsApp, Facebook, LinkedIn and X: each page shares with its own title, description and image (`static/images/og-default.png`, or the service, project or article photo).
+- **Canonical address, English/Kiswahili hreflang (with x-default)**, sitemap at `/sitemap.xml`, `robots.txt`, RSS feed of tips at `/tips/feed/`.
+- **Private areas are never listed**: the dashboard, client portal, admin, payment, job cards and tracking pages send `X-Robots-Tag: noindex` (`apps/website/middleware.py`).
+- **Opening hours** for offices are read from the office's "Operating hours" field when written like `Mon–Fri: 8:00–17:00`.
+
+After the site is live:
+
+1. Google Search Console → add the site → choose **HTML tag** → copy only the `content="…"` code into Render → Environment → `GOOGLE_SITE_VERIFICATION`. Verify, then submit `https://<your-domain>/sitemap.xml`.
+2. Same for Bing Webmaster Tools → `BING_SITE_VERIFICATION` (or import from Google Search Console).
+3. Create a Google Business Profile for Nairobi and for Maralal using exactly the same name, address and phone as the website.
+
 ## Owner-only admin dashboard
 
 The Django admin (back office) is restricted to the platform owner:
