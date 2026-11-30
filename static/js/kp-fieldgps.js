@@ -1,7 +1,7 @@
 /*
  * Technician job page: "On my way" live sharing and "I've arrived" check-in.
  * Sharing runs only while this page is open and stops at arrival. Positions are
- * sent at most every 20 seconds; only the latest is stored by the server.
+ * sent at most every 10 seconds; only the latest is stored by the server.
  */
 (function () {
   "use strict";
@@ -37,7 +37,7 @@
   function say(t) { if (status) status.textContent = t; }
   function send(pos) {
     var now = Date.now();
-    if (now - last < 20000) return;
+    if (now - last < 10000) return;
     last = now;
     var body = new URLSearchParams({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) });
     fetch(url, { method: "POST", body: body, headers: { "X-CSRFToken": csrf }, credentials: "same-origin" })

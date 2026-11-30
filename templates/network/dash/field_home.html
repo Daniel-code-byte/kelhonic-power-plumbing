@@ -1,4 +1,4 @@
-{% extends "dashboard/base.html" %}{% load dash %}
+{% extends "dashboard/base.html" %}{% load dash static %}
 {% block title %}My field work{% endblock %}
 {% block content %}
 <div class="fw">
@@ -12,7 +12,33 @@
       <button name="status" value="busy" class="fw-toggle__btn fw-toggle__btn--busy {% if status == 'busy' %}is-on{% endif %}"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Busy</button>
       <button name="status" value="offline" class="fw-toggle__btn fw-toggle__btn--offline {% if status == 'offline' %}is-on{% endif %}"><i class="bi bi-moon" aria-hidden="true"></i>Offline</button>
     </form>
+    <div class="fw-alerts"><button type="button" class="btn btn-sm btn-light" data-push-toggle hidden></button><small data-push-status></small></div>
     <p class="fw-hint">Available and Busy switch to Offline after {{ expiry_hours }} hours unless you tap again, so customers never see old information.{% if not pro.is_public %} <strong>Your profile isn't public yet</strong> — the office must verify you and record your consent.{% endif %}</p>
+  </section>
+
+  <section class="fw-offers" data-fw-offers data-url="{% url 'netdash:field_offers' %}" data-status="{{ status }}" aria-live="assertive" aria-label="Customer requests">
+    {% csrf_token %}
+    <div class="fw-offers__idle" data-fw-idle {% if status != "available" %}hidden{% endif %}>
+      <i class="bi bi-broadcast" aria-hidden="true"></i>
+      <div><strong>Waiting for customer requests near you</strong>
+        <small data-fw-loc>Keep this page open. Allow location so you get the requests closest to you.</small></div>
+    </div>
+    <div data-fw-list></div>
+    <template data-fw-tpl>
+      <article class="fw-offer">
+        <div class="fw-offer__ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="fw-offer__arc" cx="22" cy="22" r="19"/></svg><b data-sec></b></div>
+        <div class="fw-offer__body">
+          <h2><span data-service></span> request · <span data-km></span> km</h2>
+          <p class="fw-offer__where"><i class="bi bi-geo-alt" aria-hidden="true"></i> Near <span data-town></span><small data-basis></small></p>
+          <p class="fw-offer__problem" data-problem></p>
+          <p class="fw-offer__note">Accept to see the exact address and phone number. You go straight to "on the way".</p>
+        </div>
+        <div class="fw-offer__actions">
+          <button type="button" class="btn btn-success btn-lg" data-accept><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Accept</button>
+          <button type="button" class="btn btn-outline-secondary" data-decline>Decline</button>
+        </div>
+      </article>
+    </template>
   </section>
 
   {% if upcoming %}<section class="d-panel mb-4"><div class="d-panel__head"><h2>My schedule</h2><small>Next 14 days</small></div>
@@ -42,3 +68,4 @@
   <p class="fw-rule"><i class="bi bi-shield-lock" aria-hidden="true"></i> Company rule: never collect cash or mobile money for a Kelhonic job. Every payment goes to Kelhonic through the job's payment link. Customers can check receipts and report payment requests.</p>
 </div>
 {% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-offers.js' %}" defer></script>{% endblock %}

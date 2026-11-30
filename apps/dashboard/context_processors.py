@@ -23,6 +23,9 @@ def dashboard_context(request):
     from apps.network.models import FieldJob
     jobs_waiting = FieldJob.objects.filter(status__in=["logged", "completed"]).count() \
         if has_perm(user, Perm.MANAGE_NETWORK) else 0
+    from apps.network.models import JobRequest
+    requests_waiting = JobRequest.objects.filter(status=JobRequest.Status.NO_TECHNICIAN, office_handled_at__isnull=True).count() \
+        if has_perm(user, Perm.MANAGE_NETWORK) else 0
     calls_waiting = 0
     if has_perm(user, Perm.CALL_CENTER):
         from django.db.models import Q
@@ -63,6 +66,7 @@ def dashboard_context(request):
         "claims_open_count": claims_open,
         "calls_waiting_count": calls_waiting,
         "jobs_waiting_count": jobs_waiting,
+        "requests_waiting_count": requests_waiting,
         "dash_nav": build_nav(user, match.view_name if match else ""),
         "dash_perms": get_permissions(user),
         "unread_count": unread.count(),

@@ -1,12 +1,17 @@
 from django.urls import path
 
-from . import views
+from . import views, views_request
 from . import views_areas, views_jobs
 
 app_name = "network"
 
 urlpatterns = [
     path("find/", views.find, name="find"),
+    path("request/", views_request.request_new, name="request"),
+    path("request/<str:token>/", views_request.request_status, name="request_status"),
+    path("request/<str:token>/poll/", views_request.request_poll, name="request_poll"),
+    path("request/<str:token>/cancel/", views_request.request_cancel, name="request_cancel"),
+    path("request/<str:token>/alerts/", views_request.request_push, name="request_push"),
     path("find/<slug:slug>/", views.profile, name="profile"),
     path("find/<slug:slug>/whatsapp/", views.whatsapp, name="whatsapp"),
     path("find/<slug:slug>/track/<str:kind>/", views.track, name="track"),

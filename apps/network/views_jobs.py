@@ -13,6 +13,7 @@ from django.http import Http404
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.shortcuts import get_object_or_404, redirect, render
+from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import get_language, gettext as _
@@ -314,7 +315,12 @@ def job_card(request, token):
         from apps.invoices.services import pay_link
         pay_url = pay_link(job.invoice)
     steps = _card_steps(job)
+    from apps.notifications.services import push_enabled
+    job_request = getattr(job, "job_request", None)
+    alerts_url = reverse("network:request_push", args=[job_request.token]) \
+        if job_request and push_enabled() and job.en_route_at and not job.arrived_at else ""
     return render(request, "network/job_card.html", {
+        "alerts_url": alerts_url, "push_key": settings.VAPID_PUBLIC_KEY if alerts_url else "",
         "job": job, "token": token, "updates": updates, "pay_url": pay_url, "steps": steps, "pro": job.professional,
         "approve_form": approve_form, "signoff_form": signoff_form, "problem_form": problem_form,
         "site": WebsiteSetting.load(), "review_url": services.review_url(job) if job.status == "confirmed" and not hasattr(job, "review") else "",

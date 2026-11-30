@@ -234,12 +234,15 @@ self.addEventListener("message", (event) => {
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: "Kelhonic", body: event.data && event.data.text() }; }
-  event.waitUntil(self.registration.showNotification(data.title || "Kelhonic Power & Plumbing", {
+  const options = {
     body: data.body || "",
     icon: "/static/images/icons/icon-192.png",
     badge: "/static/images/icons/icon-192.png",
     data: { url: data.url || "/" },
-  }));
+  };
+  if (data.tag) { options.tag = data.tag; options.renotify = true; }   // a newer alert replaces the older one
+  if (data.urgent) { options.requireInteraction = true; options.vibrate = [300, 120, 300, 120, 600]; }
+  event.waitUntil(self.registration.showNotification(data.title || "Kelhonic Power & Plumbing", options));
 });
 
 self.addEventListener("notificationclick", (event) => {

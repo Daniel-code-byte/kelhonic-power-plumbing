@@ -424,3 +424,31 @@ body { overflow-wrap: break-word; }
 .kp-offline__err { color: #FFC9C2; }
 .kp-offline__ok { color: #C8F0D6; }
 .kp-offline a { color: #F2C177; }
+
+/* Field app: incoming customer requests */
+.fw-alerts { display: flex; align-items: center; gap: .6rem; margin: .75rem 0 0; flex-wrap: wrap; }
+.fw-alerts small { color: #C3CDD9; }
+.fw-offers { margin-bottom: 1rem; }
+.fw-offers__idle { display: flex; gap: .85rem; align-items: center; padding: .9rem 1rem; border: 1px dashed var(--d-line, #DDE3EA); border-radius: 6px; color: var(--d-muted, #586577); }
+.fw-offers__idle i { font-size: 1.5rem; color: #12A150; animation: fw-pulse 2s ease-in-out infinite; }
+.fw-offers__idle strong { display: block; color: var(--d-ink, #17263C); }
+@keyframes fw-pulse { 50% { opacity: .35; } }
+.fw-offer { display: grid; grid-template-columns: auto 1fr; gap: .9rem 1rem; padding: 1rem; border-radius: 8px; margin-bottom: .75rem;
+  background: #fff; border: 2px solid #1E6BFF; box-shadow: 0 10px 30px rgba(11,31,59,.18); animation: fw-in .25s ease-out; }
+.fw-offer--plumbing { border-color: #0E8C9B; }
+.fw-offer.is-gone { opacity: .55; border-color: #98A2B3; }
+@keyframes fw-in { from { transform: translateY(-8px); opacity: 0; } }
+.fw-offer__ring { position: relative; width: 56px; height: 56px; }
+.fw-offer__ring svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+.fw-offer__ring circle { fill: none; stroke: #E3E7ED; stroke-width: 4; }
+.fw-offer__ring .fw-offer__arc { stroke: #12A150; stroke-linecap: round; stroke-dasharray: 119.4; stroke-dashoffset: calc(119.4 * (1 - var(--fw-left, 1))); transition: stroke-dashoffset 1s linear; }
+.fw-offer__ring b { position: absolute; inset: 0; display: grid; place-items: center; font-variant-numeric: tabular-nums; color: #13233A; }
+.fw-offer__body h2 { font-size: 1.2rem; margin: 0 0 .2rem; color: #13233A; }
+.fw-offer__where { margin: 0 0 .35rem; color: #445266; } .fw-offer__where small { color: #6B7789; }
+.fw-offer__problem { margin: 0 0 .35rem; color: #13233A; }
+.fw-offer__note { margin: 0; font-size: .85rem; color: #5B6778; }
+.fw-offer__actions { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr; gap: .5rem; }
+.fw-offer__actions .btn-lg { font-weight: 700; }
+html[data-theme="dark"] .fw-offer { background: #13253D; } html[data-theme="dark"] .fw-offer__body h2, html[data-theme="dark"] .fw-offer__problem,
+html[data-theme="dark"] .fw-offer__ring b { color: #DCE3EC; } html[data-theme="dark"] .fw-offer__where, html[data-theme="dark"] .fw-offer__note { color: #A7B3C2; }
+@media (prefers-reduced-motion: reduce) { .fw-offers__idle i, .fw-offer { animation: none; } .fw-offer__ring .fw-offer__arc { transition: none; } }

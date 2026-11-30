@@ -586,6 +586,8 @@ def live_update(job, lat, lng, acc=None):
     job.live_lat, job.live_lng, job.live_accuracy_m = _point(lat, lng, acc)
     job.live_updated_at = timezone.now()
     job.save(update_fields=["live_lat", "live_lng", "live_accuracy_m", "live_updated_at"])
+    from .dispatch import on_live_update
+    on_live_update(job)
     return True
 
 
@@ -622,6 +624,8 @@ def check_in(job, user, lat=None, lng=None, acc=None, request=None, at=None):
     log_action(AuditLog.Action.STATUS_CHANGED, request=request, user=user, obj=job,
                details={"to": "arrived", "method": job.arrival_method, "distance_km": str(job.arrival_distance_km or ""),
                         "offline": bool(at)})
+    from .dispatch import on_arrival
+    on_arrival(job)
     return job
 
 

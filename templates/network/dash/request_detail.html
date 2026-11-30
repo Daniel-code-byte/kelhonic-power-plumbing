@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}{% load dash %}
+{% block title %}{{ req.reference }} — customer request{% endblock %}
+{% block content %}
+<div class="d-pagehead">
+  <div><h1>{{ req.customer_name }} {% badge req.status req.get_status_display %}</h1>
+    <p>{{ req.reference }} · {{ req.get_service_type_display }} · sent {{ req.created_at|date:"j M Y, H:i" }}</p></div>
+  {% if can_manage %}<div class="d-flex flex-wrap gap-2">
+    {% if req.status == "none" or req.status == "searching" %}<a class="btn btn-d-accent" href="{{ dispatch_url }}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Assign a technician</a>{% endif %}
+    {% if req.status == "none" and not req.office_handled_at %}<form method="post">{% csrf_token %}<button class="btn btn-d-ghost" name="action" value="handled"><i class="bi bi-telephone-outbound me-1" aria-hidden="true"></i>Called — mark handled</button></form>{% endif %}
+    {% if req.status == "searching" or req.status == "accepted" and not req.field_job.arrived_at %}<form method="post" data-confirm="Cancel this request? The customer and technician will see it's cancelled.">{% csrf_token %}<button class="btn btn-d-ghost text-danger" name="action" value="cancel">Cancel request</button></form>{% endif %}
+  </div>{% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="d-panel"><div class="d-panel__head"><h2>Customer</h2></div>
+      <dl class="d-panel__body small mb-0">
+        <dt>Phone</dt><dd><a href="tel:{{ req.customer_phone|cut:' ' }}">{{ req.customer_phone }}</a></dd>
+        {% if req.customer_email %}<dt>Email</dt><dd>{{ req.customer_email }}</dd>{% endif %}
+        <dt>Problem</dt><dd>{{ req.description|linebreaksbr }}</dd>
+        <dt>Where</dt><dd>{{ req.location_detail }}, {{ req.town.name }} ({{ req.town.region.name }})<br>
+          <a href="https://www.openstreetmap.org/?mlat={{ req.lat }}&amp;mlon={{ req.lng }}#map=17/{{ req.lat }}/{{ req.lng }}" target="_blank" rel="noopener">Open the pin on a map</a>{% if req.accuracy_m %} <small class="text-muted">± {{ req.accuracy_m }} m</small>{% endif %}</dd>
+        <dt>Phone alerts</dt><dd>{% if req.push_endpoint %}On{% else %}Not turned on{% endif %}</dd>
+        {% if req.office_handled_at %}<dt>Handled by office</dt><dd>{{ req.office_handled_by.get_full_name|default:req.office_handled_by.username }}, {{ req.office_handled_at|date:"j M, H:i" }}</dd>{% endif %}
+        {% if req.cancel_reason %}<dt>Cancelled</dt><dd>{{ req.cancel_reason }}{% if req.closed_at %}, {{ req.closed_at|date:"j M, H:i" }}{% endif %}</dd>{% endif %}
+      </dl>
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="d-panel"><div class="d-panel__head"><h2>Technicians asked</h2><small>{{ req.round }} round{{ req.round|pluralize }}</small></div>
+      {% if offers %}<div class="d-panel__body"><div class="table-responsive"><table class="table d-table mb-0">
+        <thead><tr><th>Technician</th><th class="num">Distance</th><th>Answer</th></tr></thead>
+        <tbody>{% for o in offers %}<tr>
+          <td>{{ o.professional.display_name }}<span class="d-cell-sub">Round {{ o.round }} · {{ o.sent_at|date:"H:i:s" }}</span></td>
+          <td class="num">{{ o.distance_km }} km<span class="d-cell-sub">{% if o.distance_from_live %}from phone{% else %}from service area{% endif %}</span></td>
+          <td>{% badge o.status o.get_status_display %}{% if o.responded_at %}<span class="d-cell-sub">{{ o.responded_at|timeuntil:o.sent_at }} after</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody></table></div></div>
+      {% else %}<p class="d-panel__body text-muted mb-0">No technician was available for this request.</p>{% endif %}
+      {% if req.field_job %}<p class="d-panel__body mb-0"><i class="bi bi-tools me-1" aria-hidden="true"></i>Became field job <a href="{% url 'netdash:job' req.field_job.public_id %}">{{ req.field_job.reference }}</a>, accepted by {{ req.accepted_by.display_name }} at {{ req.accepted_at|date:"H:i" }}.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

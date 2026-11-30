@@ -38,6 +38,10 @@ envVarGroups:
         sync: false
       - key: ADMIN_URL
         sync: false
+      - key: VAPID_PUBLIC_KEY        # phone alerts (web push): technicians' job offers, customers' "on the way" / "arrived"
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
       - key: PAYSTACK_PUBLIC_KEY
         sync: false
       - key: PAYSTACK_SECRET_KEY

@@ -42,6 +42,13 @@ class Command(BaseCommand):
         ok, parts = monitoring.health()
         if ok:
             notes.append("database and cache respond")
+            try:   # customer requests nobody is watching move on to the next technicians
+                from apps.network.dispatch import advance_all
+                n = advance_all()
+                if n:
+                    notes.append(f"{n} customer request(s) moved along")
+            except Exception:  # noqa: BLE001 - the health check must still run
+                pass
         else:
             bad = ", ".join(k for k, v in parts.items() if v != "ok")
             problems.append(("health", f"Website health check failing: {bad}", [f"These parts aren't responding: {bad}."]))

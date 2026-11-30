@@ -936,6 +936,21 @@ html[data-theme="dark"] .kp-mapfacade .btn-outline-navy { border-color: #B8C3D1;
 .kp-live-mk--site { background: var(--kp-copper); }
 @media (prefers-reduced-motion: reduce) { .jc-live.is-live .jc-live__dot { animation: none; } }
 html[data-theme="dark"] .jc-live__eta { color: #E6ECF3; }
+/* Who's coming, and when */
+.jc-tech { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; padding: .75rem 0; border-bottom: 1px solid var(--kp-line); margin-bottom: .75rem; }
+.jc-tech__photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+.jc-tech__photo--initials { display: grid; place-items: center; background: var(--kp-navy); color: #fff; font-family: var(--kp-font-display); font-weight: 700; font-size: 1.3rem; }
+.jc-tech__who { flex: 1 1 12rem; min-width: 0; }
+.jc-tech__who strong { display: block; font-size: 1.1rem; color: var(--kp-ink); }
+.jc-tech__who small { color: var(--kp-muted); } .jc-tech__who .bi-star-fill { color: var(--kp-copper-dark); }
+.jc-tech__call { display: flex; gap: .4rem; }
+.jc-eta { display: flex; align-items: baseline; gap: .35rem .5rem; flex-wrap: wrap; margin: 0 0 .25rem; }
+.jc-eta__min { font-family: var(--kp-font-display); font-weight: 700; font-size: clamp(2.6rem, 9vw, 3.4rem); line-height: 1; color: var(--kp-navy); font-variant-numeric: tabular-nums; }
+.jc-eta__lbl { font-family: var(--kp-font-display); font-weight: 700; font-size: 1.4rem; color: var(--kp-navy); }
+.jc-eta__at { color: var(--kp-muted); flex-basis: 100%; }
+.jc-live.is-near .jc-eta__min { color: #12A150; font-size: clamp(2rem, 7vw, 2.6rem); }
+html[data-theme="dark"] .jc-eta__min, html[data-theme="dark"] .jc-eta__lbl { color: #E6ECF3; }
+@media (min-width: 992px) { .jc-live__map { height: 320px; } }
 
 /* Town pages */
 .kp-townlinks { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -981,3 +996,7 @@ body { overflow-wrap: break-word; }
 .kp-consent-links { margin-top: .15rem; }
 .kp-steps-plain { padding-left: 1.2rem; }
 .kp-steps-plain li { margin-bottom: .5rem; }
+.jc-alerts { margin: -.4rem 0 .75rem; }
+.jc-alerts [data-kr-alerts].is-on { color: #12A150; border-color: #12A150; }
+/* Map credits: underline the links so they don't rely on colour alone (WCAG link-in-text-block) */
+.leaflet-container .leaflet-control-attribution a { text-decoration: underline; color: #0B4F7A; }

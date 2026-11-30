@@ -31,6 +31,7 @@
             {% if item.badge == "unread" and unread_count %}<span class="badge rounded-pill">{{ unread_count }}</span>{% endif %}
             {% if item.badge == "new_enquiries" and new_enquiries_count %}<span class="badge rounded-pill">{{ new_enquiries_count }}</span>{% endif %}
             {% if item.badge == "jobs_waiting" and jobs_waiting_count %}<span class="badge rounded-pill">{{ jobs_waiting_count }}</span>{% endif %}
+            {% if item.badge == "requests_waiting" and requests_waiting_count %}<span class="badge rounded-pill bg-danger">{{ requests_waiting_count }}</span>{% endif %}
             {% if item.badge == "calls_waiting" and calls_waiting_count %}<span class="badge rounded-pill">{{ calls_waiting_count }}</span>{% endif %}
             {% if item.badge == "low_stock" and low_stock_count %}<span class="badge rounded-pill">{{ low_stock_count }}</span>{% endif %}
             {% if item.badge == "data_requests" and data_requests_count %}<span class="badge rounded-pill">{{ data_requests_count }}</span>{% endif %}

@@ -2720,3 +2720,233 @@ msgid ""
 msgstr ""
 "Umeombwa kumlipa fundi wa Kelhonic pesa taslimu au kwa nambari ya binafsi? "
 "Ripoti hapa ili timu yetu ya fedha iangalie na kufuatilia."
+
+msgid "Need someone right now?"
+msgstr "Unahitaji mtu sasa hivi?"
+
+msgid "Request a technician now"
+msgstr "Omba fundi sasa"
+
+msgid "arrives about {t}"
+msgstr "anafika karibu saa {t}"
+
+msgid "Almost there"
+msgstr "Anakaribia kufika"
+
+msgid "Technician"
+msgstr "Fundi"
+
+msgid "You"
+msgstr "Wewe"
+
+msgid "We’ll alert you when they arrive"
+msgstr "Tutakujulisha akifika"
+
+msgid "Alert me when they arrive"
+msgstr "Nijulishe akifika"
+
+msgid ""
+"Need an electrician or plumber now? Send one request and the nearest "
+"available verified Kelhonic technician accepts and comes to you."
+msgstr ""
+"Unahitaji fundi umeme au fundi bomba sasa? Tuma ombi moja na fundi wa "
+"Kelhonic aliyethibitishwa aliye karibu zaidi atakubali na kuja kwako."
+
+msgid ""
+"Tell us what's wrong and where you are. The nearest available Kelhonic "
+"technicians get your request at once, and the first to accept calls you and "
+"comes over. You'll see them on the map."
+msgstr ""
+"Tueleze tatizo na mahali ulipo. Mafundi wa Kelhonic walio karibu na walio "
+"huru wanapata ombi lako mara moja, na wa kwanza kukubali anakupigia simu na "
+"kuja. Utamwona kwenye ramani."
+
+msgid "What do you need?"
+msgstr "Unahitaji nini?"
+
+msgid "Where are you?"
+msgstr "Uko wapi?"
+
+msgid "Or tap the map where you are."
+msgstr "Au gusa ramani mahali ulipo."
+
+msgid "Map: tap to set your location"
+msgstr "Ramani: gusa kuweka mahali ulipo"
+
+msgid "Location found. Drag the pin to adjust if needed."
+msgstr "Mahali pamepatikana. Buruta alama kurekebisha ikihitajika."
+
+msgid "Location is blocked on this phone. Tap the map where you are instead."
+msgstr ""
+"Mahali pamezuiwa kwenye simu hii. Gusa ramani mahali ulipo badala yake."
+
+msgid "Finding you…"
+msgstr "Tunakutafuta…"
+
+msgid "Pin set. Drag it to adjust."
+msgstr "Alama imewekwa. Iburute kurekebisha."
+
+msgid "The problem and your details"
+msgstr "Tatizo na maelezo yako"
+
+msgid "Find my technician"
+msgstr "Nitafutie fundi"
+
+msgid "Only verified Kelhonic staff technicians"
+msgstr "Mafundi wa Kelhonic waliothibitishwa pekee"
+
+msgid ""
+"The technician checks the job and sends the price. You pay Kelhonic, never "
+"the technician, and get an official receipt."
+msgstr ""
+"Fundi anakagua kazi na kutuma bei. Unalipa Kelhonic, kamwe si fundi, na "
+"unapata risiti rasmi."
+
+msgid "Nobody free nearby? Our office calls you."
+msgstr "Hakuna aliye huru karibu? Ofisi yetu itakupigia simu."
+
+msgid "Finding your technician"
+msgstr "Tunakutafutia fundi"
+
+msgid "Alerts on for this phone"
+msgstr "Arifa zimewashwa kwa simu hii"
+
+msgid "Asking %%(n)s nearby technicians"
+msgstr "Tunawauliza mafundi %%(n)s walio karibu"
+
+msgid "Asking %(n)s nearby technicians"
+msgstr "Tunawauliza mafundi %(n)s walio karibu"
+
+msgid "Asking the nearest technician"
+msgstr "Tunamuuliza fundi aliye karibu zaidi"
+
+msgid "Searching further out"
+msgstr "Tunatafuta mbali zaidi"
+
+msgid "Round %%(r)s of %%(t)s"
+msgstr "Awamu %%(r)s kati ya %%(t)s"
+
+msgid "Round %(r)s of %(t)s"
+msgstr "Awamu %(r)s kati ya %(t)s"
+
+msgid "%%(s)s s to answer"
+msgstr "sekunde %%(s)s kujibu"
+
+msgid "%(s)s s to answer"
+msgstr "sekunde %(s)s kujibu"
+
+msgid "%%(name)s accepted. Opening your live map…"
+msgstr "%%(name)s amekubali. Tunafungua ramani yako…"
+
+msgid "No connection. Retrying…"
+msgstr "Hakuna mtandao. Tunajaribu tena…"
+
+msgid "Alert me on this phone"
+msgstr "Nijulishe kwenye simu hii"
+
+msgid "Cancel request"
+msgstr "Ghairi ombi"
+
+msgid ""
+"Keep this page open. When a technician accepts, you'll see who they are, "
+"their phone number and where they are on the map."
+msgstr ""
+"Acha ukurasa huu wazi. Fundi akikubali, utaona ni nani, nambari yake ya simu"
+" na alipo kwenye ramani."
+
+msgid "We're calling you"
+msgstr "Tutakupigia simu"
+
+msgid ""
+"Our technicians near you are all busy right now. Kelhonic's office has your "
+"request and will call you on %(phone)s shortly."
+msgstr ""
+"Mafundi wetu walio karibu nawe wote wana kazi sasa hivi. Ofisi ya Kelhonic "
+"ina ombi lako na itakupigia kwa %(phone)s hivi karibuni."
+
+msgid "Call Kelhonic now"
+msgstr "Piga Kelhonic sasa"
+
+msgid "See technicians near you"
+msgstr "Ona mafundi walio karibu nawe"
+
+msgid "Request cancelled"
+msgstr "Ombi limeghairiwa"
+
+msgid "This request is closed. If you still need help, send a new one."
+msgstr "Ombi hili limefungwa. Ukihitaji msaada bado, tuma jipya."
+
+msgid "Request a technician"
+msgstr "Omba fundi"
+
+msgid "Where"
+msgstr "Wapi"
+
+msgid "Or request one now: the nearest free technician accepts"
+msgstr "Au omba sasa: fundi huru aliye karibu zaidi atakubali"
+
+msgid "What's wrong?"
+msgstr "Tatizo ni nini?"
+
+msgid "e.g. No power in the kitchen sockets since this morning"
+msgstr "k.m. Hakuna umeme kwenye soketi za jikoni tangu asubuhi"
+
+msgid "Estate, street or landmark"
+msgstr "Mtaa, barabara au alama ya eneo"
+
+msgid "So the technician finds you, e.g. 'Blue gate opposite Tower Sacco'."
+msgstr "Ili fundi akupate, k.m. 'Geti la bluu mkabala na Tower Sacco'."
+
+msgid "The technician calls this number when they accept."
+msgstr "Fundi atapiga nambari hii akikubali."
+
+msgid "We email you updates and your job card."
+msgstr "Tunakutumia taarifa na kadi yako ya kazi kwa barua pepe."
+
+msgid ""
+"I agree that Kelhonic and the technician who accepts may use these details "
+"and my location to come and help me."
+msgstr ""
+"Nakubali kwamba Kelhonic na fundi atakayekubali wanaweza kutumia maelezo "
+"haya na mahali nilipo kuja kunisaidia."
+
+msgid "Enter a phone number we can call, e.g. 0712 345 678."
+msgstr "Weka nambari ya simu tunayoweza kupiga, k.m. 0712 345 678."
+
+msgid ""
+"Tap 'Use my location', or tap the map where you are, so we can find the "
+"nearest technician."
+msgstr ""
+"Gusa 'Tumia mahali nilipo', au gusa ramani mahali ulipo, ili tukutafutie "
+"fundi aliye karibu zaidi."
+
+msgid "Too many requests from this connection. Please call us instead."
+msgstr ""
+"Maombi mengi mno kutoka mtandao huu. Tafadhali tupigie simu badala yake."
+
+msgid "Your request has been cancelled."
+msgstr "Ombi lako limeghairiwa."
+
+msgid "Sorry, we don't work in that area yet. Please call us to check."
+msgstr ""
+"Samahani, bado hatufanyi kazi eneo hilo. Tafadhali tupigie kuhakikisha."
+
+msgid ""
+"You already have a request we're working on. Please wait for it, or cancel "
+"it first."
+msgstr ""
+"Tayari una ombi tunalolishughulikia. Tafadhali lisubiri, au uliaghairi "
+"kwanza."
+
+msgid ""
+"Your technician has already arrived or started. Please call them or Kelhonic"
+" to cancel."
+msgstr ""
+"Fundi wako tayari amefika au ameanza. Tafadhali mpigie yeye au Kelhonic "
+"kughairi."
+
+msgid "This request is already closed."
+msgstr "Ombi hili tayari limefungwa."
+
+msgid "min"
+msgstr "dak"

@@ -57,6 +57,8 @@
           <button class="btn kf-go" type="submit">{% trans "Show technicians" %}</button>
         </div>
       </form>
+      <p class="kf-now"><span>{% trans "Need someone right now?" %}</span>
+        <a class="btn btn-copper btn-sm" href="{% url 'network:request' %}{% if trade %}?trade={{ trade }}{% endif %}"><i class="bi bi-lightning-fill me-1" aria-hidden="true"></i>{% trans "Request a technician now" %}</a></p>
     </div>
   </section>
 

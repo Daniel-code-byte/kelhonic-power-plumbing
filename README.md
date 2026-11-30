@@ -329,6 +329,27 @@ cd frontend && npm ci && npm run build      # writes static/js/kp-hero3d.js; com
 
 See `deploy/RENDER.md`: `render.yaml` sets up the database, website, disk and scheduled jobs in one step.
 
+## Request a technician now (Uber-style)
+
+Customers tap **Request a technician now** (home page, Find a Technician, or `/request/`), choose electrician or
+plumber, say what's wrong and drop a pin ("Use my location" or tap the map).
+
+- **Matching** (`apps/network/dispatch.py`): the 3 nearest *available*, verified technicians for that trade get an
+  offer at the same time, with 75 seconds to answer. Distance uses the technician's phone position when they're
+  Available with the field app open (internal only, latest point only, deleted when they go Offline), otherwise their
+  service area. If nobody accepts, the next nearest are asked, searching 15, 30, 60 and 120 km. When the rounds run out,
+  operations and the managing director are alerted to call the customer (**Dashboard → Customer requests**, red badge).
+- **First to accept wins**: a normal field job is created (source "Customer booking"), the technician goes straight to
+  "on the way", sees the customer's exact address and phone, and everything after that (pricing, office approval,
+  payment to Kelhonic only, receipts) is the existing job flow. Others get "taken by another technician".
+- **Live map**: the customer's page turns into the job card with the technician's photo, rating, Call/WhatsApp, a
+  moving marker, "5 min · arrives about 14:32", and reloads by itself on arrival.
+- **Alerts**: technicians get an urgent phone notification per offer (stays on screen, vibrates) plus a chime in the
+  open field app; customers get "on the way", "almost there" and "has arrived" on their phone (if they tap "Alert me",
+  no account needed) and by email if they gave one. Phone alerts need `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
+- Settings: `REQUEST_NOW` in `config/settings/base.py` (offer time, technicians per round, search distances).
+  There's no background worker: the customer's page, the field app and the 15-minute monitor move requests along.
+
 ## Owner-only admin dashboard
 
 The Django admin (back office) is restricted to the platform owner:

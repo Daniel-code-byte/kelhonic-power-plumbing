@@ -240,6 +240,8 @@ FORM_RATE_LIMITS = {
     "jobcard": (30, 3600),
     "quote_sign": (10, 3600),
     "data_request": (5, 3600),
+    "job_request": (4, 3600),
+    "job_request_poll": (900, 3600),
 }
 
 # ---------------------------------------------------------------------------
@@ -323,3 +325,13 @@ OFFSITE_REMOTE = env("OFFSITE_REMOTE", default="")
 OFFSITE_KEEP_DAYS = env.int("OFFSITE_KEEP_DAYS", default=90)
 BACKUP_ENCRYPTION_KEY = env("BACKUP_ENCRYPTION_KEY", default="")
 BACKUP_DIR = env("BACKUP_DIR", default=str(BASE_DIR / "backups"))
+
+
+# "Request a technician now" (network/dispatch.py)
+REQUEST_NOW = {
+    "offer_seconds": env.int("REQUEST_OFFER_SECONDS", default=75),   # time each technician has to accept
+    "per_round": env.int("REQUEST_OFFERS_PER_ROUND", default=3),     # technicians asked at the same time
+    "radii_km": [15, 30, 60, 120],                                     # search distance for each round
+    "location_fresh_minutes": 20,                                      # a phone position older than this isn't used
+    "near_alert_minutes": 3,                                           # "almost there" alert to the customer
+}

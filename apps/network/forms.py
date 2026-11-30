@@ -275,3 +275,36 @@ class CardSignoffForm(forms.Form):
 class CardProblemForm(forms.Form):
     name = forms.CharField(label=_l("Your name"), max_length=120, widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "name"}))
     problem = forms.CharField(label=_l("What's wrong?"), max_length=1500, widget=forms.Textarea(attrs={"rows": 3, "class": "form-control"}))
+
+
+class JobRequestForm(HoneypotMixin, BootstrapFormMixin, forms.Form):
+    """Public "Request a technician now" form. Location comes from the phone or a pin on the map."""
+    service_type = forms.ChoiceField(label=_l("What do you need?"), widget=forms.RadioSelect,
+                                     choices=[("electrical", _l("Electrician")), ("plumbing", _l("Plumber"))])
+    description = forms.CharField(label=_l("What's wrong?"), max_length=1000,
+                                  widget=forms.Textarea(attrs={"rows": 3, "placeholder": _l("e.g. No power in the kitchen sockets since this morning")}))
+    location_detail = forms.CharField(label=_l("Estate, street or landmark"), max_length=250,
+                                      help_text=_l("So the technician finds you, e.g. 'Blue gate opposite Tower Sacco'."))
+    customer_name = forms.CharField(label=_l("Your name"), max_length=150)
+    customer_phone = forms.CharField(label=_l("Phone number"), max_length=30,
+                                     help_text=_l("The technician calls this number when they accept."))
+    customer_email = forms.EmailField(label=_l("Email (optional)"), required=False,
+                                      help_text=_l("We email you updates and your job card."))
+    lat = forms.DecimalField(widget=forms.HiddenInput, required=False, max_digits=12, decimal_places=8)
+    lng = forms.DecimalField(widget=forms.HiddenInput, required=False, max_digits=12, decimal_places=8)
+    acc = forms.IntegerField(widget=forms.HiddenInput, required=False)
+    consent = forms.BooleanField(required=True, label=_l("I agree that Kelhonic and the technician who accepts may use these "
+                                                          "details and my location to come and help me."))
+
+    def clean_customer_phone(self):
+        v = self.cleaned_data["customer_phone"]
+        digits = "".join(c for c in v if c.isdigit())
+        if not 9 <= len(digits) <= 15:
+            raise forms.ValidationError(_l("Enter a phone number we can call, e.g. 0712 345 678."))
+        return v.strip()
+
+    def clean(self):
+        data = super().clean()
+        if data.get("lat") is None or data.get("lng") is None:
+            raise forms.ValidationError(_l("Tap 'Use my location', or tap the map where you are, so we can find the nearest technician."))
+        return data

@@ -149,6 +149,11 @@ class Professional(TimeStampedModel):
     # Availability
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OFFLINE)
     status_set_at = models.DateTimeField(null=True, blank=True)
+    # Last known position while Available with the field app open; used only to offer the nearest requests.
+    # Internal: never shown to customers, only the latest point is kept, cleared when the technician goes offline.
+    last_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    last_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    last_located_at = models.DateTimeField(null=True, blank=True)
 
     skills = models.ManyToManyField("network.Skill", blank=True, related_name="professionals")
 
@@ -205,7 +210,11 @@ class Professional(TimeStampedModel):
     def set_status(self, status):
         self.status = status
         self.status_set_at = timezone.now()
-        self.save(update_fields=["status", "status_set_at", "updated_at"])
+        fields = ["status", "status_set_at", "updated_at"]
+        if status == self.Status.OFFLINE:   # stop keeping their position once they're off duty
+            self.last_lat = self.last_lng = self.last_located_at = None
+            fields += ["last_lat", "last_lng", "last_located_at"]
+        self.save(update_fields=fields)
 
     # --- public helpers ---------------------------------------------------
     @property
@@ -701,3 +710,103 @@ class JobUpdate(models.Model):
         if self.author:
             return self.author.get_full_name() or self.author.username
         return "Kelhonic"
+
+
+# ---------------------------------------------------------------------------
+# "Request a technician now": the customer asks, the nearest available technicians get an offer, the first to
+# accept gets the job. See network/dispatch.py.
+# ---------------------------------------------------------------------------
+class JobRequest(TimeStampedModel):
+    class Status(models.TextChoices):
+        SEARCHING = "searching", "Finding a technician"
+        ACCEPTED = "accepted", "Technician on the way"
+        NO_TECHNICIAN = "none", "No technician free — office to call"
+        CANCELLED = "cancelled", "Cancelled"
+
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    reference = models.CharField(max_length=40, unique=True, editable=False)
+    token = models.CharField(max_length=48, unique=True, editable=False, help_text="Secret part of the customer's page address")
+    service_type = models.CharField(max_length=20, choices=[("electrical", "Electrical"), ("plumbing", "Plumbing")])
+    description = models.TextField("what's wrong")
+    customer_name = models.CharField(max_length=150)
+    customer_phone = models.CharField(max_length=30)
+    customer_email = models.EmailField(blank=True)
+    lat = models.DecimalField(max_digits=9, decimal_places=6)
+    lng = models.DecimalField(max_digits=9, decimal_places=6)
+    accuracy_m = models.PositiveIntegerField(null=True, blank=True)
+    location_detail = models.CharField("estate, street or landmark", max_length=250)
+    town = models.ForeignKey(Town, on_delete=models.PROTECT, related_name="job_requests", help_text="Nearest town on our map")
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.SEARCHING, db_index=True)
+    round = models.PositiveSmallIntegerField(default=0, help_text="How many rounds of offers have gone out")
+    accepted_by = models.ForeignKey(Professional, on_delete=models.SET_NULL, null=True, blank=True, related_name="accepted_requests")
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    field_job = models.OneToOneField(FieldJob, on_delete=models.SET_NULL, null=True, blank=True, related_name="job_request")
+    closed_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=250, blank=True)
+    office_handled_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    office_handled_at = models.DateTimeField(null=True, blank=True)
+    near_notified_at = models.DateTimeField(null=True, blank=True, help_text="'Almost there' alert sent to the customer")
+    # Alerts on the customer's phone (web push), if they allowed them on the request page
+    push_endpoint = models.URLField(max_length=600, blank=True)
+    push_p256dh = models.CharField(max_length=200, blank=True)
+    push_auth = models.CharField(max_length=100, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.reference} — {self.customer_name}"
+
+    def save(self, *args, **kwargs):
+        if not self.reference:
+            self.reference = generate_reference(JobRequest, "RQ")
+        if not self.token:
+            import secrets
+            self.token = secrets.token_urlsafe(24)
+        super().save(*args, **kwargs)
+
+    @property
+    def point(self):
+        return float(self.lat), float(self.lng)
+
+    @property
+    def profession_codes(self):
+        return ("electrician", "both") if self.service_type == "electrical" else ("plumber", "both")
+
+    def get_absolute_url(self):
+        return reverse("network:request_status", args=[self.token])
+
+    @property
+    def is_open(self):
+        return self.status == self.Status.SEARCHING
+
+
+class JobOffer(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for answer"
+        ACCEPTED = "accepted", "Accepted"
+        DECLINED = "declined", "Declined"
+        EXPIRED = "expired", "No answer in time"
+        WITHDRAWN = "withdrawn", "Taken by another technician"
+
+    request = models.ForeignKey(JobRequest, on_delete=models.CASCADE, related_name="offers")
+    professional = models.ForeignKey(Professional, on_delete=models.CASCADE, related_name="offers")
+    round = models.PositiveSmallIntegerField()
+    distance_km = models.DecimalField(max_digits=7, decimal_places=2)
+    distance_from_live = models.BooleanField(default=False, help_text="Distance measured from the technician's phone, not their service area")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    sent_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["round", "distance_km"]
+        unique_together = [("request", "professional")]
+
+    def __str__(self):
+        return f"{self.request.reference} → {self.professional.display_name} ({self.status})"
+
+    @property
+    def seconds_left(self):
+        return max(0, int((self.expires_at - timezone.now()).total_seconds()))

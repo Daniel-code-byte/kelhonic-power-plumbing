@@ -15,10 +15,25 @@
         {% if job.en_route_at %}
         <div class="jc-box jc-live{% if job.arrived_at %} is-arrived{% elif job.is_live %} is-live{% endif %}" {% if not job.arrived_at %}data-live-track="{% url 'network:job_card_live' token %}"{% endif %}
              data-t-min="{% trans 'about {n} min away' %}" data-t-km="{% trans '{km} km by road' %}" data-t-updated="{% trans 'Location updated {t}' %}"
-             data-t-arrived="{% trans 'Your technician arrived at {t}.' %}" data-t-paused="{% trans 'Waiting for the technician’s phone to share a location…' %}">
+             data-t-arrived="{% trans 'Your technician arrived at {t}.' %}" data-t-paused="{% trans 'Waiting for the technician’s phone to share a location…' %}"
+             data-t-at="{% trans 'arrives about {t}' %}" data-t-near="{% trans 'Almost there' %}" data-t-tech="{% trans 'Technician' %}" data-t-you="{% trans 'You' %}">
           <h2><span class="jc-live__dot" aria-hidden="true"></span>{% if job.arrived_at %}{% trans "Your technician has arrived" %}{% else %}{% trans "Your technician is on the way" %}{% endif %}</h2>
+          {% with pro=job.professional rating=job.professional.rating %}
+          <div class="jc-tech">
+            {% if pro.public_photo %}<img class="jc-tech__photo" src="{{ pro.public_photo.url }}" alt="" width="56" height="56">{% else %}<span class="jc-tech__photo jc-tech__photo--initials" aria-hidden="true">{{ pro.initials }}</span>{% endif %}
+            <div class="jc-tech__who"><strong>{{ pro.display_name }}</strong>
+              <small>{{ pro.get_profession_display }}{% if rating.0 %} · <i class="bi bi-star-fill" aria-hidden="true"></i> {{ rating.0 }} ({{ rating.1 }}){% endif %}{% for b in pro.verification_badges|slice:":2" %} · {{ b }}{% endfor %}</small></div>
+            {% if not job.arrived_at %}<div class="jc-tech__call">
+              <a class="btn btn-navy btn-sm" href="tel:{{ pro.call_phone|cut:' ' }}"><i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>{% trans "Call" %}</a>
+              {% if pro.wa_number %}<a class="btn btn-outline-success btn-sm" href="https://wa.me/{{ pro.wa_number }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp</a>{% endif %}
+            </div>{% endif %}
+          </div>
+          {% endwith %}
+          <div class="jc-eta" data-live-eta-box {% if job.arrived_at %}hidden{% endif %}><span class="jc-eta__min" data-live-min>…</span><span class="jc-eta__lbl" data-live-min-label>{% trans "min" %}</span><span class="jc-eta__at" data-live-at></span></div>
           <p class="jc-live__eta" data-live-eta aria-live="polite">{% if job.arrived_at %}{% blocktrans with t=job.arrived_at|time:"H:i" %}Your technician arrived at {{ t }}.{% endblocktrans %}{% endif %}</p>
           <p class="jc-live__meta" data-live-meta></p>
+          {% if alerts_url %}<div class="jc-alerts" data-kr-push data-push-url="{{ alerts_url }}" data-push-key="{{ push_key }}" data-msg-on="{% trans 'We’ll alert you when they arrive' %}">{% csrf_token %}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-kr-alerts hidden><i class="bi bi-bell me-1" aria-hidden="true"></i><span>{% trans "Alert me when they arrive" %}</span></button></div>{% endif %}
           <div class="jc-live__map" data-live-map hidden role="img" aria-label="{% trans 'Map showing the technician and your site' %}"></div>
           {% if not job.arrived_at %}<p class="small text-muted-kp mb-0 mt-2">{% trans "Location is shared only while they travel to you and is deleted when they arrive. Times are estimates." %}</p>{% endif %}
         </div>
@@ -106,4 +121,4 @@
   </section>
 </div>
 {% endblock %}
-{% block extra_js %}{% if job.en_route_at and not job.arrived_at %}<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script><script src="{% static 'js/kp-livetrack.js' %}" defer></script>{% endif %}<script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){if(e.target.closest("[data-print]"))window.print();});</script>{% endblock %}
+{% block extra_js %}{% if job.en_route_at and not job.arrived_at %}<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script><script src="{% static 'js/kp-livetrack.js' %}" defer></script>{% endif %}{% if alerts_url %}<script src="{% static 'js/kp-request.js' %}" defer></script>{% endif %}<script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){if(e.target.closest("[data-print]"))window.print();});</script>{% endblock %}

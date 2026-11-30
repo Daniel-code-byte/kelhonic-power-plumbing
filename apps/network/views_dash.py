@@ -483,3 +483,129 @@ def integrity(request):
         "failed_checks": ReceiptCheck.objects.filter(genuine=False, created_at__gte=timezone.now() - timedelta(days=days)).count(),
         "crumbs": [("Integrity", None)],
     })
+
+
+# ---------------------------------------------------------------------------
+# Field app: "Request a technician now" offers (see dispatch.py)
+# ---------------------------------------------------------------------------
+def _offer_json(o):
+    req = o.request
+    return {"id": o.pk, "service": req.get_service_type_display(), "service_type": req.service_type,
+            "km": float(o.distance_km), "from_phone": o.distance_from_live, "town": req.town.name,
+            "problem": req.description[:300], "seconds_left": o.seconds_left, "round": o.round,
+            "total": settings.REQUEST_NOW["offer_seconds"],
+            "accept": reverse("netdash:offer_accept", args=[o.pk]), "decline": reverse("netdash:offer_decline", args=[o.pk])}
+
+
+@dashboard_required(Perm.FIELD_WORK)
+def field_offers(request):
+    """Polled by the field app every few seconds. POST also reports the phone's position while Available."""
+    from . import dispatch
+    pro = _my_pro(request)
+    if pro is None:
+        raise PermissionDenied
+    located = False
+    if request.method == "POST" and request.POST.get("lat"):
+        try:
+            located = dispatch.update_position(pro, request.POST.get("lat"), request.POST.get("lng"))
+        except ValidationError:
+            located = False
+    offers = dispatch.offers_for(pro)
+    return JsonResponse({"status": pro.live_status, "located": located, "offers": [_offer_json(o) for o in offers]})
+
+
+@require_POST
+@dashboard_required(Perm.FIELD_WORK)
+def offer_accept(request, pk):
+    from . import dispatch
+    from .models import JobOffer
+    pro = _my_pro(request)
+    offer = get_object_or_404(JobOffer, pk=pk)
+    if pro is None or offer.professional_id != pro.pk:
+        raise PermissionDenied
+    try:
+        job = dispatch.accept(offer, pro, request=request)
+    except ValidationError as e:
+        if request.headers.get("Accept", "").startswith("application/json"):
+            return JsonResponse({"ok": False, "error": " ".join(e.messages)}, status=409)
+        messages.error(request, " ".join(e.messages))
+        return redirect("netdash:field")
+    url = reverse("netdash:field_job", args=[job.public_id])
+    if request.headers.get("Accept", "").startswith("application/json"):
+        return JsonResponse({"ok": True, "url": url})
+    messages.success(request, f"Job {job.reference} is yours. Call {job.customer_name} and head over: your location is shared until you check in.")
+    return redirect(url)
+
+
+@require_POST
+@dashboard_required(Perm.FIELD_WORK)
+def offer_decline(request, pk):
+    from . import dispatch
+    from .models import JobOffer
+    pro = _my_pro(request)
+    offer = get_object_or_404(JobOffer, pk=pk)
+    if pro is None or offer.professional_id != pro.pk:
+        raise PermissionDenied
+    dispatch.decline(offer, pro)
+    if request.headers.get("Accept", "").startswith("application/json"):
+        return JsonResponse({"ok": True})
+    return redirect("netdash:field")
+
+
+# ---------------------------------------------------------------------------
+# Office: customer requests ("Request a technician now")
+# ---------------------------------------------------------------------------
+REQUEST_FILTERS = [
+    Filter("status", "Status", "status", [("searching", "Finding a technician"), ("accepted", "Accepted"),
+                                         ("none", "No technician — call the customer"), ("cancelled", "Cancelled")], "All statuses"),
+    Filter("service", "Service", "service_type", [("electrical", "Electrical"), ("plumbing", "Plumbing")], "All services"),
+]
+
+
+@dashboard_required(Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)
+def request_list(request):
+    from . import dispatch
+    from .models import JobRequest
+    dispatch.advance_all()   # move along any request nobody is watching
+    qs = JobRequest.objects.select_related("town", "accepted_by", "field_job").annotate(n_offers=Count("offers"))
+    qs, page, ctx = build_list(request, qs, search_fields=["reference", "customer_name", "customer_phone", "town__name"],
+                               filters=REQUEST_FILTERS, date_field="created_at", order=["-created_at"])
+    ctx.update({"page_title": "Customer requests",
+                "page_intro": "Requests from 'Request a technician now'. The nearest available technicians are asked automatically; "
+                              "red rows had no taker and need a call from the office.",
+                "search_placeholder": "Reference, customer, phone or town", "empty_icon": "broadcast",
+                "empty_title": "No requests yet", "empty_text": "Customer requests appear here as soon as they're sent.",
+                "crumbs": [("Customer requests", None)]})
+    return render(request, "network/dash/request_list.html", ctx)
+
+
+@dashboard_required(Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)
+def request_detail(request, public_id):
+    from urllib.parse import urlencode
+    from . import dispatch
+    from .models import JobRequest
+    req = get_object_or_404(JobRequest.objects.select_related("town__region__country", "accepted_by", "field_job", "office_handled_by"),
+                            public_id=public_id)
+    req = dispatch.advance(req)
+    can_manage = has_perm(request.user, Perm.MANAGE_NETWORK)
+    if request.method == "POST" and can_manage:
+        action = request.POST.get("action")
+        if action == "handled" and not req.office_handled_at:
+            req.office_handled_by, req.office_handled_at = request.user, timezone.now()
+            req.save(update_fields=["office_handled_by", "office_handled_at", "updated_at"])
+            log_action(AuditLog.Action.STATUS_CHANGED, request=request, obj=req, details={"to": "office_handled"})
+            messages.success(request, "Marked as handled.")
+        elif action == "cancel":
+            try:
+                dispatch.cancel(req, reason=f"Cancelled by the office ({request.user.get_full_name() or request.user.username})")
+                messages.success(request, "Request cancelled.")
+            except ValidationError as e:
+                messages.error(request, " ".join(e.messages))
+        return redirect("netdash:request", public_id=req.public_id)
+    dispatch_url = reverse("netdash:dispatch") + "?" + urlencode({
+        "customer_name": req.customer_name, "customer_phone": req.customer_phone, "customer_email": req.customer_email,
+        "description": req.description, "location_detail": req.location_detail, "service_type": req.service_type})
+    return render(request, "network/dash/request_detail.html", {
+        "req": req, "offers": req.offers.select_related("professional").order_by("round", "distance_km"),
+        "can_manage": can_manage, "dispatch_url": dispatch_url,
+        "crumbs": [("Customer requests", reverse("netdash:requests")), (req.reference, None)]})

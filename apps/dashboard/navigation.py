@@ -28,6 +28,7 @@ NAV = [
         {"label": "Employees", "url": "dashboard:employees", "icon": "person-badge", "perm": (Perm.MANAGE_EMPLOYEES, Perm.MANAGE_PROJECTS)},
     ]},
     {"group": "Technician network", "items": [
+        {"label": "Customer requests", "url": "netdash:requests", "icon": "broadcast", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK), "badge": "requests_waiting"},
         {"label": "Field jobs", "url": "netdash:jobs", "icon": "tools", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK), "badge": "jobs_waiting"},
         {"label": "Schedule", "url": "netdash:schedule", "icon": "calendar-week", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)},
         {"label": "Technicians", "url": "netdash:pros", "icon": "person-badge", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)},
