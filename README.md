@@ -366,6 +366,30 @@ After the site is live:
 2. Same for Bing Webmaster Tools → `BING_SITE_VERIFICATION` (or import from Google Search Console).
 3. Create a Google Business Profile for Nairobi and for Maralal using exactly the same name, address and phone as the website.
 
+## Forgot password and email
+
+**Email on Render (free plan):** Render's free plan blocks normal mail servers (SMTP), so the site sends email
+through **Brevo's web API** instead (free, 300 emails a day):
+1. Sign up at brevo.com (free). Under **Senders, domains & dedicated IPs** add and verify the address emails come from
+   (e.g. `info@getkelhonic.com`, or your Gmail).
+2. **SMTP & API → API keys → Generate a new API key.**
+3. In Render → Environment add `BREVO_API_KEY` = the key, and `DEFAULT_FROM_EMAIL` =
+   `Kelhonic Power & Plumbing <the verified address>`. Save; Render redeploys.
+On a paid Render plan or another host, a normal mail server (`EMAIL_HOST`, `EMAIL_HOST_USER`, …) works too.
+
+**Forgot password, three ways:**
+- **By email:** "Forgot password?" on the staff sign-in (`/dashboard/login/`) and client sign-in (`/portal/login/`).
+  Each page only resets its own kind of account; the link works once and lasts 2 hours. Staff emails include the username.
+  Until email is switched on, the pages say so instead of pretending a link was sent.
+- **Staff, from a manager:** Dashboard → Users → the person → *Email a reset link* or *Set a temporary password*
+  (shown once, easy to read over the phone; they must choose their own at the next sign-in and are signed out everywhere).
+- **Clients, from the office:** Dashboard → Clients → the client → *Get a link to send by WhatsApp or SMS*.
+
+**Recover the owner account** (forgot password and email not working): in Render → Environment set
+`OWNER_PASSWORD` to a new strong password and add `OWNER_PASSWORD_RESET` = `yes`. Save and wait for the deploy,
+sign in with the new password, then **delete `OWNER_PASSWORD_RESET`**. Two-step sign-in still applies: use a recovery
+code if you lost your phone.
+
 ## Owner-only admin dashboard
 
 The Django admin (back office) is restricted to the platform owner:

@@ -50,8 +50,9 @@ def _set_password_link(user):
 
 
 @transaction.atomic
-def invite_to_portal(client, staff_user, request=None):
-    """Create (or re-send) a client portal login and email a set-password link."""
+def invite_to_portal(client, staff_user, request=None, send_email=True):
+    """Create (or re-send) a client portal login and email a set-password link.
+    With send_email=False nothing is emailed; the caller shows the link to staff to send by WhatsApp/SMS."""
     if client.portal_user_id:
         user = client.portal_user
     else:
@@ -65,9 +66,13 @@ def invite_to_portal(client, staff_user, request=None):
             user.save()
         client.portal_user = user
         client.save(update_fields=["portal_user", "updated_at"])
-    send_templated_email(
-        "Your Kelhonic client portal account", "emails/portal_invite.html",
-        {"client": client, "link": _set_password_link(user)}, client.email,
-    )
-    log_action(AuditLog.Action.USER_CREATED, request=request, user=staff_user, obj=user, details={"portal_for": client.client_number})
+    link = _set_password_link(user)
+    if send_email:
+        send_templated_email(
+            "Your Kelhonic client portal account", "emails/portal_invite.html",
+            {"client": client, "link": link}, client.email,
+        )
+    log_action(AuditLog.Action.USER_CREATED, request=request, user=staff_user, obj=user,
+               details={"portal_for": client.client_number, "via": "email" if send_email else "shared link"})
+    user.portal_link = link
     return user

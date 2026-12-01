@@ -36,6 +36,9 @@ class Command(BaseCommand):
         parser.add_argument("--password-env", help="Read the password from this environment variable instead of asking.")
         parser.add_argument("--if-missing", action="store_true",
                             help="Do nothing if this account already exists (safe to run on every deploy).")
+        parser.add_argument("--reset-password", action="store_true",
+                            help="Owner recovery: set the existing owner's password from --password-env, unlock the "
+                                 "account and sign it out everywhere. Nothing else changes.")
 
     def handle(self, *args, **o):
         if o["list"]:
@@ -48,6 +51,8 @@ class Command(BaseCommand):
         if not o["username"] or not o["email"]:
             raise CommandError("--username and --email are required.")
 
+        if o["reset_password"]:
+            return self.reset_owner_password(o)
         if o["if_missing"] and CustomUser.objects.filter(username=o["username"]).exists():
             self.stdout.write(f"Owner account '{o['username']}' already exists; left unchanged.")
             return
@@ -87,3 +92,36 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Owner account '{user.username}' is ready. Only it can open the Django admin."))
         if revoked:
             self.stdout.write(self.style.WARNING("Superuser rights removed from: " + ", ".join(revoked)))
+
+    def reset_owner_password(self, o):
+        user = CustomUser.objects.filter(username=o["username"], is_superuser=True).first()
+        if user is None:
+            self.stdout.write(f"No owner account '{o['username']}'; nothing reset.")
+            return
+        password = os.environ.get(o["password_env"] or "", "")
+        if not password:
+            raise CommandError("Set the new password in the environment variable given by --password-env.")
+        if user.check_password(password):
+            self.stdout.write("Owner password already matches; nothing changed.")
+            return
+        try:
+            password_validation.validate_password(password, user)
+        except ValidationError as e:
+            raise CommandError(" ".join(e.messages))
+        from django.contrib.sessions.models import Session
+        from django.core.cache import cache
+        from django.utils import timezone
+
+        from apps.audit.models import AuditLog
+        from apps.audit.services import log_action
+
+        user.set_password(password)
+        user.is_active = True
+        user.save(update_fields=["password", "is_active"])
+        cache.delete(f"login-fail:user:{user.username.lower()}")
+        for s in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
+            if s.get_decoded().get("_auth_user_id") == str(user.pk):
+                s.delete()
+        log_action(AuditLog.Action.PASSWORD_CHANGE, user=user, details={"via": "owner recovery at deploy"})
+        self.stdout.write(self.style.SUCCESS(
+            f"Owner '{user.username}' password reset. Now remove OWNER_PASSWORD_RESET from the hosting settings."))

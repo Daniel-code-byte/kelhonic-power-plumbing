@@ -15,3 +15,4 @@ if "test" in sys.argv:
     PAYSTACK_PUBLIC_KEY = PAYSTACK_SECRET_KEY = ""
     VAPID_PUBLIC_KEY = VAPID_PRIVATE_KEY = ""
     EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    BREVO_API_KEY = ""

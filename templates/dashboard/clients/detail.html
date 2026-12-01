@@ -27,7 +27,9 @@
     <section class="d-panel mb-4"><div class="d-panel__head"><h2>Client portal</h2></div>
       <div class="d-panel__body small">
         {% if c.portal_user %}<p>Portal account: <strong>{% if c.portal_user.is_active %}active{% else %}inactive{% endif %}</strong>{% if c.portal_user.last_login %}, last sign-in {{ c.portal_user.last_login|date:"j M Y" }}{% endif %}.</p>{% else %}<p>No portal account yet. Inviting sends a secure link to set a password.</p>{% endif %}
-        {% if mc %}<form method="post" action="{% url 'dashboard:clients_invite' c.public_id %}">{% csrf_token %}<button class="btn btn-sm btn-d-accent" type="submit">{% if c.portal_user %}Re-send portal link{% else %}Invite to portal{% endif %}</button></form>{% endif %}
+        {% if mc %}<form method="post" action="{% url 'dashboard:clients_invite' c.public_id %}">{% csrf_token %}<button class="btn btn-sm btn-d-accent" type="submit">{% if c.portal_user %}Re-send portal link{% else %}Invite to portal{% endif %}</button></form>
+        <form method="post" action="{% url 'dashboard:clients_portal_link' c.public_id %}" class="mt-2">{% csrf_token %}<button class="btn btn-sm btn-d-ghost" type="submit"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Get a link to send by WhatsApp or SMS</button></form>
+        <p class="text-muted mt-2 mb-0">Use this when the client forgot their password and can't get email.</p>{% endif %}
       </div>
     </section>
     {% if mc %}<form method="post" action="{% url 'dashboard:clients_archive' c.public_id %}" data-confirm="The client is hidden from lists and their portal access is switched off. All records are kept." data-confirm-button="Archive client" data-confirm-danger="1">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">Archive client</button></form>{% endif %}

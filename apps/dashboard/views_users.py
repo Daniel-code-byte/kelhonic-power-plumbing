@@ -116,3 +116,63 @@ def _end_sessions(user):
     for s in Session.objects.filter(expire_date__gt=timezone.now()).iterator():
         if s.get_decoded().get("_auth_user_id") == str(user.pk):
             s.delete()
+
+
+def _readable_password():
+    """A temporary password that is easy to read out over the phone: e.g. Kp-mango-7342-river."""
+    import secrets
+    words = ["mango", "river", "solar", "copper", "valve", "spark", "maize", "zebra", "cedar", "amber",
+             "delta", "lion", "baobab", "tiger", "pipe", "metre", "falcon", "harbor", "orbit", "nile"]
+    return f"Kp-{secrets.choice(words)}-{secrets.randbelow(9000) + 1000}-{secrets.choice(words)}"
+
+
+@require_POST
+@dashboard_required(Perm.MANAGE_USERS)
+@transaction.atomic
+def user_temp_password(request, public_id):
+    """For staff who forgot their password and can't use the email link: a manager sets a temporary
+    password, tells them by phone, and they must choose their own at the next sign-in."""
+    target = get_object_or_404(User.objects.select_for_update(), public_id=public_id, user_type=User.UserType.STAFF)
+    _protect_owner(request, target)
+    if target == request.user:
+        messages.error(request, "Use Change password for your own account.")
+        return redirect("dashboard:users_edit", public_id=public_id)
+    password = _readable_password()
+    target.set_password(password)
+    target.must_change_password = True
+    target.save(update_fields=["password", "must_change_password"])
+    _end_sessions(target)
+    from apps.accounts import lockout
+    lockout.reset(request, target.username)   # unlock them if too many wrong tries locked the account
+    log_action(AuditLog.Action.PASSWORD_RESET, request=request, obj=target, details={"via": "temporary password set by manager"})
+    from django.utils.cache import add_never_cache_headers
+    response = render(request, "dashboard/users/temp_password.html", {
+        "target": target, "password": password,
+        "crumbs": _crumbs((target.get_full_name() or target.username, reverse("dashboard:users_edit", args=[target.public_id])),
+                          ("Temporary password", None)),
+    })
+    add_never_cache_headers(response)   # the password must not stay in any cache
+    return response
+
+
+@require_POST
+@dashboard_required(Perm.MANAGE_USERS)
+def user_send_reset(request, public_id):
+    from apps.accounts.reset import StaffPasswordResetForm, email_ready
+
+    target = get_object_or_404(User, public_id=public_id, user_type=User.UserType.STAFF)
+    _protect_owner(request, target)
+    if not email_ready():
+        messages.error(request, "Email isn't switched on for this site yet. Set a temporary password instead.")
+    elif not target.email:
+        messages.error(request, "This user has no email address. Add one, or set a temporary password instead.")
+    else:
+        form = StaffPasswordResetForm({"email": target.email})
+        if form.is_valid():
+            form.save(request=request, use_https=request.is_secure(),
+                      email_template_name="emails/password_reset_email.txt",
+                      html_email_template_name="emails/password_reset_email.html",
+                      subject_template_name="emails/password_reset_subject.txt")
+            log_action(AuditLog.Action.PASSWORD_RESET, request=request, obj=target, details={"via": "reset link sent by manager"})
+            messages.success(request, f"A password reset link was sent to {target.email}.")
+    return redirect("dashboard:users_edit", public_id=public_id)

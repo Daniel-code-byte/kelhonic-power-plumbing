@@ -204,12 +204,17 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env("EMAIL_USE_TLS")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="no-reply@localhost")
-EMAIL_ENABLED = bool(EMAIL_HOST)
-EMAIL_BACKEND = (
-    "django.core.mail.backends.smtp.EmailBackend"
-    if EMAIL_ENABLED
-    else "django.core.mail.backends.console.EmailBackend"
-)
+# Brevo's web API (HTTPS) wins when its key is set: Render's free plan blocks SMTP ports,
+# so a normal mail server cannot be reached from there. See apps/core/email_backends.py.
+BREVO_API_KEY = env("BREVO_API_KEY", default="")
+SERVER_EMAIL = env("SERVER_EMAIL", default=DEFAULT_FROM_EMAIL)
+EMAIL_ENABLED = bool(BREVO_API_KEY or EMAIL_HOST)
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "apps.core.email_backends.BrevoEmailBackend"
+elif EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 EMAIL_TIMEOUT = 15
 
 # ---------------------------------------------------------------------------

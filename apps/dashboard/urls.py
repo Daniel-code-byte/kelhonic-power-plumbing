@@ -41,6 +41,7 @@ urlpatterns = [
     path("clients/<uuid:public_id>/", views_crm.client_detail, name="clients_detail"),
     path("clients/<uuid:public_id>/edit/", views_crm.client_form, name="clients_edit"),
     path("clients/<uuid:public_id>/invite/", views_crm.client_invite, name="clients_invite"),
+    path("clients/<uuid:public_id>/portal-link/", views_crm.client_portal_link, name="clients_portal_link"),
     path("clients/<uuid:public_id>/archive/", views_crm.client_archive, name="clients_archive"),
     # Quotations
     path("quotations/", views_money.quotation_list, name="quotations"),
@@ -119,6 +120,8 @@ urlpatterns = [
     path("users/new/", views_users.user_create, name="users_create"),
     path("users/<uuid:public_id>/", views_users.user_edit, name="users_edit"),
     path("users/<uuid:public_id>/toggle-active/", views_users.user_toggle_active, name="users_toggle"),
+    path("users/<uuid:public_id>/temporary-password/", views_users.user_temp_password, name="users_temp_password"),
+    path("users/<uuid:public_id>/send-reset/", views_users.user_send_reset, name="users_send_reset"),
     path("roles/", views.roles, name="roles"),
     path("settings/", views_cms.content_home, name="settings"),
     path("delete/<slug:kind>/<str:key>/", views_delete.delete_record, name="delete"),

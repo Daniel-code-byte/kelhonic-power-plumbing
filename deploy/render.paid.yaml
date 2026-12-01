@@ -50,6 +50,8 @@ envVarGroups:
         sync: false
       - key: PAYSTACK_SECRET_KEY
         sync: false
+      - key: BREVO_API_KEY         # free email (300/day) over HTTPS; Render's free plan blocks normal SMTP
+        sync: false
       - key: EMAIL_HOST
         sync: false
       - key: EMAIL_HOST_USER

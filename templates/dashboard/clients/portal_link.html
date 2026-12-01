@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Sign-in link for {{ c.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<section class="d-panel">
+  <div class="d-panel__head"><h2>Sign-in link for {{ c.name }}</h2></div>
+  <div class="d-panel__body">
+    <p>Send this link to <strong>{{ c.name }}</strong> ({{ c.phone }}). It lets them choose a new password for the client portal. It works once and expires in {{ hours }} hours.</p>
+    <label class="form-label small text-muted" for="portal-link">Link</label>
+    <div class="input-group mb-3">
+      <input class="form-control" id="portal-link" value="{{ link }}" readonly>
+      <button class="btn btn-d-ghost" type="button" data-copy="#portal-link"><i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copy</button>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if wa_url %}<a class="btn btn-d-accent" href="{{ wa_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Send by WhatsApp</a>{% endif %}
+      <a class="btn btn-d-ghost" href="{{ sms_url }}"><i class="bi bi-chat-text me-1" aria-hidden="true"></i>Send by SMS</a>
+      <a class="btn btn-d-ghost" href="{% url 'dashboard:clients_detail' c.public_id %}">Back to client</a>
+    </div>
+    <p class="small text-muted mt-3 mb-0">Only send it to the client's own number. Anyone with the link can set the password.</p>
+  </div>
+</section>
+</div></div>
+{% endblock %}
+{% block extra_js %}<script nonce="{{ request.csp_nonce }}">
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var i = document.querySelector(b.getAttribute("data-copy")); i.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { b.textContent = "Copied"; }, function () { document.execCommand("copy"); b.textContent = "Copied"; });
+  });
+});
+</script>{% endblock %}

@@ -33,6 +33,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts import lockout
 from apps.accounts.models import Role
+from apps.accounts.reset import ClientPasswordResetForm, email_ready
 from apps.audit.models import AuditLog
 from apps.audit.services import log_action
 from apps.clients.models import Client
@@ -195,8 +196,19 @@ class PasswordResetView(_BS, auth_views.PasswordResetView):
     template_name = "portal/auth/password_reset.html"
     email_template_name = "emails/portal_password_reset.txt"
     html_email_template_name = "emails/portal_password_reset.html"
-    subject_template_name = "emails/password_reset_subject.txt"
+    subject_template_name = "emails/portal_password_reset_subject.txt"
     success_url = reverse_lazy("portal:password_reset_done")
+    form_class = ClientPasswordResetForm
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["email_ready"] = email_ready()
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        if not email_ready():   # don't pretend a link was sent when the site cannot send email
+            return self.get(request, *args, **kwargs)
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         if is_rate_limited(self.request, "password_reset"):

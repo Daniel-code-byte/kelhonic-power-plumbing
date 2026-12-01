@@ -303,6 +303,37 @@ def client_invite(request, public_id):
 
 @require_POST
 @dashboard_required(Perm.MANAGE_CLIENTS)
+def client_portal_link(request, public_id):
+    """A set-password link the office sends by WhatsApp or SMS: for clients who can't get email,
+    or before the site's email service is switched on. Shown once; valid for 2 hours."""
+    from django.conf import settings as dj_settings
+    from django.utils.cache import add_never_cache_headers
+
+    c = get_object_or_404(Client, public_id=public_id, is_archived=False)
+    try:
+        user = invite_to_portal(c, request.user, request, send_email=False)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+        return redirect("dashboard:clients_detail", public_id=public_id)
+    link = request.build_absolute_uri(user.portal_link)
+    digits = "".join(ch for ch in c.phone if ch.isdigit())
+    if digits.startswith("0"):   # local number: add the country code (Kenya 254, Nigeria 234)
+        digits = {"NG": "234"}.get(getattr(c.country, "code", ""), "254") + digits[1:]
+    text = (f"Hello {c.name.split(' ')[0]}, here is your Kelhonic client portal link to set your password "
+            f"(valid for 2 hours): {link}")
+    from urllib.parse import quote
+    response = render(request, "dashboard/clients/portal_link.html", {
+        "c": c, "link": link, "hours": dj_settings.PASSWORD_RESET_TIMEOUT // 3600,
+        "wa_url": f"https://wa.me/{digits}?text={quote(text)}" if digits else "",
+        "sms_url": f"sms:{c.phone}?body={quote(text)}",
+        "crumbs": [("Clients", reverse("dashboard:clients")), (c.name, reverse("dashboard:clients_detail", args=[c.public_id])), ("Sign-in link", None)],
+    })
+    add_never_cache_headers(response)
+    return response
+
+
+@require_POST
+@dashboard_required(Perm.MANAGE_CLIENTS)
 def client_archive(request, public_id):
     c = get_object_or_404(Client, public_id=public_id, is_archived=False)
     c.is_archived, c.archived_at = True, timezone.now()

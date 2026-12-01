@@ -32,6 +32,18 @@
         <button type="submit" class="btn btn-d-primary">{% if is_new %}Create user{% else %}Save changes{% endif %}</button>
       </div>
     </form>
+    {% if not is_new and target != request.user %}
+    <section class="d-panel mt-4" aria-labelledby="pw-help">
+      <div class="d-panel__head"><h2 id="pw-help">Forgot password</h2></div>
+      <div class="d-panel__body small">
+        <p>If {{ target.first_name|default:target.username }} can't sign in, send them a reset link by email, or set a temporary password and tell them by phone. Either way they choose their own password next.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <form method="post" action="{% url 'dashboard:users_send_reset' target.public_id %}">{% csrf_token %}<button class="btn btn-sm btn-d-ghost" type="submit"{% if not target.email %} disabled{% endif %}><i class="bi bi-envelope me-1" aria-hidden="true"></i>Email a reset link</button></form>
+          <form method="post" action="{% url 'dashboard:users_temp_password' target.public_id %}" data-confirm="Their current password stops working and they are signed out everywhere." data-confirm-button="Set temporary password">{% csrf_token %}<button class="btn btn-sm btn-d-accent" type="submit"><i class="bi bi-key me-1" aria-hidden="true"></i>Set a temporary password</button></form>
+        </div>
+      </div>
+    </section>
+    {% endif %}
   </div>
   <div class="col-lg-4">
     <aside class="d-panel">
