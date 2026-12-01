@@ -1,0 +1,28 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}Refer a friend{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Refer a friend</h1>
+<p class="text-muted-d mb-4">Your friend gets <strong>{{ symbol }} {{ amount|floatformat:0 }} off</strong> their first job. When they've paid for it, you get <strong>{{ symbol }} {{ amount|floatformat:0 }} off</strong> your next job.</p>
+<div class="row g-4">
+  <div class="col-lg-6"><section class="p-card p-card--pad h-100">
+    <h2 class="h6 text-muted-d">Your code</h2>
+    <p class="p-refer__code">{{ code.code }}</p>
+    <label class="form-label small text-muted-d" for="ref-link">Your link</label>
+    <div class="input-group mb-3"><input class="form-control" id="ref-link" value="{{ link }}" readonly>
+      <button class="btn btn-d-ghost" type="button" data-copy-input="#ref-link"><i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copy</button></div>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-d-accent" href="{{ wa_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Share on WhatsApp</a>
+      <a class="btn btn-d-ghost" href="{{ sms_url }}"><i class="bi bi-chat-text me-1" aria-hidden="true"></i>Share by SMS</a></div>
+    <p class="small text-muted-d mt-3 mb-0">For first-time customers only. One code per new customer.</p>
+  </section></div>
+  <div class="col-lg-6"><section class="p-card p-card--pad h-100">
+    <h2 class="h6 text-muted-d">Your credit</h2>
+    <p class="p-refer__balance">{{ symbol }} {{ balance|floatformat:0 }}</p>
+    <p class="small text-muted-d">Comes off your next job automatically when we send you the price.</p>
+    {% if credits %}<ul class="list-unstyled small mb-0">{% for cr in credits %}<li class="py-1 border-bottom">{{ cr.currency.symbol }} {{ cr.amount|floatformat:0 }} · {{ cr.reason }}{% if cr.used_at %} · <span class="text-muted-d">used on {{ cr.used_on.reference }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  </section></div>
+</div>
+<section class="p-card p-card--pad mt-4"><h2 class="h5">Friends who used your code</h2>
+{% if uses %}<ul class="list-unstyled mb-0">{% for u in uses %}<li class="py-2 border-bottom">{{ u.customer_name|truncatewords:1 }} · {{ u.created_at|date:"j M Y" }} ·
+  {% if u.referral_rewarded_at %}<span class="d-badge d-badge--ok">You got your credit</span>{% elif u.status == "cancelled" %}<span class="d-badge d-badge--neutral">Cancelled</span>{% else %}<span class="d-badge d-badge--neutral">Waiting for their first payment</span>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="text-muted-d mb-0">Nobody yet. Share your link with friends and family who need an electrician or plumber.</p>{% endif %}</section>
+{% endblock %}
+{% block extra_js %}<script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){var b=e.target.closest("[data-copy-input]");if(!b)return;var i=document.querySelector(b.dataset.copyInput);i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(function(){b.textContent="Copied";},function(){document.execCommand("copy");b.textContent="Copied";});});</script>{% endblock %}

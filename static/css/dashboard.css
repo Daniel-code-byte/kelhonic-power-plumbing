@@ -452,3 +452,9 @@ body { overflow-wrap: break-word; }
 html[data-theme="dark"] .fw-offer { background: #13253D; } html[data-theme="dark"] .fw-offer__body h2, html[data-theme="dark"] .fw-offer__problem,
 html[data-theme="dark"] .fw-offer__ring b { color: #DCE3EC; } html[data-theme="dark"] .fw-offer__where, html[data-theme="dark"] .fw-offer__note { color: #A7B3C2; }
 @media (prefers-reduced-motion: reduce) { .fw-offers__idle i, .fw-offer { animation: none; } .fw-offer__ring .fw-offer__arc { transition: none; } }
+
+.fw-offer__when { margin: 0 0 .3rem; color: #0F52D9; font-weight: 600; }
+.fw-offer__extra { margin: 0 0 .35rem; font-size: .88rem; color: #6B4600; background: #FFF6E5; padding: .3rem .5rem; border-radius: 6px; }
+.fw-offer--booking { border-left-color: #0F52D9; }
+[data-theme="dark"] .fw-offer__when { color: #8DB6FF; }
+[data-theme="dark"] .fw-offer__extra { background: #3A2C10; color: #F6D59A; }

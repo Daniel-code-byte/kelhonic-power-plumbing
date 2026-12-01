@@ -1,0 +1,23 @@
+/* --- Job chat (job card, field app, office) -------------------------------- */
+.kc__title { font-size: 1.15rem; margin: 0 0 .25rem; display: flex; gap: .45rem; align-items: center; }
+.kc__intro { color: var(--kf-muted, #5B6778); font-size: .9rem; margin: 0 0 .75rem; }
+.kc__list { list-style: none; margin: 0 0 .75rem; padding: .5rem; display: flex; flex-direction: column; gap: .5rem;
+  max-height: 340px; overflow-y: auto; background: var(--kf-grey, #F2F4F7); border-radius: 10px; min-height: 64px; }
+.kc__empty { color: var(--kf-muted, #5B6778); font-size: .9rem; text-align: center; padding: .75rem; }
+.kc__msg { max-width: 85%; align-self: flex-start; background: #fff; border: 1px solid var(--kf-line, #E3E7ED); border-radius: 12px 12px 12px 4px;
+  padding: .5rem .7rem; }
+.kc__msg.is-mine { align-self: flex-end; background: #102B50; color: #fff; border-color: #102B50; border-radius: 12px 12px 4px 12px; }
+.kc__msg--office:not(.is-mine) { background: #FFF6E5; border-color: #F1D9A8; }
+.kc__who { display: block; font-size: .78rem; font-weight: 700; color: #3A4A60; margin-bottom: .1rem; }
+.kc__body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kc__at { display: block; font-size: .72rem; opacity: .75; margin-top: .2rem; text-align: right; }
+.kc__form { display: flex; gap: .5rem; align-items: flex-end; }
+.kc__form textarea { resize: none; min-height: 44px; max-height: 140px; field-sizing: content; }
+.kc__send { min-width: 48px; min-height: 44px; }
+.kc__error { color: #B42318; font-size: .9rem; margin: .5rem 0 0; }
+[data-theme="dark"] .kc__list { background: #0E1A2C; }
+[data-theme="dark"] .kc__msg:not(.is-mine) { background: #18263B; border-color: #26364F; color: #E6ECF4; }
+[data-theme="dark"] .kc__msg--office:not(.is-mine) { background: #3A2C10; border-color: #5A4419; }
+[data-theme="dark"] .kc__who { color: #B9C6D8; }
+[data-theme="dark"] .kc__msg.is-mine { background: #1E6BFF; border-color: #1E6BFF; }
+

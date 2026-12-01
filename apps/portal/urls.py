@@ -1,13 +1,16 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
+from . import views, views_customer
 
 app_name = "portal"
 
 urlpatterns = [
     path("", views.home, name="home"),
     path("login/", views.login_view, name="login"),
+    path("login/phone/", views_customer.phone_signin, name="phone_signin"),
+    path("jobs/", views_customer.jobs, name="jobs"),
+    path("refer/", views_customer.refer, name="refer"),
     path("logout/", views.logout_view, name="logout"),
     path("register/", views.register, name="register"),
     path("activate/<uidb64>/<token>/", views.activate, name="activate"),

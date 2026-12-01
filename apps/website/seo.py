@@ -90,6 +90,7 @@ def social_links(site):
 def organization_nodes(request, site, offices, countries):
     base = _base(request)
     org_id = base + "/#organization"
+    countries = [c for c in countries if hasattr(c, "code")]   # a page may use "countries" for something else
     country_codes = [c.code for c in countries] or ["KE", "NG"]
     country_names = [c.name for c in countries] or ["Kenya", "Nigeria"]
     langs = ["en", "sw"]

@@ -93,6 +93,15 @@
   </div></section>
   {% endif %}
 
+  {% if job.job_request %}{% with r=job.job_request %}<section class="alert alert-light border mt-3 mb-0 small">
+    <strong>Customer request {{ r.reference }}</strong>{% if r.is_booking %} · booked for <strong>{{ booking_slot }}</strong>{% endif %}
+    {% if r.price_guide %}<br>Typical price shown to the customer: {{ r.price_guide.task }} — {{ r.price_guide.price_range }}{% endif %}
+    {% if r.surcharge_percent %}<br><i class="bi bi-moon-stars" aria-hidden="true"></i> {{ r.surcharge_label }}: added to your price automatically when you send it.{% endif %}
+    {% if r.referral_discount %}<br>The customer has a welcome discount. Kelhonic pays for it; your share isn't reduced.{% endif %}
+  </section>{% endwith %}{% endif %}
+
+  <section class="d-panel mt-3">{% url 'netdash:field_job_chat' job.public_id as cu %}<div class="d-panel__body">{% include "network/_chat.html" with chat_url=cu chat_title="Chat with the customer" chat_intro="The customer sees this on their job card. The office can read it too." chat_readonly=chat_closed %}</div></section>
+
   {% include "network/dash/_timeline.html" %}
 
   <section class="d-panel mt-3"><div class="d-panel__head"><h2>Details</h2></div><dl class="d-panel__body small mb-0">
@@ -104,4 +113,4 @@
   </dl></section>
 </div>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/kp-fieldgps.js' %}" defer></script><script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Link copied";});});</script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-fieldgps.js' %}" defer></script><script src="{% static 'js/kp-chat.js' %}" defer></script><script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Link copied";});});</script>{% endblock %}

@@ -104,6 +104,7 @@ urlpatterns = [
     path("content/legal/<slug:kind>/", views_cms.content_legal, name="content_legal"),
     path("content/messages/", views_cms.contact_messages, name="content_messages"),
     path("content/assistant/", chat_views.chat_questions, name="content_assistant"),
+    path("content/prices/publish/", views_cms.content_prices_publish, name="content_prices_publish"),
     path("content/<slug:kind>/", views_cms.content_collection, name="content_collection"),
     path("content/<slug:kind>/new/", views_cms.content_collection_form, name="content_collection_new"),
     path("content/<slug:kind>/<int:pk>/", views_cms.content_collection_form, name="content_collection_edit"),

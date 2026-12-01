@@ -1,0 +1,16 @@
+{% load i18n %}{# Job chat. Needs: chat_url, chat_title, chat_intro (optional), chat_readonly (optional). #}
+<section class="kc" id="chat" data-chat="{{ chat_url }}" aria-labelledby="chat-title"
+         data-msg-offline="{% trans 'No connection. Retrying…' %}" data-msg-empty="{% trans 'No messages yet.' %}"
+         data-msg-closed="{% trans 'This chat is closed. Please contact the Kelhonic office.' %}">
+  <h2 id="chat-title" class="kc__title"><i class="bi bi-chat-dots" aria-hidden="true"></i> {{ chat_title }}</h2>
+  {% if chat_intro %}<p class="kc__intro">{{ chat_intro }}</p>{% endif %}
+  <ol class="kc__list" data-chat-list aria-live="polite" aria-relevant="additions"></ol>
+  {% if not chat_readonly %}
+  <form class="kc__form" data-chat-form novalidate>{% csrf_token %}
+    <label class="visually-hidden" for="chat-body">{% trans "Message" %}</label>
+    <textarea id="chat-body" name="body" rows="1" maxlength="1000" class="form-control" placeholder="{% trans 'Write a message…' %}" required></textarea>
+    <button type="submit" class="btn btn-navy kc__send"><i class="bi bi-send-fill" aria-hidden="true"></i><span class="visually-hidden">{% trans "Send" %}</span></button>
+  </form>
+  <p class="kc__error" data-chat-error role="alert" hidden></p>
+  {% endif %}
+</section>

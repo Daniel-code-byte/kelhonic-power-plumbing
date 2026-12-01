@@ -1,4 +1,4 @@
-{% extends "dashboard/base.html" %}{% load dash %}
+{% extends "dashboard/base.html" %}{% load static %}{% load dash %}
 {% block title %}{{ job.reference }}{% endblock %}
 {% block content %}
 <div class="d-pagehead">
@@ -68,6 +68,7 @@
     <form method="post" class="mt-2" data-confirm="Cancel this job?">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn-sm btn-link text-danger" type="submit">Cancel this job</button></form>{% endif %}
   </div>
   <div class="col-lg-5">
+    <section class="d-panel mb-4">{% url 'netdash:job_chat' job.public_id as cu %}<div class="d-panel__body">{% include "network/_chat.html" with chat_url=cu chat_title="Chat on this job" chat_intro="Between the customer and the technician. Messages you send show as from the Kelhonic office." chat_readonly=chat_closed %}</div></section>
     {% if can_manage and job.is_open %}
     <section class="d-panel mb-4"><div class="d-panel__head"><h2>Schedule and technician</h2></div><div class="d-panel__body">
       <form method="post" class="d-flex gap-2 align-items-end mb-3">{% csrf_token %}<input type="hidden" name="action" value="schedule">
@@ -114,4 +115,4 @@
     <button class="btn btn-d-ghost" type="submit">Add note</button></div></form>
 {% endif %}
 {% endblock %}
-{% block extra_js %}<script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Link copied";});});</script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-chat.js' %}" defer></script><script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Link copied";});});</script>{% endblock %}

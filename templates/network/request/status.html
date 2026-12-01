@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}{% load static i18n %}
-{% block title %}{% trans "Finding your technician" %} — {{ req.reference }}{% endblock %}
+{% block title %}{% if req.is_booking %}{% trans "Your booking" %}{% else %}{% trans "Finding your technician" %}{% endif %} — {{ req.reference }}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 {% block extra_head %}<meta name="referrer" content="same-origin">{% endblock %}
 {% block content %}
@@ -13,15 +13,25 @@
     <div class="container">
       <div class="kr-radar" aria-hidden="true"><span></span><span></span><span></span><i class="bi {% if req.service_type == 'electrical' %}bi-lightning-charge-fill{% else %}bi-droplet-fill{% endif %}"></i></div>
 
-      {% if state.status == "searching" %}
-      <h1 class="kf-title" data-kr-title>{% trans "Finding your technician" %}</h1>
+      {% if state.status == "scheduled" %}
+      <h1 class="kf-title">{% trans "Booking received" %}</h1>
+      <p class="kr-live__line">{% blocktrans with slot=state.slot %}Your visit: <strong>{{ slot }}</strong>.{% endblocktrans %}</p>
+      <p class="kr-live__meta">{% trans "We'll confirm which technician is coming by the evening before, and remind you before the visit." %}</p>
+      <div class="kr-live__actions">
+        {% if push_key %}<button type="button" class="btn btn-light" data-kr-alerts hidden><i class="bi bi-bell me-1" aria-hidden="true"></i><span>{% trans "Alert me on this phone" %}</span></button>{% endif %}
+        <form method="post" action="{% url 'network:request_cancel' req.token %}">{% csrf_token %}<button type="submit" class="btn btn-outline-light">{% trans "Cancel booking" %}</button></form>
+      </div>
+      <p class="kr-live__note">{% trans "Save this page or the link we sent you to check your booking." %}</p>
+      {% elif state.status == "searching" %}
+      <h1 class="kf-title" data-kr-title>{% if req.is_booking %}{% trans "Confirming your technician" %}{% else %}{% trans "Finding your technician" %}{% endif %}</h1>
+      {% if req.is_booking %}<p class="kr-live__meta">{% blocktrans with slot=state.slot %}For your visit on {{ slot }}{% endblocktrans %}</p>{% endif %}
       <p class="kr-live__line" data-kr-line aria-live="polite">{% if state.asking > 1 %}{% blocktrans with n=state.asking %}Asking {{ n }} nearby technicians{% endblocktrans %}{% else %}{% trans "Asking the nearest technician" %}{% endif %}</p>
-      <p class="kr-live__meta"><span data-kr-round>{% blocktrans with r=state.round t=state.rounds %}Round {{ r }} of {{ t }}{% endblocktrans %}</span> · <span data-kr-left>{% blocktrans with s=state.seconds_left %}{{ s }} s to answer{% endblocktrans %}</span></p>
+      <p class="kr-live__meta"><span data-kr-round>{% blocktrans with r=state.round t=state.rounds %}Round {{ r }} of {{ t }}{% endblocktrans %}</span>{% if not req.is_booking %} · <span data-kr-left>{% blocktrans with s=state.seconds_left %}{{ s }} s to answer{% endblocktrans %}</span>{% endif %}</p>
       <div class="kr-live__actions">
         {% if push_key %}<button type="button" class="btn btn-light" data-kr-alerts hidden><i class="bi bi-bell me-1" aria-hidden="true"></i><span>{% trans "Alert me on this phone" %}</span></button>{% endif %}
         <form method="post" action="{% url 'network:request_cancel' req.token %}">{% csrf_token %}<button type="submit" class="btn btn-outline-light">{% trans "Cancel request" %}</button></form>
       </div>
-      <p class="kr-live__note">{% trans "Keep this page open. When a technician accepts, you'll see who they are, their phone number and where they are on the map." %}</p>
+      <p class="kr-live__note">{% if req.is_booking %}{% trans "You can close this page. We'll tell you as soon as a technician confirms." %}{% else %}{% trans "Keep this page open. When a technician accepts, you'll see who they are, their phone number and where they are on the map." %}{% endif %}</p>
       {% elif state.status == "none" %}
       <h1 class="kf-title">{% trans "We're calling you" %}</h1>
       <p class="kr-live__line">{% blocktrans with phone=req.customer_phone %}Our technicians near you are all busy right now. Kelhonic's office has your request and will call you on {{ phone }} shortly.{% endblocktrans %}</p>
@@ -37,6 +47,10 @@
         <div><dt>{% trans "Reference" %}</dt><dd>{{ req.reference }}</dd></div>
         <div><dt>{% trans "Service" %}</dt><dd>{% if req.service_type == "electrical" %}{% trans "Electrician" %}{% else %}{% trans "Plumber" %}{% endif %}</dd></div>
         <div><dt>{% trans "Where" %}</dt><dd>{{ req.location_detail }}, {{ req.town.name }}</dd></div>
+        {% if req.is_booking %}<div><dt>{% trans "When" %}</dt><dd>{{ state.slot }}</dd></div>{% endif %}
+        {% if req.estimate_min is not None %}<div><dt>{% trans "Typical price" %}</dt><dd>{{ req.price_guide.price_range|default:"" }}</dd></div>{% endif %}
+        {% if req.surcharge_percent %}<div><dt>{% trans "Rate" %}</dt><dd>{{ req.surcharge_label }}</dd></div>{% endif %}
+        {% if req.referral_discount %}<div><dt>{% trans "Welcome discount" %}</dt><dd>{{ req.currency.symbol }} {{ req.referral_discount|floatformat:0 }}</dd></div>{% endif %}
       </dl>
     </div>
   </section>

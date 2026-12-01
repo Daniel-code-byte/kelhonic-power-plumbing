@@ -177,7 +177,11 @@ def field_job(request, public_id):
     card_url = services.job_card_url(job)
     from apps.stock import services as stock
     from apps.stock.forms import IssueForm
+    from . import chat
+    from .dispatch import slot_text
+    jr = getattr(job, "job_request", None)
     return render(request, "network/dash/field_job.html", {
+        "chat_closed": not chat.is_open(job), "booking_slot": slot_text(jr) if jr else "",
         "mat": stock.job_materials_summary(job), "issue_form": IssueForm(initial={"store": stock.default_store_for(request.user)}), "can_issue": True,
         "next_url": request.path,
         "job": job, "form": form, "upd_form": upd_form, "assess": assess, "lines": lines,
@@ -263,7 +267,7 @@ def pro_form(request, public_id=None):
                        fieldsets=[("Who", ["employee", "display_name", "profession", "photo", "headline", "bio", "years_experience", "skills"]),
                                   ("Contact shown to customers", ["call_phone", "whatsapp_phone"]),
                                   ("Verification and publishing", ["consent_given", "is_approved", "is_listed"]),
-                                  ("Compensation (internal)", ["pay_type", "pay_rate"])],
+                                  ("Compensation (internal)", ["pay_type", "pay_rate", "mpesa_phone"])],
                        extra={"areas": areas, "obj": pro},
                        crumbs=[("Technicians", reverse("netdash:pros")), (pro.display_name if pro else "Add", None)])
 
@@ -366,7 +370,9 @@ def job_detail(request, public_id):
     trade_q = ["electrician", "both"] if job.service_type == "electrical" else ["plumber", "both"]
     from apps.stock import services as stock
     from apps.stock.forms import IssueForm
+    from . import chat
     return render(request, "network/dash/job_detail.html", {
+        "chat_closed": not (chat.is_open(job) and can_manage),
         "mat": stock.job_materials_summary(job), "issue_form": IssueForm(initial={"store": stock.default_store_for(job.professional.employee.user if job.professional.employee_id and job.professional.employee.user_id else request.user)}), "can_issue": has_perm(request.user, Perm.MANAGE_STOCK) or has_perm(request.user, Perm.MANAGE_NETWORK),
         "next_url": request.path,
         "updates": job.updates.select_related("author"), "card_url": services.job_card_url(job),
@@ -392,7 +398,9 @@ def payout_list(request):
     qs = Payout.objects.select_related("professional", "job", "job__invoice", "currency")
     qs, page, ctx = build_list(request, qs, search_fields=["reference", "professional__display_name", "job__reference"],
                                filters=PAYOUT_FILTERS, order=["status", "-created_at"])
+    from apps.finance import mpesa
     ctx.update({"page_title": "Technician payouts", "form": PayoutPaidForm(), "can_pay": has_perm(request.user, Perm.MANAGE_PAYOUTS),
+                "mpesa_on": mpesa.enabled(),
                 "page_intro": "Created automatically when the office confirms a completed job whose invoice is fully paid.",
                 "empty_icon": "cash-stack", "empty_title": "No payouts yet", "empty_text": "Payouts appear after paid jobs are confirmed.",
                 "crumbs": [("Payouts", None)]})
@@ -412,6 +420,19 @@ def payout_pay(request, public_id):
             messages.error(request, " ".join(e.messages))
     else:
         messages.error(request, "Enter the payment method and transaction reference.")
+    return redirect("netdash:payouts")
+
+
+@require_POST
+@dashboard_required(Perm.MANAGE_PAYOUTS)
+def payout_mpesa(request, public_id):
+    from apps.finance import mpesa
+    payout = get_object_or_404(Payout, public_id=public_id)
+    try:
+        mpesa.pay(payout, request.user, request=request)
+        messages.success(request, f"{payout.reference}: sent to M-Pesa. It's marked paid as soon as Safaricom confirms.")
+    except ValidationError as e:
+        messages.error(request, " ".join(e.messages))
     return redirect("netdash:payouts")
 
 
@@ -489,11 +510,20 @@ def integrity(request):
 # Field app: "Request a technician now" offers (see dispatch.py)
 # ---------------------------------------------------------------------------
 def _offer_json(o):
+    from .dispatch import slot_text
     req = o.request
+    extra = []
+    if req.price_guide_id:
+        extra.append(f"Customer saw: {req.price_guide.task}, {req.price_guide.price_range}")
+    if req.surcharge_percent:
+        extra.append(f"{req.surcharge_label} applies")
+    if req.preferred_professional_id == o.professional_id:
+        extra.append("This customer asked for you again")
     return {"id": o.pk, "service": req.get_service_type_display(), "service_type": req.service_type,
             "km": float(o.distance_km), "from_phone": o.distance_from_live, "town": req.town.name,
             "problem": req.description[:300], "seconds_left": o.seconds_left, "round": o.round,
-            "total": settings.REQUEST_NOW["offer_seconds"],
+            "booking": slot_text(req), "extra": " · ".join(extra),
+            "total": settings.REQUEST_NOW["booking_offer_minutes"] * 60 if req.is_booking else settings.REQUEST_NOW["offer_seconds"],
             "accept": reverse("netdash:offer_accept", args=[o.pk]), "decline": reverse("netdash:offer_decline", args=[o.pk])}
 
 
@@ -606,6 +636,7 @@ def request_detail(request, public_id):
         "customer_name": req.customer_name, "customer_phone": req.customer_phone, "customer_email": req.customer_email,
         "description": req.description, "location_detail": req.location_detail, "service_type": req.service_type})
     return render(request, "network/dash/request_detail.html", {
+        "slot": __import__("apps.network.dispatch", fromlist=["slot_text"]).slot_text(req),
         "req": req, "offers": req.offers.select_related("professional").order_by("round", "distance_km"),
         "can_manage": can_manage, "dispatch_url": dispatch_url,
         "crumbs": [("Customer requests", reverse("netdash:requests")), (req.reference, None)]})

@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}{% load static i18n %}
+{% block title %}{% trans "Prices for electrical and plumbing jobs" %}{% endblock %}
+{% block meta_description %}{% trans "Typical prices for common electrical and plumbing jobs from Kelhonic's verified technicians. The technician confirms the exact price before any work starts." %}{% endblock %}
+{% block content %}
+{% include "partials/_page_header.html" with page="services" heading=_("Prices") lead=_("Typical prices for common jobs, so you know what to expect before you ask for a technician.") crumbs=crumbs %}
+<section class="kp-prices py-5"><div class="container">
+  {% for c in price_countries %}
+  <div class="kp-prices__country">
+    {% if price_countries|length > 1 %}<h2 class="kp-prices__country-name">{{ c.country.name }}</h2>{% endif %}
+    <div class="row g-4">
+      {% include "network/_price_table.html" with trade="electrical" rows=c.electrical %}
+      {% include "network/_price_table.html" with trade="plumbing" rows=c.plumbing %}
+    </div>
+    {% if c.rates %}<div class="kp-prices__rates"><h3><i class="bi bi-moon-stars" aria-hidden="true"></i> {% trans "Night and weekend rates" %}</h3>
+      <ul>{% for r in c.rates %}<li><strong>{% if LANGUAGE_CODE == "sw" and r.name_sw %}{{ r.name_sw }}{% else %}{{ r.name }}{% endif %} +{{ r.percent|floatformat:"-2" }}%</strong> · {{ r.days_display }}, {{ r.hours_display }}</li>{% endfor %}</ul>
+      <p class="small mb-0">{% trans "You always see the rate before you confirm a request." %}</p></div>{% endif %}
+  </div>
+  {% empty %}
+  <div class="kp-prices__empty"><p>{% trans "Every job is different, so our technician checks it and sends you the price before any work starts. You pay only when you accept it." %}</p>
+    <a class="btn btn-copper" href="{% url 'network:request' %}">{% trans "Request a technician" %}</a></div>
+  {% endfor %}
+  <div class="kp-prices__how">
+    <h2>{% trans "How pricing works" %}</h2>
+    <ol>
+      <li>{% trans "These are typical prices. The technician checks the job and sends you the exact price." %}</li>
+      <li>{% trans "You accept the price on your job card before any work starts." %}</li>
+      <li>{% trans "You pay Kelhonic through the secure link, never the technician, and get an official receipt." %}</li>
+    </ol>
+  </div>
+</div></section>
+{% endblock %}

@@ -108,7 +108,7 @@ class ProfessionalForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Professional
         fields = ["employee", "display_name", "profession", "photo", "headline", "bio", "years_experience", "skills", "call_phone",
-                  "whatsapp_phone", "consent_given", "is_approved", "is_listed", "pay_type", "pay_rate"]
+                  "whatsapp_phone", "consent_given", "is_approved", "is_listed", "pay_type", "pay_rate", "mpesa_phone"]
         widgets = {"bio": forms.Textarea(attrs={"rows": 4}), "skills": forms.CheckboxSelectMultiple}
 
     def __init__(self, *a, **k):
@@ -295,6 +295,25 @@ class JobRequestForm(HoneypotMixin, BootstrapFormMixin, forms.Form):
     acc = forms.IntegerField(widget=forms.HiddenInput, required=False)
     consent = forms.BooleanField(required=True, label=_l("I agree that Kelhonic and the technician who accepts may use these "
                                                           "details and my location to come and help me."))
+    when = forms.ChoiceField(label=_l("When?"), widget=forms.RadioSelect, initial="now", required=False,
+                             choices=[("now", _l("Now")), ("later", _l("Book for later"))])
+    booking_day = forms.ChoiceField(label=_l("Day"), required=False)
+    booking_slot = forms.ChoiceField(label=_l("Time"), required=False)
+    price_guide = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    referral_code = forms.CharField(label=_l("Referral code (optional)"), max_length=20, required=False,
+                                    help_text=_l("Got a code from a friend? First-time customers get a discount on their first job."))
+    rebook = forms.UUIDField(required=False, widget=forms.HiddenInput)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from django.conf import settings as dj_settings
+
+        from .dispatch import booking_days
+        self.fields["booking_day"].choices = [("", _l("Choose a day"))] + [(d.isoformat(), label) for d, label in booking_days()]
+        self.fields["booking_slot"].choices = [("", _l("Choose a time"))] + [
+            (str(n), f"{a}–{b}") for n, (a, b) in enumerate(dj_settings.REQUEST_NOW["booking_slots"])]
+        for name in ("booking_day", "booking_slot"):
+            self.fields[name].widget.attrs["class"] = "form-select"
 
     def clean_customer_phone(self):
         v = self.cleaned_data["customer_phone"]
@@ -303,8 +322,27 @@ class JobRequestForm(HoneypotMixin, BootstrapFormMixin, forms.Form):
             raise forms.ValidationError(_l("Enter a phone number we can call, e.g. 0712 345 678."))
         return v.strip()
 
+    def clean_referral_code(self):
+        return (self.cleaned_data.get("referral_code") or "").strip().upper().replace(" ", "")
+
     def clean(self):
         data = super().clean()
         if data.get("lat") is None or data.get("lng") is None:
             raise forms.ValidationError(_l("Tap 'Use my location', or tap the map where you are, so we can find the nearest technician."))
+        data["slot"] = None
+        if data.get("when") == "later":
+            from datetime import date
+
+            from .dispatch import slot_bounds, slot_ok
+            day, idx = data.get("booking_day"), data.get("booking_slot")
+            if not day:
+                self.add_error("booking_day", _l("Choose the day you want the technician to come."))
+            if idx in (None, ""):
+                self.add_error("booking_slot", _l("Choose a time."))
+            if day and idx not in (None, ""):
+                d, n = date.fromisoformat(day), int(idx)
+                if not slot_ok(d, n):
+                    self.add_error("booking_slot", _l("That time has passed or is too soon. Choose a later time."))
+                else:
+                    data["slot"] = slot_bounds(d, n)
         return data

@@ -21,11 +21,12 @@ from apps.core.models import Office
 from apps.blog.models import Post
 from apps.website.models import Accreditation, ClientLogo, CompanyStat
 from apps.website.models import FAQ, ContactMessage, Industry, LegalPage, PageHero, TeamMember, Testimonial
+from apps.network.models import PriceGuide, RateRule
 
 from .forms_cms import (SITE_SECTIONS, AccreditationForm, PostForm, ApplicationReviewForm, ClientLogoForm, CompanyStatForm, CoreValueForm,
                         OfficeForm, PageHeroForm, TeamMemberForm, CountryContactForm, FAQForm, GalleryImageForm,
-                        IndustryForm, LegalPageForm, ServiceCategoryForm, ServiceItemFormSet, TestimonialForm, VacancyForm,
-                        site_section_form)
+                        IndustryForm, LegalPageForm, PriceGuideForm, RateRuleForm, ServiceCategoryForm, ServiceItemFormSet,
+                        TestimonialForm, VacancyForm, site_section_form)
 from .forms_helpers import render_form
 from .listing import Filter, build_list
 
@@ -49,7 +50,7 @@ def content_home(request):
         "services": ServiceCategory.objects.all(),
         "counts": {
             "industries": Industry.objects.count(), "faqs": FAQ.objects.count(), "testimonials": Testimonial.objects.count(),
-            "values": CoreValue.objects.count(), "team": TeamMember.objects.count(), "heroes": PageHero.objects.count(), "offices": Office.objects.count(), "stats": CompanyStat.objects.count(), "posts": Post.objects.count(),
+            "values": CoreValue.objects.count(), "team": TeamMember.objects.count(), "heroes": PageHero.objects.count(), "offices": Office.objects.count(), "prices": PriceGuide.objects.count(), "rates": RateRule.objects.count(), "stats": CompanyStat.objects.count(), "posts": Post.objects.count(),
             "logos": ClientLogo.objects.count(), "accreditations": Accreditation.objects.count(), "public_projects": Project.objects.public().count(),
             "unread_messages": ContactMessage.objects.filter(is_read=False).count(),
         },
@@ -123,6 +124,8 @@ COLLECTIONS = {
     "stats": (CompanyStat, CompanyStatForm, "Homepage numbers", "label", ["value", "is_published"]),
     "logos": (ClientLogo, ClientLogoForm, "Client logos", "name", ["is_published"]),
     "accreditations": (Accreditation, AccreditationForm, "Licences & accreditations", "name", ["issuer", "is_published"]),
+    "prices": (PriceGuide, PriceGuideForm, "Price guide", "task", ["country", "service_type", "price_range", "is_published"]),
+    "rates": (RateRule, RateRuleForm, "Night & weekend rates", "name", ["percent", "days_display", "hours_display", "is_active"]),
 }
 
 
@@ -136,6 +139,17 @@ def content_collection(request, kind):
         "slot_usage": model.slot_usage() if hasattr(model, "slot_usage") else None,
         "crumbs": _crumbs((title, None)),
     })
+
+
+@require_POST
+@dashboard_required(Perm.MANAGE_CONTENT)
+def content_prices_publish(request):
+    """Show (or hide) every price in the guide at once."""
+    show = request.POST.get("show") == "1"
+    n = PriceGuide.objects.update(is_published=show)
+    log_action(AuditLog.Action.CONTENT_CHANGED, request=request, details={"section": "prices", "published": show, "count": n})
+    messages.success(request, f"{n} prices are now {'shown on the website' if show else 'hidden'}.")
+    return redirect("dashboard:content_collection", kind="prices")
 
 
 @dashboard_required(Perm.MANAGE_CONTENT)

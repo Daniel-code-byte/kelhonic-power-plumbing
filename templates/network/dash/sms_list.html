@@ -1,0 +1,16 @@
+{% extends "dashboard/generic/list.html" %}{% load dash %}
+{% block above_table %}
+{% if not enabled %}<div class="alert alert-warning small"><strong>SMS is switched off.</strong> Add <code>AFRICASTALKING_USERNAME</code> and <code>AFRICASTALKING_API_KEY</code> in the hosting settings to send texts to customers (technician accepted, booking confirmed, reminders, sign-in codes).</div>{% endif %}
+<div class="d-flex flex-wrap gap-3 mb-3">
+  <div class="d-panel px-3 py-2"><small class="text-muted-d d-block">Sent in the last 30 days</small><strong class="fs-5">{{ sent30 }}</strong></div>
+  {% for cur, amount in totals %}<div class="d-panel px-3 py-2"><small class="text-muted-d d-block">Cost, last 30 days</small><strong class="fs-5">{{ cur }} {{ amount|floatformat:2 }}</strong></div>{% endfor %}
+</div>
+{% endblock %}
+{% block thead %}<th>To</th><th>Message</th><th>Status</th><th class="text-end">Cost</th><th>Sent</th>{% endblock %}
+{% block row %}
+<td class="text-nowrap">{{ obj.to }}<span class="d-cell-sub">{{ obj.purpose }}</span></td>
+<td><span class="d-cell-sub" style="white-space:pre-line">{{ obj.body|truncatechars:160 }}</span>{% if obj.error %}<span class="d-cell-sub text-danger">{{ obj.error }}</span>{% endif %}</td>
+<td>{% badge obj.status obj.get_status_display %}</td>
+<td class="num text-end text-nowrap">{{ obj.cost|default:"—" }}</td>
+<td class="num text-muted-d text-nowrap">{{ obj.created_at|date:"j M Y H:i" }}</td>
+{% endblock %}

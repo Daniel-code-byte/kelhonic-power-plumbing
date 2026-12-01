@@ -38,3 +38,12 @@ a.p-card { text-decoration: none; } a.p-card:hover { border-color: var(--d-navy)
 
 /* KP-WRAP: long links, emails and codes wrap instead of pushing the page sideways on phones */
 body { overflow-wrap: break-word; }
+
+/* Customer features: phone sign-in, My jobs, Refer a friend */
+.p-card--pad { padding: 1.25rem; }
+.p-or { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0; color: var(--d-muted, #586577); font-size: .85rem; }
+.p-or::before, .p-or::after { content: ""; flex: 1; border-top: 1px solid var(--d-line); }
+.p-code { letter-spacing: .5em; font-variant-numeric: tabular-nums; text-align: center; font-size: 1.5rem; }
+.p-refer__code { font: 700 2rem/1.1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: .08em; margin: .25rem 0 1rem; color: var(--d-navy, #102B50); }
+.p-refer__balance { font: 700 2rem/1.1 "Barlow Condensed", system-ui, sans-serif; margin: .25rem 0 .5rem; }
+[data-theme="dark"] .p-refer__code { color: #E7A94B; }

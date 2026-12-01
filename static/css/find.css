@@ -337,3 +337,56 @@ html[data-theme="dark"] .kr-step span { background: var(--kf-blue); }
   body:has(.kr-live) .kp-callfab, body:has(.kr-live) .kp-wa, body:has(.kr-live) .kp-bot,
   body:has(.jc-live.is-live) .kp-callfab, body:has(.jc-live.is-live) .kp-wa, body:has(.jc-live.is-live) .kp-bot { display: none !important; }
 }
+
+/* --- Request form: when, typical prices, rates, rebooking ----------------- */
+.kr-when { border: 1px solid var(--kf-line); }
+.kr-when__options { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.kr-when__opt { position: relative; cursor: pointer; }
+.kr-when__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.kr-when__opt span { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1rem; border-radius: 10px;
+  border: 1px solid var(--kf-line); background: var(--kf-surface); font-weight: 600; color: var(--kf-ink); }
+.kr-when__opt input:checked + span { background: var(--kf-navy); border-color: var(--kf-navy); color: #fff; }
+.kr-when__opt input:focus-visible + span { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+html[data-theme="dark"] .kr-when__opt input:checked + span { background: var(--kf-blue); border-color: var(--kf-blue); }
+.kr-rate { margin: .9rem 0 0; padding: .6rem .8rem; border-radius: 8px; background: #FFF6E5; color: #6B4600; font-weight: 600; }
+html[data-theme="dark"] .kr-rate { background: #3A2C10; color: #F6D59A; }
+.kr-rate .text-muted { font-weight: 400; color: inherit !important; opacity: .85; }
+
+.kr-tasks { display: grid; gap: .5rem; }
+.kr-task { display: flex; justify-content: space-between; gap: 1rem; width: 100%; text-align: left; padding: .7rem .9rem; border-radius: 10px;
+  border: 1px solid var(--kf-line); background: var(--kf-surface); color: var(--kf-ink); font: inherit; }
+.kr-task:hover { border-color: var(--kf-blue); }
+.kr-task:focus-visible { outline: 3px solid var(--kf-blue); outline-offset: 2px; }
+.kr-task[aria-checked="true"] { border-color: var(--kf-navy); box-shadow: inset 0 0 0 1px var(--kf-navy); background: #EEF3FB; }
+html[data-theme="dark"] .kr-task[aria-checked="true"] { background: #17305A; border-color: var(--kf-blue); box-shadow: inset 0 0 0 1px var(--kf-blue); }
+.kr-task__price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kr-estimate__out { margin: .8rem 0 .4rem; font-size: 1.05rem; }
+
+.kr-rebook { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border-radius: 12px; background: #EAF6EE; color: #0C4A26;
+  border: 1px solid #BFE3CB; }
+.kr-rebook img, .kr-rebook__initials { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.kr-rebook__initials { display: grid; place-items: center; background: var(--kf-green); color: #fff; font-weight: 700; }
+html[data-theme="dark"] .kr-rebook { background: #10301E; color: #CDEFD9; border-color: #1E5236; }
+
+/* --- Job card: booked visit ------------------------------------------------- */
+.jc-booked__when { font: 700 1.5rem/1.2 var(--kp-font-display, "Barlow Condensed", sans-serif); margin: 0 0 1rem; }
+
+/* --- Public price guide ---------------------------------------------------- */
+.kp-prices__country + .kp-prices__country { margin-top: 3rem; }
+.kp-prices__country-name { margin-bottom: 1.25rem; }
+.kp-prices__card { background: var(--kf-surface, #fff); border: 1px solid var(--kf-line, #E3E7ED); border-radius: 14px; padding: 1.25rem; height: 100%; }
+.kp-prices__card h3 { display: flex; gap: .5rem; align-items: center; font-size: 1.35rem; }
+.kp-prices__table { width: 100%; border-collapse: collapse; }
+.kp-prices__table th { font-size: .8rem; color: var(--kf-muted, #5B6778); font-weight: 600; padding: .4rem 0; border-bottom: 1px solid var(--kf-line, #E3E7ED); }
+.kp-prices__table td { padding: .65rem 0; border-bottom: 1px solid var(--kf-line, #E3E7ED); vertical-align: top; }
+.kp-prices__table td small { display: block; color: var(--kf-muted, #5B6778); }
+.kp-prices__amount { font-weight: 700; white-space: nowrap; padding-left: 1rem !important; font-variant-numeric: tabular-nums; }
+.kp-prices__rates { margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 12px; background: #FFF6E5; color: #4D3300; }
+.kp-prices__rates h3 { font-size: 1.15rem; } .kp-prices__rates ul { margin: .25rem 0 .5rem; padding-left: 1.1rem; }
+.kp-prices__how { margin-top: 3rem; max-width: 60ch; }
+.kp-prices__how ol { padding-left: 1.2rem; } .kp-prices__how li { margin-bottom: .4rem; }
+.kp-prices__empty { max-width: 56ch; }
+html[data-theme="dark"] .kp-prices__rates { background: #3A2C10; color: #F6D59A; }
+/* keep the "When?" heading inside its card (legends sit on the fieldset border by default) */
+.kr-when > legend { float: left; }
+.kr-when > legend + * { clear: both; }

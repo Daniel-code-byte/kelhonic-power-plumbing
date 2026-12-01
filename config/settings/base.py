@@ -248,6 +248,9 @@ FORM_RATE_LIMITS = {
     "data_request": (5, 3600),
     "job_request": (4, 3600),
     "job_request_poll": (900, 3600),
+    "phone_code": (5, 3600),           # sign-in codes requested per connection per hour
+    "phone_code_verify": (20, 3600),
+    "job_chat": (120, 3600),           # chat messages per connection per hour
 }
 
 # ---------------------------------------------------------------------------
@@ -345,4 +348,38 @@ REQUEST_NOW = {
     "radii_km": [15, 30, 60, 120],                                     # search distance for each round
     "location_fresh_minutes": 20,                                      # a phone position older than this isn't used
     "near_alert_minutes": 3,                                           # "almost there" alert to the customer
+    # Book for later
+    "booking_days": 14,                                                # how far ahead customers can book
+    "booking_min_hours": 2,                                            # earliest booking: this many hours from now
+    "booking_slots": [("08:00", "10:00"), ("10:00", "12:00"), ("12:00", "14:00"), ("14:00", "16:00"), ("16:00", "18:00")],
+    "booking_dispatch_hour": 18,                                       # bookings go to technicians at 6 pm the evening before
+    "booking_offer_minutes": 30,                                       # time each technician has to accept a booking
+    "booking_reminder_minutes": 60,                                    # reminder to technician and customer before the visit
 }
+
+# Refer a friend: the new customer's welcome discount, and the same credit for the friend who referred them
+# (once the new customer's first job is paid). Amounts are in each country's currency.
+REFERRAL_AMOUNTS = {"KE": 200, "NG": 2000}
+
+# Text messages (Africa's Talking). Without AFRICASTALKING_API_KEY nothing is sent (see notifications/sms.py).
+SMS = {
+    "username": env("AFRICASTALKING_USERNAME", default="sandbox"),
+    "api_key": env("AFRICASTALKING_API_KEY", default=""),
+    "sender_id": env("AFRICASTALKING_SENDER_ID", default=""),      # approved sender name, e.g. KELHONIC; blank = shared number
+    "max_per_number_per_day": env.int("SMS_MAX_PER_NUMBER_PER_DAY", default=8),
+}
+
+# M-Pesa B2C payouts to technicians (Safaricom Daraja). Without the keys the "Pay by M-Pesa" button is hidden.
+MPESA = {
+    "environment": env("MPESA_ENVIRONMENT", default="sandbox"),        # "sandbox" or "production"
+    "consumer_key": env("MPESA_CONSUMER_KEY", default=""),
+    "consumer_secret": env("MPESA_CONSUMER_SECRET", default=""),
+    "shortcode": env("MPESA_B2C_SHORTCODE", default=""),
+    "initiator_name": env("MPESA_INITIATOR_NAME", default=""),
+    "security_credential": env("MPESA_SECURITY_CREDENTIAL", default=""),
+    "callback_secret": env("MPESA_CALLBACK_SECRET", default=""),
+}
+
+# Android app (Google Play, Trusted Web Activity): package name and the SHA-256 fingerprint(s) of the signing key.
+ANDROID_PACKAGE_NAME = env("ANDROID_PACKAGE_NAME", default="")
+ANDROID_SHA256_FINGERPRINTS = [f.strip() for f in env("ANDROID_SHA256_FINGERPRINTS", default="").split(",") if f.strip()]

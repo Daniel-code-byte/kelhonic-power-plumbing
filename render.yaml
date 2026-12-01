@@ -70,6 +70,30 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false
+      - key: AFRICASTALKING_USERNAME   # SMS: your Africa's Talking app username (not "sandbox" for real texts)
+        sync: false
+      - key: AFRICASTALKING_API_KEY
+        sync: false
+      - key: AFRICASTALKING_SENDER_ID  # optional, once Africa's Talking approves a sender name such as KELHONIC
+        sync: false
+      - key: MPESA_ENVIRONMENT         # M-Pesa payouts to technicians: sandbox or production
+        sync: false
+      - key: MPESA_CONSUMER_KEY
+        sync: false
+      - key: MPESA_CONSUMER_SECRET
+        sync: false
+      - key: MPESA_B2C_SHORTCODE
+        sync: false
+      - key: MPESA_INITIATOR_NAME
+        sync: false
+      - key: MPESA_SECURITY_CREDENTIAL
+        sync: false
+      - key: MPESA_CALLBACK_SECRET
+        generateValue: true
+      - key: ANDROID_PACKAGE_NAME      # Google Play app (see docs/google-play.md)
+        sync: false
+      - key: ANDROID_SHA256_FINGERPRINTS
+        sync: false
       - key: GOOGLE_SITE_VERIFICATION   # Search Console -> HTML tag -> the content="..." code
         sync: false
       - key: BING_SITE_VERIFICATION

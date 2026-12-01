@@ -33,6 +33,7 @@ NAV = [
         {"label": "Schedule", "url": "netdash:schedule", "icon": "calendar-week", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)},
         {"label": "Technicians", "url": "netdash:pros", "icon": "person-badge", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)},
         {"label": "Payouts", "url": "netdash:payouts", "icon": "cash-stack", "perm": (Perm.MANAGE_PAYOUTS, Perm.VIEW_NETWORK)},
+        {"label": "Text messages", "url": "netdash:sms", "icon": "chat-square-text", "perm": (Perm.VIEW_FINANCIALS, Perm.MANAGE_NETWORK)},
         {"label": "Performance", "url": "netdash:performance", "icon": "speedometer2", "perm": (Perm.VIEW_ANALYTICS, Perm.MANAGE_NETWORK)},
         {"label": "Coverage", "url": "netdash:coverage", "icon": "geo-alt", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)},
         {"label": "Integrity", "url": "netdash:integrity", "icon": "shield-exclamation", "perm": (Perm.VIEW_NETWORK, Perm.MANAGE_NETWORK)},

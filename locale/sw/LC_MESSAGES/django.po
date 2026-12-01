@@ -2972,3 +2972,246 @@ msgid ""
 msgstr ""
 "Ufungaji wa umeme, suluhisho za nishati, huduma za mabomba na mifereji "
 "nchini Kenya na Nigeria."
+
+msgid "No messages yet."
+msgstr "Bado hakuna ujumbe."
+
+msgid "This chat is closed. Please contact the Kelhonic office."
+msgstr "Mazungumzo haya yamefungwa. Tafadhali wasiliana na ofisi ya Kelhonic."
+
+msgid "Write a message…"
+msgstr "Andika ujumbe…"
+
+msgid "Job"
+msgstr "Kazi"
+
+msgid "Typical price"
+msgstr "Bei ya kawaida"
+
+msgid "Your visit is booked"
+msgstr "Ziara yako imepangwa"
+
+msgid ""
+"We'll remind you before the visit. When your technician leaves, this page "
+"shows them on the map."
+msgstr ""
+"Tutakukumbusha kabla ya ziara. Fundi wako akiondoka, ukurasa huu "
+"utamwonyesha kwenye ramani."
+
+msgid "Cancel booking"
+msgstr "Ghairi miadi"
+
+msgid "Chat with your technician"
+msgstr "Ongea na fundi wako"
+
+msgid ""
+"Messages stay on this job card. The Kelhonic office can read them if you "
+"need help."
+msgstr ""
+"Ujumbe unabaki kwenye kadi hii ya kazi. Ofisi ya Kelhonic inaweza kuusoma "
+"ukihitaji msaada."
+
+msgid "Book %(name)s again"
+msgstr "Mwite %(name)s tena"
+
+msgid "Prices for electrical and plumbing jobs"
+msgstr "Bei za kazi za umeme na mabomba"
+
+msgid ""
+"Typical prices for common electrical and plumbing jobs from Kelhonic's "
+"verified technicians. The technician confirms the exact price before any "
+"work starts."
+msgstr ""
+"Bei za kawaida za kazi za umeme na mabomba kutoka kwa mafundi "
+"waliothibitishwa wa Kelhonic. Fundi anathibitisha bei kamili kabla kazi "
+"kuanza."
+
+msgid "Prices"
+msgstr "Bei"
+
+msgid ""
+"Typical prices for common jobs, so you know what to expect before you ask "
+"for a technician."
+msgstr ""
+"Bei za kawaida za kazi za kila siku, ili ujue cha kutarajia kabla ya kuomba "
+"fundi."
+
+msgid "Night and weekend rates"
+msgstr "Bei za usiku na wikendi"
+
+msgid "You always see the rate before you confirm a request."
+msgstr "Daima unaona bei hii kabla ya kuthibitisha ombi."
+
+msgid ""
+"Every job is different, so our technician checks it and sends you the price "
+"before any work starts. You pay only when you accept it."
+msgstr ""
+"Kila kazi ni tofauti, kwa hiyo fundi wetu anaikagua na kukutumia bei kabla "
+"kazi kuanza. Unalipa tu ukikubali bei hiyo."
+
+msgid "How pricing works"
+msgstr "Jinsi bei zinavyopangwa"
+
+msgid ""
+"These are typical prices. The technician checks the job and sends you the "
+"exact price."
+msgstr "Hizi ni bei za kawaida. Fundi anakagua kazi na kukutumia bei kamili."
+
+msgid "You accept the price on your job card before any work starts."
+msgstr "Unakubali bei kwenye kadi yako ya kazi kabla kazi kuanza."
+
+msgid ""
+"You pay Kelhonic through the secure link, never the technician, and get an "
+"official receipt."
+msgstr ""
+"Unalipa Kelhonic kupitia kiungo salama, si fundi, na unapata risiti rasmi."
+
+msgid ""
+"Tell us what's wrong and where you are. Ask for someone now, or book a time "
+"that suits you. The nearest verified Kelhonic technician accepts and comes "
+"over, and you'll see them on the map."
+msgstr ""
+"Tueleze tatizo na ulipo. Omba fundi sasa, au panga muda unaokufaa. Fundi wa "
+"Kelhonic aliyethibitishwa aliye karibu zaidi anakubali na kuja, na utamwona "
+"kwenye ramani."
+
+msgid ""
+"We'll ask <strong>%(name)s</strong> first. If they can't make it, the next "
+"nearest technician gets your request."
+msgstr ""
+"Tutamwuliza <strong>%(name)s</strong> kwanza. Asipoweza, fundi anayefuata "
+"aliye karibu atapata ombi lako."
+
+msgid "Typical prices"
+msgstr "Bei za kawaida"
+
+msgid ""
+"Pick the closest job to see a typical price. The technician confirms the "
+"exact price after checking, before any work starts."
+msgstr ""
+"Chagua kazi inayokaribiana na yako uone bei ya kawaida. Fundi anathibitisha "
+"bei kamili baada ya kukagua, kabla kazi kuanza."
+
+msgid "Typical jobs"
+msgstr "Kazi za kawaida"
+
+msgid "See all prices"
+msgstr "Ona bei zote"
+
+msgid "When?"
+msgstr "Lini?"
+
+msgid ""
+"We confirm your technician the evening before, and remind you before the "
+"visit."
+msgstr ""
+"Tunathibitisha fundi wako jioni ya siku iliyotangulia, na kukukumbusha kabla"
+" ya ziara."
+
+msgid "added to the price at this time"
+msgstr "inaongezwa kwenye bei kwa muda huu"
+
+msgid "Book my visit"
+msgstr "Panga ziara yangu"
+
+msgid "Your booking"
+msgstr "Miadi yako"
+
+msgid "Booking received"
+msgstr "Miadi imepokelewa"
+
+msgid "Your visit: <strong>%(slot)s</strong>."
+msgstr "Ziara yako: <strong>%(slot)s</strong>."
+
+msgid ""
+"We'll confirm which technician is coming by the evening before, and remind "
+"you before the visit."
+msgstr ""
+"Tutathibitisha fundi atakayekuja kufikia jioni ya siku iliyotangulia, na "
+"kukukumbusha kabla ya ziara."
+
+msgid "Save this page or the link we sent you to check your booking."
+msgstr ""
+"Hifadhi ukurasa huu au kiungo tulichokutumia ili kuangalia miadi yako."
+
+msgid "Confirming your technician"
+msgstr "Tunathibitisha fundi wako"
+
+msgid "For your visit on %(slot)s"
+msgstr "Kwa ziara yako ya %(slot)s"
+
+msgid ""
+"You can close this page. We'll tell you as soon as a technician confirms."
+msgstr ""
+"Unaweza kufunga ukurasa huu. Tutakujulisha mara fundi atakapothibitisha."
+
+msgid "When"
+msgstr "Lini"
+
+msgid "Rate"
+msgstr "Bei maalum"
+
+msgid "Welcome discount"
+msgstr "Punguzo la karibu"
+
+msgid "Now"
+msgstr "Sasa"
+
+msgid "Book for later"
+msgstr "Panga baadaye"
+
+msgid "Day"
+msgstr "Siku"
+
+msgid "Time"
+msgstr "Muda"
+
+msgid "Choose a day"
+msgstr "Chagua siku"
+
+msgid "Choose a time"
+msgstr "Chagua muda"
+
+msgid "Referral code (optional)"
+msgstr "Msimbo wa rafiki (si lazima)"
+
+msgid ""
+"Got a code from a friend? First-time customers get a discount on their first"
+" job."
+msgstr ""
+"Una msimbo kutoka kwa rafiki? Wateja wapya wanapata punguzo kwenye kazi yao "
+"ya kwanza."
+
+msgid "Choose the day you want the technician to come."
+msgstr "Chagua siku unayotaka fundi aje."
+
+msgid "Choose a time."
+msgstr "Chagua muda."
+
+msgid "That time has passed or is too soon. Choose a later time."
+msgstr "Muda huo umepita au ni karibu mno. Chagua muda wa baadaye."
+
+msgid "That time is no longer available. Please pick another slot."
+msgstr "Muda huo haupatikani tena. Tafadhali chagua mwingine."
+
+msgid "You already have 3 bookings waiting. Please call us to book more."
+msgstr "Tayari una miadi 3 inayosubiri. Tafadhali tupigie ili kupanga zaidi."
+
+msgid "That referral code isn't valid. Check it, or leave the box empty."
+msgstr "Msimbo huo wa rafiki si sahihi. Uangalie, au uache kisanduku wazi."
+
+msgid "You can't use your own referral code. Share it with friends instead."
+msgstr "Huwezi kutumia msimbo wako mwenyewe. Wape marafiki badala yake."
+
+msgid "That referral code is for another country."
+msgstr "Msimbo huo ni wa nchi nyingine."
+
+msgid ""
+"Referral codes are for first-time customers. You're already a Kelhonic "
+"customer — welcome back!"
+msgstr ""
+"Misimbo ya rafiki ni ya wateja wapya. Tayari wewe ni mteja wa Kelhonic — "
+"karibu tena!"
+
+msgid "A referral code has already been used for this phone number."
+msgstr "Msimbo wa rafiki tayari umetumika kwa nambari hii ya simu."

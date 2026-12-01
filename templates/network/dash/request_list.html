@@ -1,7 +1,7 @@
 {% extends "dashboard/generic/list.html" %}{% load dash %}
 {% block thead %}<th>Request</th><th>Service</th><th>Where</th><th>Technician</th><th>Status</th>{% endblock %}
 {% block row %}
-<td{% if obj.status == "none" and not obj.office_handled_at %} class="d-cell-alert"{% endif %}><a class="d-cell-main" href="{% url 'netdash:request' obj.public_id %}">{{ obj.customer_name }}</a><span class="d-cell-sub">{{ obj.reference }} · {{ obj.created_at|date:"j M, H:i" }} · {{ obj.customer_phone }}</span></td>
+<td{% if obj.status == "none" and not obj.office_handled_at %} class="d-cell-alert"{% endif %}><a class="d-cell-main" href="{% url 'netdash:request' obj.public_id %}">{{ obj.customer_name }}</a><span class="d-cell-sub">{{ obj.reference }} · {{ obj.created_at|date:"j M, H:i" }} · {{ obj.customer_phone }}{% if obj.scheduled_for %} · <strong>booked {{ obj.scheduled_for|date:"D j M, H:i" }}</strong>{% endif %}</span></td>
 <td>{{ obj.get_service_type_display }}<span class="d-cell-sub">{{ obj.description|truncatechars:40 }}</span></td>
 <td>{{ obj.town.name }}<span class="d-cell-sub">{{ obj.location_detail|truncatechars:40 }}</span></td>
 <td>{% if obj.accepted_by %}{{ obj.accepted_by.display_name }}{% if obj.field_job %}<span class="d-cell-sub"><a href="{% url 'netdash:job' obj.field_job.public_id %}">{{ obj.field_job.reference }}</a></span>{% endif %}{% else %}<span class="text-muted">—</span><span class="d-cell-sub">{{ obj.n_offers }} asked</span>{% endif %}</td>

@@ -12,7 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from apps.core.forms import translate_form
-from apps.core.utils import get_client_ip, is_rate_limited
+from apps.core.utils import get_client_ip, is_rate_limited, json_for_script
 
 from . import dispatch, services
 from .forms import JobRequestForm
@@ -23,12 +23,51 @@ def _crumbs(label):
     return [(_("Find a technician"), reverse("network:find")), (label, None)]
 
 
+def _form_context(form, rebook_pro=None):
+    """Price guides and time-of-day rates for the request form's live estimate."""
+    from apps.core.models import CountryConfiguration
+
+    from . import pricing
+    from .dispatch import booking_days, slot_bounds
+    countries = list(CountryConfiguration.objects.filter(code__in=["KE", "NG"]))
+    guides, rates = {}, {}
+    days = booking_days()
+    for c in countries:
+        guides[c.code] = pricing.guides_payload(c)
+        slot_rates = {}
+        for d, _label in days:
+            for n in range(len(settings.REQUEST_NOW["booking_slots"])):
+                rule = pricing.rate_at(c, slot_bounds(d, n)[0])
+                if rule:
+                    slot_rates[f"{d.isoformat()}|{n}"] = pricing.rate_label(rule)
+        rates[c.code] = {"now": pricing.rate_label(pricing.rate_at(c)), "slots": slot_rates}
+    return {"form": form, "crumbs": _crumbs(_("Request a technician")),
+            "offer_seconds": settings.REQUEST_NOW["offer_seconds"],
+            "estimates": json_for_script({"guides": guides, "rates": rates}),
+            "has_guides": any(guides.values()), "rebook_pro": rebook_pro}
+
+
 def request_new(request):
+    from .models import Professional
     initial = {}
     if request.GET.get("service") in ("electrical", "plumbing"):
         initial["service_type"] = request.GET["service"]
     elif request.GET.get("trade") in ("electrician", "plumber"):
         initial["service_type"] = "electrical" if request.GET["trade"] == "electrician" else "plumbing"
+    if request.GET.get("when") == "later":
+        initial["when"] = "later"
+    if request.GET.get("ref"):
+        initial["referral_code"] = request.GET["ref"][:20]
+    rebook_pro = None
+    rebook_id = request.POST.get("rebook") or request.GET.get("rebook")
+    if rebook_id:
+        try:
+            rebook_pro = Professional.objects.listed().filter(public_id=rebook_id).first()
+        except (ValueError, ValidationError):
+            rebook_pro = None
+        if rebook_pro:
+            initial["rebook"] = rebook_pro.public_id
+            initial.setdefault("service_type", "plumbing" if rebook_pro.profession == "plumber" else "electrical")
     form = JobRequestForm(request.POST or None, initial=initial)
     translate_form(form)
     if request.method == "POST" and form.is_valid():
@@ -36,18 +75,39 @@ def request_new(request):
             form.add_error(None, _("Too many requests from this connection. Please call us instead."))
         else:
             d = form.cleaned_data
+            from .models import PriceGuide
+            guide = PriceGuide.objects.filter(pk=d.get("price_guide"), is_published=True).first() if d.get("price_guide") else None
             try:
                 req = dispatch.create_request(
                     service_type=d["service_type"], description=d["description"], customer_name=d["customer_name"],
                     customer_phone=d["customer_phone"], customer_email=d.get("customer_email", ""),
                     lat=d["lat"], lng=d["lng"], accuracy=d.get("acc"), location_detail=d["location_detail"],
-                    ip_address=get_client_ip(request) or None)
+                    ip_address=get_client_ip(request) or None, price_guide=guide, slot=d.get("slot"),
+                    preferred_professional=rebook_pro, referral_code=d.get("referral_code", ""))
             except ValidationError as e:
                 form.add_error(None, " ".join(_(m) for m in e.messages))
             else:
                 return redirect(req.get_absolute_url())
-    return render(request, "network/request/new.html", {"form": form, "crumbs": _crumbs(_("Request a technician now")),
-                                                        "offer_seconds": settings.REQUEST_NOW["offer_seconds"]})
+    return render(request, "network/request/new.html", _form_context(form, rebook_pro))
+
+
+def prices(request):
+    """Public price guide: typical prices for common jobs, and any night or Sunday rates."""
+    from apps.core.models import CountryConfiguration
+
+    from . import pricing
+    from .models import RateRule
+    countries = []
+    for c in CountryConfiguration.objects.filter(code__in=["KE", "NG"]).select_related("currency"):
+        rows = pricing.guides(c)
+        if rows:
+            countries.append({"country": c, "electrical": [g for g in rows if g.service_type == "electrical"],
+                              "plumbing": [g for g in rows if g.service_type == "plumbing"],
+                              "rates": [r for r in RateRule.objects.filter(is_active=True) if not r.country_id or r.country_id == c.pk]})
+    return render(request, "network/prices.html", {
+        "price_countries": countries, "label": pricing.guide_label, "note": pricing.guide_note,
+        "crumbs": [(_("Prices"), None)],
+    })
 
 
 def _get(token):
@@ -75,6 +135,8 @@ def _state(req):
         "seconds_left": max((o.seconds_left for o in pending), default=0),
         "job_card": _job_card_path(req),
         "technician": req.accepted_by.display_name if req.accepted_by else "",
+        "is_booking": req.is_booking,
+        "slot": dispatch.slot_text(req),
     }
 
 

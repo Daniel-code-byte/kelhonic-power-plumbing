@@ -1,0 +1,23 @@
+{% extends "portal/auth/base_auth.html" %}{% block title %}Sign in with your phone{% endblock %}
+{% block meta_description %}Kelhonic customers: sign in with your phone number to see your jobs, receipts and warranties and book the same technician again.{% endblock %}
+{% block auth %}
+<h1 class="h3">Sign in with your phone</h1>
+{% if step == "code" %}
+<p class="text-muted-d">We sent a 6-digit code {{ sent_to }}. It expires in 10 minutes.</p>
+<form method="post" novalidate data-submit-once>{% csrf_token %}<input type="hidden" name="action" value="verify">
+  <div class="mb-4"><label class="form-label" for="code">Code</label>
+    <input class="form-control form-control-lg p-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required autofocus></div>
+  <button class="btn btn-d-primary w-100 py-2" type="submit">Sign in</button>
+</form>
+<p class="small mt-3 mb-0"><a href="{% url 'portal:phone_signin' %}">Use another number or send a new code</a></p>
+{% else %}
+<p class="text-muted-d">See your jobs, receipts and warranties, and book the same technician again. We'll send you a code.</p>
+<form method="post" novalidate data-submit-once>{% csrf_token %}<input type="hidden" name="action" value="send">
+  <div class="mb-4"><label class="form-label" for="phone">Phone number</label>
+    <input class="form-control form-control-lg" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="{{ phone_value }}" placeholder="0712 345 678" required autofocus>
+    <div class="form-text">The number you gave when you asked for a technician. In Nigeria, start with +234.</div></div>
+  <button class="btn btn-d-primary w-100 py-2" type="submit">Send me a code</button>
+</form>
+{% endif %}
+<p class="small mt-4 mb-0 text-center"><a href="{% url 'portal:login' %}">Sign in with email and password instead</a></p>
+{% endblock %}

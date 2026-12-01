@@ -44,6 +44,9 @@ urlpatterns = [
     path("assistant/", include("apps.chatbot.urls")),
     path("", include("apps.notifications.urls")),
     path("healthz/", __import__("apps.security.views", fromlist=["healthz"]).healthz, name="healthz"),
+    path("payments/mpesa/b2c/<str:secret>/<str:kind>/", __import__("apps.finance.views_mpesa", fromlist=["b2c_callback"]).b2c_callback,
+         name="mpesa_b2c_callback"),
+    path(".well-known/assetlinks.json", __import__("apps.core.views_android", fromlist=["assetlinks"]).assetlinks, name="assetlinks"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
 ]
 

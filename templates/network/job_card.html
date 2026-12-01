@@ -39,6 +39,24 @@
           {% if not job.arrived_at %}<p class="small text-muted-kp mb-0 mt-2">{% trans "Location is shared only while they travel to you and is deleted when they arrive. Times are estimates." %}</p>{% endif %}
         </div>
         {% endif %}
+        {% if job_request.is_booking and not job.en_route_at and job.status == "assigned" %}
+        <div class="jc-box jc-booked">
+          <h2><i class="bi bi-calendar-check me-1" aria-hidden="true"></i>{% trans "Your visit is booked" %}</h2>
+          <p class="jc-booked__when">{{ booking_slot }}</p>
+          {% with pro=job.professional rating=job.professional.rating %}
+          <div class="jc-tech">
+            {% if pro.public_photo %}<img class="jc-tech__photo" src="{{ pro.public_photo.url }}" alt="" width="56" height="56">{% else %}<span class="jc-tech__photo jc-tech__photo--initials" aria-hidden="true">{{ pro.initials }}</span>{% endif %}
+            <div class="jc-tech__who"><strong>{{ pro.display_name }}</strong>
+              <small>{{ pro.get_profession_display }}{% if rating.0 %} · <i class="bi bi-star-fill" aria-hidden="true"></i> {{ rating.0 }} ({{ rating.1 }}){% endif %}</small></div>
+          </div>
+          {% endwith %}
+          <p class="small text-muted-kp mt-2 mb-0">{% trans "We'll remind you before the visit. When your technician leaves, this page shows them on the map." %}</p>
+          {% if alerts_url %}<div class="jc-alerts mt-2" data-kr-push data-push-url="{{ alerts_url }}" data-push-key="{{ push_key }}" data-msg-on="{% trans 'Alerts on for this phone' %}">{% csrf_token %}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-kr-alerts hidden><i class="bi bi-bell me-1" aria-hidden="true"></i><span>{% trans "Alert me on this phone" %}</span></button></div>{% endif %}
+          <form method="post" action="{% url 'network:request_cancel' job_request.token %}" class="mt-3">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">{% trans "Cancel booking" %}</button></form>
+        </div>
+        {% endif %}
+        {% if chat_shown %}<div class="jc-box">{% trans "Chat with your technician" as ct %}{% trans "Messages stay on this job card. The Kelhonic office can read them if you need help." as ci %}{% include "network/_chat.html" with chat_title=ct chat_intro=ci %}</div>{% endif %}
         {% if job.status == "rejected" or job.status == "cancelled" %}
           <div class="alert alert-secondary">{% trans "This job has been closed. Please contact us if you still need help." %}</div>
         {% endif %}
@@ -115,11 +133,11 @@
           <p class="mb-0">{% trans "All payments go to Kelhonic only. If anyone asks you to pay them directly, please" %} <a href="{% url 'network:report_payment' %}">{% trans "report it" %}</a>.</p></div>
         <div class="d-flex flex-wrap gap-2">
           <button type="button" class="btn btn-outline-navy" data-print><i class="bi bi-printer me-1" aria-hidden="true"></i>{% trans "Print or save as PDF" %}</button>
-          <a class="btn btn-outline-navy" href="{{ rebook_url }}"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{% trans "Book again" %}</a>
+          <a class="btn btn-outline-navy" href="{{ rebook_url }}"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{% if pro.is_public %}{% blocktrans with name=pro.display_name %}Book {{ name }} again{% endblocktrans %}{% else %}{% trans "Book again" %}{% endif %}</a>
         </div>
       </aside>
     </div>
   </section>
 </div>
 {% endblock %}
-{% block extra_js %}{% if job.en_route_at and not job.arrived_at %}<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script><script src="{% static 'js/kp-livetrack.js' %}" defer></script>{% endif %}{% if alerts_url %}<script src="{% static 'js/kp-request.js' %}" defer></script>{% endif %}<script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){if(e.target.closest("[data-print]"))window.print();});</script>{% endblock %}
+{% block extra_js %}{% if job.en_route_at and not job.arrived_at %}<script src="{% static 'vendor/leaflet/leaflet.js' %}" defer></script><script src="{% static 'js/kp-livetrack.js' %}" defer></script>{% endif %}{% if alerts_url %}<script src="{% static 'js/kp-request.js' %}" defer></script>{% endif %}{% if chat_shown %}<script src="{% static 'js/kp-chat.js' %}" defer></script>{% endif %}<script nonce="{{ csp_nonce }}">document.addEventListener("click",function(e){if(e.target.closest("[data-print]"))window.print();});</script>{% endblock %}

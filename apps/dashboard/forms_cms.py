@@ -210,3 +210,49 @@ class ApplicationReviewForm(BootstrapFormMixin, forms.ModelForm):
         model = JobApplication
         fields = ["status", "interview_notes"]
         widgets = {"interview_notes": TA(5)}
+
+
+class PriceGuideForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        from apps.network.models import PriceGuide as _PriceGuide
+        model = _PriceGuide
+        fields = ["country", "service_type", "task", "min_price", "max_price", "note", "order", "is_published", "task_sw", "note_sw"]
+        labels = {"min_price": "Lowest typical price", "max_price": "Highest typical price",
+                  "is_published": "Show on the website and the request form"}
+        help_texts = {"min_price": "In the country's currency. Customers see this as a guide; the technician confirms the price on site."}
+
+
+class RateRuleForm(BootstrapFormMixin, forms.ModelForm):
+    day_choices = forms.MultipleChoiceField(label="Days", choices=[(str(d), n) for d, n in
+                                                                   [(0, "Monday"), (1, "Tuesday"), (2, "Wednesday"), (3, "Thursday"),
+                                                                    (4, "Friday"), (5, "Saturday"), (6, "Sunday")]],
+                                            widget=forms.CheckboxSelectMultiple, help_text="Overnight rates count from the day they start.")
+
+    class Meta:
+        from apps.network.models import RateRule as _RateRule
+        model = _RateRule
+        fields = ["name", "percent", "start_time", "end_time", "country", "is_active", "name_sw"]
+        widgets = {"start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+                   "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M")}
+        labels = {"is_active": "Charge this rate (customers see it before they confirm)", "percent": "Extra charge (%)"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["day_choices"].initial = [d for d in (self.instance.days or "").split(",") if d] if self.instance.pk \
+            else ["0", "1", "2", "3", "4", "5", "6"]
+        # put the days after the times
+        order = ["name", "percent", "day_choices", "start_time", "end_time", "country", "is_active", "name_sw"]
+        self.order_fields(order)
+
+    def clean(self):
+        d = super().clean()
+        if d.get("start_time") and d.get("end_time") and d["start_time"] == d["end_time"]:
+            self.add_error("end_time", "The end time must be different from the start time.")
+        return d
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.days = ",".join(sorted(self.cleaned_data["day_choices"]))
+        if commit:
+            obj.save()
+        return obj

@@ -318,14 +318,20 @@ def job_card(request, token):
     from apps.notifications.services import push_enabled
     job_request = getattr(job, "job_request", None)
     alerts_url = reverse("network:request_push", args=[job_request.token]) \
-        if job_request and push_enabled() and job.en_route_at and not job.arrived_at else ""
+        if job_request and push_enabled() and not job.arrived_at and job.is_open else ""
     return render(request, "network/job_card.html", {
         "alerts_url": alerts_url, "push_key": settings.VAPID_PUBLIC_KEY if alerts_url else "",
         "job": job, "token": token, "updates": updates, "pay_url": pay_url, "steps": steps, "pro": job.professional,
         "approve_form": approve_form, "signoff_form": signoff_form, "problem_form": problem_form,
         "site": WebsiteSetting.load(), "review_url": services.review_url(job) if job.status == "confirmed" and not hasattr(job, "review") else "",
         "google_url": __import__("apps.network.reviews", fromlist=["google_link"]).google_link(job, "jobcard"),
-        "rebook_url": reverse("callcenter:request") + f"?topic=technician",
+        "rebook_url": (reverse("network:request") + f"?rebook={job.professional.public_id}") if job.professional.is_public
+                      else reverse("network:request") + f"?service={job.service_type}",
+        "job_request": job_request,
+        "booking_slot": __import__("apps.network.dispatch", fromlist=["slot_text"]).slot_text(job_request) if job_request else "",
+        "chat_url": reverse("network:job_card_chat", args=[token]),
+        "chat_shown": job.status not in ("rejected", "cancelled") or job.messages.exists(),
+        "chat_readonly": not __import__("apps.network.chat", fromlist=["is_open"]).is_open(job),
     })
 
 

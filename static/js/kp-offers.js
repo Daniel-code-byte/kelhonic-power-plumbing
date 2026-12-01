@@ -46,6 +46,8 @@
       headers: { "X-CSRFToken": csrf, Accept: "application/json" } }).then(function (r) { return r.json().then(function (d) { d._ok = r.ok; return d; }); });
   }
 
+  function label(sec) { return sec > 120 ? Math.ceil(sec / 60) + "m" : String(sec); }
+
   function card(o) {
     var el = tpl.content.firstElementChild.cloneNode(true);
     el.dataset.id = o.id;
@@ -55,6 +57,14 @@
     el.querySelector("[data-town]").textContent = o.town;
     el.querySelector("[data-basis]").textContent = o.from_phone ? " · from where you are now" : " · from your service area";
     el.querySelector("[data-problem]").textContent = o.problem;
+    if (o.booking) {
+      el.classList.add("fw-offer--booking");
+      el.querySelector("[data-booking]").hidden = false;
+      el.querySelector("[data-slot]").textContent = o.booking;
+      el.querySelector("[data-note-now]").hidden = true;
+      el.querySelector("[data-note-later]").hidden = false;
+    }
+    if (o.extra) { var ex = el.querySelector("[data-extra]"); ex.hidden = false; ex.textContent = o.extra; }
     var accept = el.querySelector("[data-accept]"), decline = el.querySelector("[data-decline]");
     accept.addEventListener("click", function () {
       accept.disabled = decline.disabled = true;
@@ -89,10 +99,10 @@
         if (!seen[o.id]) { seen[o.id] = true; chime(); }
       }
       var el = shown[o.id];
-      total = o.total || total;
+      el.dataset.total = o.total || total;
       el.dataset.left = o.seconds_left;
-      el.querySelector("[data-sec]").textContent = o.seconds_left;
-      el.style.setProperty("--fw-left", Math.max(0, Math.min(1, o.seconds_left / total)));
+      el.querySelector("[data-sec]").textContent = label(o.seconds_left);
+      el.style.setProperty("--fw-left", Math.max(0, Math.min(1, o.seconds_left / (parseInt(el.dataset.total, 10) || total))));
     });
     Object.keys(shown).forEach(function (id) { if (!ids[id] && !shown[id].classList.contains("is-gone")) remove(id); });
     if (idle) idle.hidden = d.status !== "available" || d.offers.length > 0;
@@ -102,8 +112,8 @@
     Object.keys(shown).forEach(function (id) {
       var el = shown[id], left = Math.max(0, (parseInt(el.dataset.left, 10) || 0) - 1);
       el.dataset.left = left;
-      el.querySelector("[data-sec]").textContent = left;
-      el.style.setProperty("--fw-left", left / total);
+      el.querySelector("[data-sec]").textContent = label(left);
+      el.style.setProperty("--fw-left", left / (parseInt(el.dataset.total, 10) || total));
     });
   }, 1000);
 

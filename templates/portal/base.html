@@ -30,12 +30,14 @@
     {% if user.is_authenticated and user.client_profile %}
     <nav class="p-nav" aria-label="Portal navigation"><div class="container"><ul>
       {% url 'portal:home' as u %}<li><a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Overview</a></li>
+      {% url 'portal:jobs' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>My jobs</a></li>
       {% url 'portal:quotations' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Quotations</a></li>
       {% url 'portal:projects' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Projects</a></li>
       {% url 'portal:invoices' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Invoices</a></li>
       {% url 'portal:payments' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Payments</a></li>
       {% url 'portal:enquiries' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Enquiries</a></li>
       {% url 'portal:support' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Support</a></li>
+      {% url 'portal:refer' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Refer a friend</a></li>
       {% url 'portal:profile' as u %}<li><a href="{{ u }}" {% if u in request.path %}aria-current="page"{% endif %}>Profile</a></li>
     </ul></div></nav>
     {% endif %}

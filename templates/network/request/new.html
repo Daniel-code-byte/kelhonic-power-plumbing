@@ -1,19 +1,24 @@
 {% extends "base/base.html" %}{% load static i18n %}
-{% block title %}{% trans "Request a technician now" %}{% endblock %}
+{% block title %}{% trans "Request a technician" %}{% endblock %}
 {% block meta_description %}{% trans "Need an electrician or plumber now? Send one request and the nearest available verified Kelhonic technician accepts and comes to you." %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block content %}
 <div class="kf kr">
   <section class="kf-top" aria-labelledby="kr-title">
     <div class="container">
-      <h1 id="kr-title" class="kf-title">{% trans "Request a technician now" %}</h1>
-      <p class="kf-lead">{% blocktrans %}Tell us what's wrong and where you are. The nearest available Kelhonic technicians get your request at once, and the first to accept calls you and comes over. You'll see them on the map.{% endblocktrans %}</p>
+      <h1 id="kr-title" class="kf-title">{% trans "Request a technician" %}</h1>
+      <p class="kf-lead">{% blocktrans %}Tell us what's wrong and where you are. Ask for someone now, or book a time that suits you. The nearest verified Kelhonic technician accepts and comes over, and you'll see them on the map.{% endblocktrans %}</p>
     </div>
   </section>
   <section class="kr-body">
     <div class="container">
       <form method="post" novalidate data-submit-once data-kr-form class="kr-form">{% csrf_token %}{% include "partials/_honeypot.html" %}
         {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+        {% if rebook_pro %}<div class="kr-rebook" role="status">
+          {% if rebook_pro.public_photo %}<img src="{{ rebook_pro.public_photo.url }}" alt="" width="48" height="48">{% else %}<span class="kr-rebook__initials" aria-hidden="true">{{ rebook_pro.initials }}</span>{% endif %}
+          <p class="mb-0">{% blocktrans with name=rebook_pro.display_name %}We'll ask <strong>{{ name }}</strong> first. If they can't make it, the next nearest technician gets your request.{% endblocktrans %}</p>
+        </div>{% endif %}{{ form.rebook }}{{ form.price_guide }}
+        <script type="application/json" id="kr-estimates">{{ estimates|safe }}</script>
         <fieldset class="kf-trades kr-trades">
           <legend class="kr-step"><span>1</span>{% trans "What do you need?" %}</legend>
           {% for radio in form.service_type %}
@@ -23,9 +28,29 @@
           {% endfor %}
           {% for e in form.service_type.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
         </fieldset>
+        {% if has_guides %}<div class="kr-card kr-estimate" data-kr-estimate hidden>
+          <h2 class="kr-step"><span aria-hidden="true"><i class="bi bi-tag"></i></span>{% trans "Typical prices" %}</h2>
+          <p class="small text-muted mb-2">{% trans "Pick the closest job to see a typical price. The technician confirms the exact price after checking, before any work starts." %}</p>
+          <div class="kr-tasks" data-kr-tasks role="radiogroup" aria-label="{% trans 'Typical jobs' %}"></div>
+          <p class="kr-estimate__out" data-kr-estimate-out aria-live="polite" hidden></p>
+          <p class="small mb-0"><a href="{% url 'network:prices' %}">{% trans "See all prices" %}</a></p>
+        </div>{% endif %}
+
+        <fieldset class="kr-card kr-when">
+          <legend class="kr-step"><span>2</span>{% trans "When?" %}</legend>
+          <div class="kr-when__options">
+            {% for radio in form.when %}<label class="kr-when__opt">{{ radio.tag }}<span>{% if radio.data.value == "now" %}<i class="bi bi-lightning" aria-hidden="true"></i>{% else %}<i class="bi bi-calendar-event" aria-hidden="true"></i>{% endif %}{{ radio.choice_label }}</span></label>{% endfor %}
+          </div>
+          <div class="row g-3 mt-1" data-kr-later {% if form.when.value != "later" %}hidden{% endif %}>
+            <div class="col-sm-6">{% include "partials/_field.html" with field=form.booking_day %}</div>
+            <div class="col-sm-6">{% include "partials/_field.html" with field=form.booking_slot %}</div>
+            <div class="col-12"><p class="small text-muted mb-0">{% trans "We confirm your technician the evening before, and remind you before the visit." %}</p></div>
+          </div>
+          <p class="kr-rate" data-kr-rate aria-live="polite" data-note="{% trans 'added to the price at this time' %}" hidden></p>
+        </fieldset>
 
         <div class="kr-card">
-          <h2 class="kr-step"><span>2</span>{% trans "Where are you?" %}</h2>
+          <h2 class="kr-step"><span>3</span>{% trans "Where are you?" %}</h2>
           <div class="kr-locate">
             <button type="button" class="kf-gps" data-kr-geo><i class="bi bi-crosshair" aria-hidden="true"></i><span data-kr-geo-label>{% trans "Use my location" %}</span></button>
             <p class="kr-locate__status" data-kr-geo-status aria-live="polite">{% trans "Or tap the map where you are." %}</p>
@@ -41,18 +66,19 @@
         </div>
 
         <div class="kr-card">
-          <h2 class="kr-step"><span>3</span>{% trans "The problem and your details" %}</h2>
+          <h2 class="kr-step"><span>4</span>{% trans "The problem and your details" %}</h2>
           <div class="row g-3">
             <div class="col-12">{% include "partials/_field.html" with field=form.description %}</div>
             <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_name %}</div>
             <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_phone %}</div>
             <div class="col-md-6">{% include "partials/_field.html" with field=form.customer_email %}</div>
+            <div class="col-md-6">{% include "partials/_field.html" with field=form.referral_code %}</div>
             <div class="col-12">{% include "partials/_field.html" with field=form.consent %}</div>
           </div>
         </div>
 
         <div class="kr-submit">
-          <button type="submit" class="btn btn-copper btn-lg" data-loading><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label">{% trans "Find my technician" %}</span></button>
+          <button type="submit" class="btn btn-copper btn-lg" data-loading><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span><span class="btn-label" data-kr-submit-now>{% trans "Find my technician" %}</span><span class="btn-label" data-kr-submit-later hidden>{% trans "Book my visit" %}</span></button>
           <ul class="kr-facts">
             <li><i class="bi bi-patch-check" aria-hidden="true"></i>{% trans "Only verified Kelhonic staff technicians" %}</li>
             <li><i class="bi bi-receipt" aria-hidden="true"></i>{% trans "The technician checks the job and sends the price. You pay Kelhonic, never the technician, and get an official receipt." %}</li>
@@ -64,4 +90,4 @@
   </section>
 </div>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/kp-request.js' %}" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/kp-request.js' %}" defer></script><script src="{% static 'js/kp-estimate.js' %}" defer></script>{% endblock %}

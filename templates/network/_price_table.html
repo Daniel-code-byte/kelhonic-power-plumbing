@@ -1,0 +1,13 @@
+{% load i18n %}{% if rows %}
+<div class="col-lg-6"><div class="kp-prices__card">
+  <h3><i class="bi {% if trade == 'electrical' %}bi-lightning-charge-fill{% else %}bi-droplet-fill{% endif %}" aria-hidden="true"></i>
+    {% if trade == "electrical" %}{% trans "Electrical" %}{% else %}{% trans "Plumbing" %}{% endif %}</h3>
+  <table class="kp-prices__table">
+    <thead><tr><th scope="col">{% trans "Job" %}</th><th scope="col" class="text-end">{% trans "Typical price" %}</th></tr></thead>
+    <tbody>{% for g in rows %}<tr>
+      <td>{% if LANGUAGE_CODE == "sw" and g.task_sw %}{{ g.task_sw }}{% else %}{{ g.task }}{% endif %}{% if g.note %}<small>{% if LANGUAGE_CODE == "sw" and g.note_sw %}{{ g.note_sw }}{% else %}{{ g.note }}{% endif %}</small>{% endif %}</td>
+      <td class="text-end kp-prices__amount">{{ g.price_range }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <a class="btn btn-copper mt-3" href="{% url 'network:request' %}?service={{ trade }}">{% trans "Request a technician" %}</a>
+</div></div>
+{% endif %}

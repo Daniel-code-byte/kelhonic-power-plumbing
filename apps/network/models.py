@@ -161,6 +161,8 @@ class Professional(TimeStampedModel):
     pay_type = models.CharField(max_length=10, choices=Pay.choices, default=Pay.PERCENT)
     pay_rate = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("30.00"),
                                    help_text="Percent of the job's pre-tax amount, or a fixed amount in the job currency")
+    mpesa_phone = models.CharField("M-Pesa number for payouts", max_length=30, blank=True,
+                                   help_text="Safaricom number that receives payouts. Leave blank to use the phone for calls.")
 
     objects = ProfessionalQuerySet.as_manager()
 
@@ -388,6 +390,9 @@ class FieldJob(TimeStampedModel):
     warranty_months = models.PositiveSmallIntegerField(
         default=0, validators=[MaxValueValidator(120)], help_text="Workmanship warranty from completion (0 = none)")
     repeat_of = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="repeats")
+    promo_discount = models.DecimalField(
+        help_text="Discount paid for by Kelhonic (referral reward or customer credit). It doesn't reduce the technician's payout.",
+        **MONEY)
     # Site location (optional pin; otherwise the town centre is used for distance checks)
     site_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     site_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
@@ -520,6 +525,15 @@ class Payout(TimeStampedModel):
     transaction_reference = models.CharField(max_length=100, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
     paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    # M-Pesa B2C (see apps/finance/mpesa.py)
+    mpesa_status = models.CharField(max_length=10, blank=True, choices=[
+        ("sent", "Sent to M-Pesa, waiting for the result"), ("failed", "M-Pesa payment failed")])
+    mpesa_phone = models.CharField(max_length=20, blank=True)
+    mpesa_conversation_id = models.CharField(max_length=100, blank=True, db_index=True)
+    mpesa_originator_id = models.CharField(max_length=100, blank=True, db_index=True)
+    mpesa_result = models.CharField(max_length=300, blank=True)
+    mpesa_sent_at = models.DateTimeField(null=True, blank=True)
+    mpesa_sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
 
     class Meta:
         ordering = ["-created_at"]
@@ -718,6 +732,7 @@ class JobUpdate(models.Model):
 # ---------------------------------------------------------------------------
 class JobRequest(TimeStampedModel):
     class Status(models.TextChoices):
+        SCHEDULED = "scheduled", "Booked — technician chosen before the visit"
         SEARCHING = "searching", "Finding a technician"
         ACCEPTED = "accepted", "Technician on the way"
         NO_TECHNICIAN = "none", "No technician free — office to call"
@@ -751,12 +766,38 @@ class JobRequest(TimeStampedModel):
     push_p256dh = models.CharField(max_length=200, blank=True)
     push_auth = models.CharField(max_length=100, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    # Upfront estimate and time-of-day rate, as shown to the customer before they confirmed
+    price_guide = models.ForeignKey("network.PriceGuide", on_delete=models.SET_NULL, null=True, blank=True, related_name="requests")
+    estimate_min = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    estimate_max = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    surcharge_label = models.CharField(max_length=80, blank=True)
+    surcharge_percent = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0"))
+    # Book for later
+    scheduled_for = models.DateTimeField(null=True, blank=True, db_index=True, help_text="Start of the booked time slot")
+    slot_end = models.DateTimeField(null=True, blank=True)
+    dispatch_at = models.DateTimeField(null=True, blank=True, db_index=True,
+                                       help_text="When technicians are asked (the evening before, for bookings)")
+    reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    # Rebook the same technician / referral
+    preferred_professional = models.ForeignKey(Professional, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                                               help_text="Customer asked for this technician again: asked first")
+    referral_code = models.ForeignKey("network.ReferralCode", on_delete=models.SET_NULL, null=True, blank=True, related_name="uses")
+    referral_discount = models.DecimalField(help_text="Welcome discount for a referred new customer", **MONEY)
+    referral_rewarded_at = models.DateTimeField(null=True, blank=True, help_text="When the friend who referred them got their credit")
 
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.reference} — {self.customer_name}"
+
+    @property
+    def is_booking(self):
+        return self.scheduled_for is not None
+
+    @property
+    def currency(self):
+        return self.town.region.country.currency
 
     def save(self, *args, **kwargs):
         if not self.reference:
@@ -779,7 +820,7 @@ class JobRequest(TimeStampedModel):
 
     @property
     def is_open(self):
-        return self.status == self.Status.SEARCHING
+        return self.status in (self.Status.SEARCHING, self.Status.SCHEDULED)
 
 
 class JobOffer(models.Model):
@@ -810,3 +851,157 @@ class JobOffer(models.Model):
     @property
     def seconds_left(self):
         return max(0, int((self.expires_at - timezone.now()).total_seconds()))
+
+
+# ---------------------------------------------------------------------------
+# Upfront prices and time-of-day rates (shown before the customer confirms)
+# ---------------------------------------------------------------------------
+class PriceGuide(models.Model):
+    """A typical price range for a common job, e.g. 'Replace a socket: KSh 1,500 – 2,500'."""
+
+    country = models.ForeignKey("core.CountryConfiguration", on_delete=models.CASCADE, related_name="price_guides")
+    service_type = models.CharField(max_length=20, choices=[("electrical", "Electrical"), ("plumbing", "Plumbing")])
+    task = models.CharField(max_length=120, help_text="What the customer needs, e.g. 'Replace a socket or switch'")
+    task_sw = models.CharField("task (Kiswahili)", max_length=120, blank=True)
+    min_price = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0"))])
+    max_price = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0"))])
+    note = models.CharField(max_length=160, blank=True, help_text="e.g. 'Labour only; parts extra'")
+    note_sw = models.CharField("note (Kiswahili)", max_length=160, blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+    is_published = models.BooleanField(default=False, help_text="Show on the website and the request form")
+
+    class Meta:
+        ordering = ["country", "service_type", "order", "task"]
+
+    def __str__(self):
+        return f"{self.task} ({self.country.code})"
+
+    @property
+    def currency(self):
+        return self.country.currency
+
+    @property
+    def price_range(self):
+        sym = self.currency.symbol if self.currency else ""
+        if self.min_price == self.max_price:
+            return f"{sym} {self.min_price:,.0f}"
+        return f"{sym} {self.min_price:,.0f} – {self.max_price:,.0f}"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.min_price is not None and self.max_price is not None and self.max_price < self.min_price:
+            raise ValidationError({"max_price": "The highest price can't be lower than the lowest price."})
+
+
+class RateRule(models.Model):
+    """Extra charge at certain times, e.g. 'Night rate +30%' 20:00–06:00 or 'Sunday rate +20%'."""
+
+    DAYS = [(0, "Mon"), (1, "Tue"), (2, "Wed"), (3, "Thu"), (4, "Fri"), (5, "Sat"), (6, "Sun")]
+    name = models.CharField(max_length=60, help_text="Shown to customers, e.g. 'Night rate'")
+    name_sw = models.CharField("name (Kiswahili)", max_length=60, blank=True)
+    percent = models.DecimalField(max_digits=5, decimal_places=2,
+                                  validators=[MinValueValidator(Decimal("1")), MaxValueValidator(Decimal("200"))],
+                                  help_text="Added to the labour and materials total, e.g. 30 for +30%")
+    days = models.CharField(max_length=20, default="0,1,2,3,4,5,6", help_text="Days it applies")
+    start_time = models.TimeField(help_text="e.g. 20:00")
+    end_time = models.TimeField(help_text="e.g. 06:00 (earlier than the start means it runs past midnight)")
+    country = models.ForeignKey("core.CountryConfiguration", on_delete=models.CASCADE, null=True, blank=True,
+                                related_name="rate_rules", help_text="Leave blank for all countries")
+    is_active = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-percent", "name"]
+
+    def __str__(self):
+        return f"{self.name} +{Decimal(self.percent).normalize():f}%"
+
+    @property
+    def day_list(self):
+        return [int(d) for d in self.days.split(",") if d.strip().isdigit()]
+
+    @property
+    def days_display(self):
+        names = dict(self.DAYS)
+        ds = self.day_list
+        return "Every day" if len(ds) == 7 else ", ".join(names[d] for d in ds)
+
+    @property
+    def hours_display(self):
+        return f"{self.start_time:%H:%M}–{self.end_time:%H:%M}"
+
+    def applies(self, when):
+        """True if a local datetime falls inside this rule. Overnight rules belong to the day they start."""
+        t, day = when.time(), when.weekday()
+        if self.start_time <= self.end_time:
+            return day in self.day_list and self.start_time <= t < self.end_time
+        if t >= self.start_time:
+            return day in self.day_list
+        return t < self.end_time and (day - 1) % 7 in self.day_list
+
+
+# ---------------------------------------------------------------------------
+# Chat between the customer and the technician (kept on the job, readable by the office)
+# ---------------------------------------------------------------------------
+class JobMessage(models.Model):
+    class Sender(models.TextChoices):
+        CUSTOMER = "customer", "Customer"
+        TECHNICIAN = "technician", "Technician"
+        OFFICE = "office", "Kelhonic office"
+
+    job = models.ForeignKey(FieldJob, on_delete=models.CASCADE, related_name="messages")
+    sender = models.CharField(max_length=12, choices=Sender.choices)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    body = models.TextField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    read_by_customer_at = models.DateTimeField(null=True, blank=True)
+    read_by_technician_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.job.reference}: {self.sender}"
+
+
+# ---------------------------------------------------------------------------
+# Refer a friend
+# ---------------------------------------------------------------------------
+class ReferralCode(models.Model):
+    client = models.OneToOneField("clients.Client", on_delete=models.CASCADE, related_name="referral_code")
+    code = models.CharField(max_length=12, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.code
+
+
+class CustomerCredit(TimeStampedModel):
+    """Money off a customer's next job: a referral reward. Used up when the next invoice is approved."""
+
+    client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="credits")
+    currency = models.ForeignKey("core.CurrencyConfiguration", on_delete=models.PROTECT, related_name="+")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    reason = models.CharField(max_length=200)
+    source_request = models.ForeignKey(JobRequest, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    used_on = models.ForeignKey(FieldJob, on_delete=models.SET_NULL, null=True, blank=True, related_name="credits_used")
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+# ---------------------------------------------------------------------------
+# Phone sign-in codes for customers (client portal)
+# ---------------------------------------------------------------------------
+class PhoneLoginCode(models.Model):
+    phone = models.CharField(max_length=20, db_index=True, help_text="International digits, e.g. 254712345678")
+    code_hash = models.CharField(max_length=128)
+    sent_via = models.CharField(max_length=8, choices=[("sms", "SMS"), ("email", "Email")])
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used_at = models.DateTimeField(null=True, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]

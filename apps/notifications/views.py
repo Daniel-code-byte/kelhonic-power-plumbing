@@ -30,15 +30,21 @@ def manifest(request):
             {"src": static("images/icons/icon-maskable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
         "shortcuts": [
+            {"name": "Request a technician now", "short_name": "Request now", "url": "/request/?source=pwa",
+             "icons": [{"src": static("images/icons/icon-192.png"), "sizes": "192x192"}]},
+            {"name": "Book a visit for later", "short_name": "Book later", "url": "/request/?when=later&source=pwa"},
             {"name": "Find an electrician", "short_name": "Electrician", "url": "/find/?trade=electrician&source=pwa",
              "icons": [{"src": static("images/icons/icon-192.png"), "sizes": "192x192"}]},
             {"name": "Find a plumber", "short_name": "Plumber", "url": "/find/?trade=plumber&source=pwa",
              "icons": [{"src": static("images/icons/icon-192.png"), "sizes": "192x192"}]},
-            {"name": "Pay an invoice", "url": "/pay/"},
+            {"name": "My jobs", "url": "/portal/jobs/"},
             {"name": "Check a receipt", "url": "/verify/"},
             {"name": "Technician field page", "url": "/dashboard/field/"},
         ],
     }
+    if settings.ANDROID_PACKAGE_NAME:   # the Google Play app, once it exists
+        data["related_applications"] = [{"platform": "play", "id": settings.ANDROID_PACKAGE_NAME,
+                                         "url": f"https://play.google.com/store/apps/details?id={settings.ANDROID_PACKAGE_NAME}"}]
     return HttpResponse(json.dumps(data), content_type="application/manifest+json")
 
 
@@ -51,7 +57,7 @@ def _asset_hash():
     import hashlib
     from django.contrib.staticfiles import finders
     from django.contrib.staticfiles.storage import staticfiles_storage
-    names = ["css/site.css", "css/find.css", "js/kp-find.js", "css/dashboard.css", "css/portal.css", "css/fonts.css",
+    names = ["css/site.css", "css/find.css", "css/chat.css", "js/kp-chat.js", "js/kp-estimate.js", "js/kp-request.js", "js/kp-find.js", "css/dashboard.css", "css/portal.css", "css/fonts.css",
              "js/site.js", "js/pwa.js", "js/kp-motion.js", "js/dashboard.js"]
     h = hashlib.md5(usedforsecurity=False)
     for n in names:

@@ -9,5 +9,8 @@
   <div class="text-end mb-4"><a class="small fw-semibold" href="{% url 'portal:password_reset' %}">Forgot password?</a></div>
   <button class="btn btn-d-primary w-100 py-2" type="submit">Sign in</button>
 </form>
+<div class="p-or" role="separator"><span>or</span></div>
+<a class="btn btn-outline-secondary w-100 py-2" href="{% url 'portal:phone_signin' %}"><i class="bi bi-phone me-1" aria-hidden="true"></i>Sign in with your phone number</a>
+<p class="small text-muted-d mt-2 mb-0 text-center">For customers who asked for a technician on our website.</p>
 <p class="small mt-4 mb-0 text-center">New client? <a class="fw-semibold" href="{% url 'portal:register' %}">Create an account</a></p>
 {% endblock %}

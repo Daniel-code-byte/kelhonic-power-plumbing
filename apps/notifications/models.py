@@ -44,3 +44,27 @@ class PushSubscription(TimeStampedModel):
 
     def __str__(self):
         return f"Push subscription for {self.user}"
+
+
+class SmsMessage(models.Model):
+    """Every text message the site sends (see notifications/sms.py), with its cost, so the owner can see the spend."""
+
+    class Status(models.TextChoices):
+        SENT = "sent", "Sent"
+        FAILED = "failed", "Failed"
+        SKIPPED = "skipped", "Not sent (daily limit or SMS switched off)"
+
+    to = models.CharField(max_length=20, db_index=True)
+    body = models.TextField()
+    purpose = models.CharField(max_length=40, blank=True, help_text="e.g. technician accepted, sign-in code")
+    status = models.CharField(max_length=10, choices=Status.choices)
+    provider_id = models.CharField(max_length=100, blank=True)
+    cost = models.CharField(max_length=30, blank=True, help_text="As reported by the SMS provider, e.g. 'KES 0.8000'")
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"SMS to {self.to} ({self.status})"

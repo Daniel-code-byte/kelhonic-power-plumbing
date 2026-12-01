@@ -151,6 +151,11 @@ def approve_job(job, user, *, items=None, tax_rate=None, discount=Decimal("0"), 
     category = ServiceCategory.objects.filter(line=job.service_type).first() or ServiceCategory.objects.first()
     client = _client_for(job, user)
     today = timezone.localdate()
+    # Referral welcome discount and customer credits (paid for by Kelhonic, not taken from the technician's share)
+    from .referrals import discount_for_job
+    subtotal = sum((Decimal(q) * Decimal(p) for _, q, _, p in lines), Decimal("0"))
+    promo, promo_note = discount_for_job(job, client, max(Decimal("0"), subtotal - (discount or Decimal("0"))))
+    discount = (discount or Decimal("0")) + promo
     q = Quotation.objects.create(
         client=client, service_category=category, project_title=f"{job.get_service_type_display()} work — {job.reference}",
         project_location=f"{job.location_detail}, {job.town}", country=country, currency=country.currency,
@@ -168,6 +173,9 @@ def approve_job(job, user, *, items=None, tax_rate=None, discount=Decimal("0"), 
     inv.save(update_fields=["notes", "updated_at"])
     issue_invoice(inv, user, request=request, send_email=send_email and bool(client.email))
     job.client, job.quotation, job.invoice = client, q, inv
+    job.promo_discount = promo
+    if promo:
+        note_status(job, user, f"Discount applied: {inv.currency.code} {promo:,.2f} ({promo_note}).", visible=True)
     job.status = FieldJob.Status.APPROVED
     job.approved_by, job.approved_at = user, timezone.now()
     job.allow_work_before_payment = allow_work_before_payment
@@ -208,6 +216,8 @@ def sync_payment(invoice):
             _tell_technician(job, f"Paid: {job.reference} — you can start", f"{job.customer_name} has paid Kelhonic in full.")
         job.save(update_fields=fields)
         note_status(job, None, f"Payment received in full (invoice {invoice.number}).")
+        from .referrals import reward_referrer
+        reward_referrer(job)
 
 
 def complete_job(job, user, note="", photo=None, at=None):
@@ -236,7 +246,8 @@ def complete_job(job, user, note="", photo=None, at=None):
 def payout_amount(job):
     p = job.professional
     inv = job.invoice
-    base = (inv.subtotal - inv.discount) if inv else job.proposed_total
+    # Discounts Kelhonic pays for (referral rewards, credits) don't reduce the technician's share.
+    base = (inv.subtotal - max(Decimal("0"), inv.discount - job.promo_discount)) if inv else job.proposed_total
     if job.source in ("contract", "callout") and job.contract_site_id and not inv:
         base = job.contract_site.contract.visit_value  # one visit's share of the contract
     if job.source == "plan" and inv:
@@ -276,6 +287,8 @@ def confirm_job(job, user, request=None):
 def mark_payout_paid(payout, user, method, reference, request=None):
     if payout.status != Payout.Status.PENDING:
         raise ValidationError("This payout is not waiting to be paid.")
+    if payout.mpesa_status == "sent":
+        raise ValidationError("This payout was sent by M-Pesa and is waiting for the result. Don't pay it twice.")
     if not (payout.job.invoice and payout.job.invoice.status == payout.job.invoice.Status.PAID):
         raise ValidationError("The customer's invoice is not fully paid, so the technician can't be paid yet.")
     payout.status, payout.method, payout.transaction_reference = Payout.Status.PAID, method, reference
@@ -416,6 +429,13 @@ def submit_assessment(job, user, *, assessment, items, request=None):
         raise ValidationError("This job has already been priced.")
     if not items:
         raise ValidationError("Add at least one priced line.")
+    items = list(items)
+    req = getattr(job, "job_request", None)
+    if req is not None and req.surcharge_percent:   # the night/Sunday rate the customer saw when booking
+        from .pricing import surcharge_line
+        extra = surcharge_line(items, req.surcharge_percent, req.surcharge_label.split(" +")[0])
+        if extra:
+            items.append(extra)
     job.items.all().delete()
     FieldJobItem.objects.bulk_create([FieldJobItem(job=job, description=d, quantity=q, unit=u, unit_price=p, order=n)
                                       for n, (d, q, u, p) in enumerate(items)])
@@ -576,6 +596,8 @@ def on_my_way(job, user, request=None):
     job.save(update_fields=["en_route_at", "updated_at"])
     note_status(job, user, "Technician is on the way.")
     log_action(AuditLog.Action.STATUS_CHANGED, request=request, user=user, obj=job, details={"to": "on_the_way"})
+    from .dispatch import on_my_way as tell_customer
+    tell_customer(job)
     return job
 
 

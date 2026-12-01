@@ -18,6 +18,11 @@
         <dt>Phone</dt><dd><a href="tel:{{ req.customer_phone|cut:' ' }}">{{ req.customer_phone }}</a></dd>
         {% if req.customer_email %}<dt>Email</dt><dd>{{ req.customer_email }}</dd>{% endif %}
         <dt>Problem</dt><dd>{{ req.description|linebreaksbr }}</dd>
+        {% if req.is_booking %}<dt>Booked for</dt><dd><strong>{{ slot }}</strong>{% if req.status == "scheduled" %} · technicians are asked {{ req.dispatch_at|date:"D j M, H:i" }}{% endif %}</dd>{% endif %}
+        {% if req.price_guide %}<dt>Typical price shown</dt><dd>{{ req.price_guide.task }} — {{ req.price_guide.price_range }}</dd>{% endif %}
+        {% if req.surcharge_percent %}<dt>Rate</dt><dd>{{ req.surcharge_label }}</dd>{% endif %}
+        {% if req.preferred_professional %}<dt>Asked for</dt><dd>{{ req.preferred_professional.display_name }} (booking again)</dd>{% endif %}
+        {% if req.referral_code %}<dt>Referral</dt><dd>Code {{ req.referral_code.code }} from {{ req.referral_code.client.name }} · welcome discount {{ req.currency.symbol }} {{ req.referral_discount|floatformat:0 }}{% if req.referral_rewarded_at %} · referrer credited {{ req.referral_rewarded_at|date:"j M" }}{% endif %}</dd>{% endif %}
         <dt>Where</dt><dd>{{ req.location_detail }}, {{ req.town.name }} ({{ req.town.region.name }})<br>
           <a href="https://www.openstreetmap.org/?mlat={{ req.lat }}&amp;mlon={{ req.lng }}#map=17/{{ req.lat }}/{{ req.lng }}" target="_blank" rel="noopener">Open the pin on a map</a>{% if req.accuracy_m %} <small class="text-muted">± {{ req.accuracy_m }} m</small>{% endif %}</dd>
         <dt>Phone alerts</dt><dd>{% if req.push_endpoint %}On{% else %}Not turned on{% endif %}</dd>

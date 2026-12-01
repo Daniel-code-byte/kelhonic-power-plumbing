@@ -270,4 +270,8 @@ class Command(BaseCommand):
         from django.apps import apps as django_apps
         importlib.import_module("apps.website.migrations.0010_swahili_defaults").fill(django_apps, None)
 
+        # Starting price guide and night/Sunday rates: saved unpublished/off for the owner to review.
+        from apps.network.pricing import load_defaults
+        load_defaults()
+
         self.stdout.write(self.style.SUCCESS("Company content loaded."))

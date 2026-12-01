@@ -1,0 +1,21 @@
+{% extends "portal/base.html" %}{% load dash %}{% block title %}My jobs{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">My jobs</h1>
+  <div class="d-flex gap-2"><a class="btn btn-d-accent" href="{% url 'network:request' %}"><i class="bi bi-lightning me-1" aria-hidden="true"></i>Request a technician</a>
+    <a class="btn btn-d-ghost" href="{% url 'network:request' %}?when=later"><i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Book for later</a></div>
+</div>
+{% if waiting %}<section class="p-card p-card--pad mb-4"><h2 class="h5">Waiting</h2><ul class="list-unstyled mb-0">
+  {% for w in waiting %}<li class="py-2 border-bottom"><a class="fw-semibold" href="{{ w.req.get_absolute_url }}">{{ w.req.reference }}</a> · {{ w.req.get_service_type_display }}
+    {% if w.slot %}· booked for <strong>{{ w.slot }}</strong>{% else %}· finding a technician now{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+<section class="p-card">{% if rows %}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Job</th><th>Technician</th><th>Status</th><th>Warranty</th><th></th></tr></thead><tbody>
+{% for r in rows %}{% with j=r.job %}<tr>
+  <td><a class="fw-semibold" href="{{ r.card }}">{{ j.reference }}</a><span class="d-cell-sub">{{ j.get_service_type_display }} · {{ j.created_at|date:"j M Y" }} · {{ j.town.name }}</span></td>
+  <td>{{ j.professional.display_name }}</td>
+  <td>{% badge j.status j.get_status_display %}{% if r.invoice %}<span class="d-cell-sub"><a href="{% url 'portal:invoice_detail' r.invoice.public_id %}">Invoice {{ r.invoice.number }}</a></span>{% endif %}</td>
+  <td>{% if j.under_warranty %}<span class="d-badge d-badge--ok">Until {{ j.warranty_until|date:"j M Y" }}</span>{% elif j.warranty_until %}<span class="text-muted-d small">Ended {{ j.warranty_until|date:"j M Y" }}</span>{% else %}<span class="text-muted-d small">—</span>{% endif %}</td>
+  <td class="text-end text-nowrap"><a class="btn btn-sm btn-d-ghost" href="{{ r.card }}">Job card</a>{% if r.rebook %} <a class="btn btn-sm btn-d-accent" href="{{ r.rebook }}">Book again</a>{% endif %}</td>
+</tr>{% endwith %}{% endfor %}
+</tbody></table></div>{% else %}<div class="d-empty"><i class="bi bi-tools" aria-hidden="true"></i><h3>No jobs yet</h3><p>Jobs from technicians you request on our website appear here, with receipts and warranties.</p></div>{% endif %}</section>
+<p class="small text-muted-d mt-3">A job under warranty? Open its job card and choose "Claim under warranty".</p>
+{% endblock %}

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_request
+from . import views, views_chat, views_request
 from . import views_areas, views_jobs
 
 app_name = "network"
@@ -8,6 +8,7 @@ app_name = "network"
 urlpatterns = [
     path("find/", views.find, name="find"),
     path("request/", views_request.request_new, name="request"),
+    path("prices/", views_request.prices, name="prices"),
     path("request/<str:token>/", views_request.request_status, name="request_status"),
     path("request/<str:token>/poll/", views_request.request_poll, name="request_poll"),
     path("request/<str:token>/cancel/", views_request.request_cancel, name="request_cancel"),
@@ -23,5 +24,6 @@ urlpatterns = [
     path("review/<str:token>/", views.review, name="review"),
     path("review/<str:token>/google/", views.google_review, name="google_review"),
     path("job/<str:token>/live/", views_jobs.job_card_live, name="job_card_live"),
+    path("job/<str:token>/chat/", views_chat.customer_chat, name="job_card_chat"),
     path("job/<str:token>/", views_jobs.job_card, name="job_card"),
 ]

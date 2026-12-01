@@ -5,8 +5,12 @@
 <td>{{ obj.professional.display_name }}</td>
 <td><a href="{% url 'netdash:job' obj.job.public_id %}">{{ obj.job.reference }}</a><span class="d-cell-sub">Invoice {{ obj.job.invoice.number }} — {{ obj.job.invoice.get_status_display }}</span></td>
 <td class="num">{{ obj.amount|money:obj.currency }}</td>
-<td>{% badge obj.status obj.get_status_display %}{% if obj.paid_at %}<span class="d-cell-sub">{{ obj.method }} {{ obj.transaction_reference }}</span>{% endif %}</td>
-<td>{% if can_pay and obj.status == "pending" %}<form method="post" action="{% url 'netdash:payout_pay' obj.public_id %}" class="d-flex gap-1">{% csrf_token %}
+<td>{% badge obj.status obj.get_status_display %}{% if obj.paid_at %}<span class="d-cell-sub">{{ obj.method }} {{ obj.transaction_reference }}</span>{% endif %}
+  {% if obj.mpesa_status == "sent" %}<span class="d-cell-sub text-primary"><i class="bi bi-hourglass-split" aria-hidden="true"></i> With M-Pesa since {{ obj.mpesa_sent_at|date:"H:i" }}</span>{% elif obj.mpesa_status == "failed" %}<span class="d-cell-sub text-danger">M-Pesa failed: {{ obj.mpesa_result }}</span>{% endif %}</td>
+<td>{% if can_pay and obj.status == "pending" and obj.mpesa_status != "sent" %}
+  {% if mpesa_on and obj.currency.code == "KES" %}<form method="post" action="{% url 'netdash:payout_mpesa' obj.public_id %}" class="mb-1" data-confirm="Send {{ obj.amount|money:obj.currency }} to {{ obj.professional.display_name }}'s M-Pesa ({{ obj.professional.mpesa_phone|default:obj.professional.call_phone }})? This can't be undone." data-confirm-button="Send by M-Pesa">{% csrf_token %}
+    <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-phone me-1" aria-hidden="true"></i>Pay by M-Pesa</button></form>{% endif %}
+  <form method="post" action="{% url 'netdash:payout_pay' obj.public_id %}" class="d-flex gap-1">{% csrf_token %}
   <input class="form-control form-control-sm" name="method" value="M-Pesa" aria-label="Method" style="width:100px">
   <input class="form-control form-control-sm" name="reference" placeholder="Transaction ref." aria-label="Transaction reference" required style="width:140px">
   <button class="btn btn-sm btn-d-primary" type="submit">Mark paid</button></form>{% endif %}</td>

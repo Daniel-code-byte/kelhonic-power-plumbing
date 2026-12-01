@@ -3,11 +3,16 @@
 {% block content %}
 <div class="d-pagehead"><div><h1>{{ page_title }}</h1></div><a class="btn btn-d-accent" href="{% url 'dashboard:content_collection_new' kind %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add</a></div>
 {% if slot_usage %}<div class="d-flex flex-wrap gap-2 mb-3">{% for label, used, limit in slot_usage %}<span class="d-badge {% if used >= limit %}d-badge--ok{% else %}d-badge--neutral{% endif %}">{{ label }}: {{ used }} / {{ limit }}</span>{% endfor %}</div>{% endif %}
+{% if kind == "prices" %}<div class="alert alert-info small">Customers see these typical prices on the <a href="{% url 'network:prices' %}" target="_blank" rel="noopener">Prices page</a> and when they request a technician. The technician still confirms the exact price on site.
+  <span class="d-block mt-1">The starting prices were added as examples and are hidden until you check them.</span>
+  <div class="d-flex gap-2 mt-2"><form method="post" action="{% url 'dashboard:content_prices_publish' %}">{% csrf_token %}<input type="hidden" name="show" value="1"><button class="btn btn-sm btn-d-accent" type="submit">Show all prices</button></form>
+  <form method="post" action="{% url 'dashboard:content_prices_publish' %}">{% csrf_token %}<input type="hidden" name="show" value="0"><button class="btn btn-sm btn-d-ghost" type="submit">Hide all prices</button></form></div></div>
+{% elif kind == "rates" %}<div class="alert alert-info small">An active rate is shown to customers before they confirm, saved on their request and added to the technician's price as its own line. Only the highest rate applies at any time. Times use Kenya time.</div>{% endif %}
 <section class="d-panel">
   {% if items %}<div class="table-responsive"><table class="table table-hover"><tbody>
     {% for i in items %}<tr>
-      <td><a class="d-cell-main" href="{% url 'dashboard:content_collection_edit' kind i.pk %}">{{ i }}</a>{% if kind == "team" %}<small class="d-block text-muted-d">{{ i.get_group_display }}</small>{% endif %}</td>
-      <td class="text-end">{% if i.is_published or i.is_active %}<span class="d-badge d-badge--ok">Visible</span>{% else %}<span class="d-badge d-badge--neutral">Hidden</span>{% endif %}</td>
+      <td><a class="d-cell-main" href="{% url 'dashboard:content_collection_edit' kind i.pk %}">{{ i }}</a>{% if kind == "team" %}<small class="d-block text-muted-d">{{ i.get_group_display }}</small>{% elif kind == "prices" %}<small class="d-block text-muted-d">{{ i.get_service_type_display }} · {{ i.price_range }}</small>{% elif kind == "rates" %}<small class="d-block text-muted-d">{{ i.days_display }} · {{ i.hours_display }}</small>{% endif %}</td>
+      <td class="text-end">{% if i.is_published or i.is_active %}<span class="d-badge d-badge--ok">{% if kind == "rates" %}On{% else %}Visible{% endif %}</span>{% else %}<span class="d-badge d-badge--neutral">{% if kind == "rates" %}Off{% else %}Hidden{% endif %}</span>{% endif %}</td>
     </tr>{% endfor %}
   </tbody></table></div>
   {% else %}<div class="d-empty"><i class="bi bi-collection" aria-hidden="true"></i><h3>Nothing here yet</h3><p>{% if kind == "testimonials" %}Only add genuine testimonials that clients have approved in writing.{% elif kind == "heroes" %}Every page already shows a built-in picture. Upload a photo for any page to replace it.{% else %}Add the first item.{% endif %}</p></div>{% endif %}

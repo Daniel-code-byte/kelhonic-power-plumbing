@@ -1,0 +1,8 @@
+{% extends "emails/_base.html" %}
+{% block body %}
+<p>Your sign-in code for the Kelhonic client portal is:</p>
+<p style="font-size:28px;font-weight:bold;letter-spacing:6px;margin:16px 0;">{{ code }}</p>
+<p>It expires in {{ minutes }} minutes. Never share this code with anyone, including people who say they work for Kelhonic.</p>
+<p style="color:#586577;font-size:13px;">If you didn't ask to sign in, you can ignore this email.</p>
+<p>Kind regards,<br>{{ site.company_name }}</p>
+{% endblock %}
