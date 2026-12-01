@@ -13,7 +13,7 @@
 <section class="d-panel mb-4 kp-google-panel">
   <div class="d-panel__head"><h2><i class="bi bi-google me-1" aria-hidden="true"></i>Google reviews</h2></div>
   <div class="d-panel__body">
-    {% if not google_setup %}<p class="mb-0">Add each office's Google review link under <a href="{% url 'dashboard:content_collection' 'offices' %}">Website content → Offices</a>. Every customer with a paid, finished job then gets it in their review email, on the thank-you page and on their job card.</p>
+    {% if not google_setup %}{% can "manage_content" as can_content %}<p class="mb-0">{% if can_content %}Add each office's Google review link under <a href="{% url 'dashboard:content_collection' 'offices' %}">Website content → Offices</a>.{% else %}Ask the owner to add each office's Google review link under Website content → Offices.{% endif %} Every customer with a paid, finished job then gets it in their review email, on the thank-you page and on their job card.</p>
     {% else %}<p class="mb-2"><strong>{{ google_total }}</strong> customer{{ google_total|pluralize }} opened the Google review link in this period{% if google %}: {% for g in google %}{{ g.office__town|default:"—" }} {{ g.n }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.</p>
     <p class="small text-muted-d mb-0">The link goes to every customer, whatever rating they gave. Google's rules forbid asking only happy customers, and doing so can get all your Google reviews removed.</p>{% endif %}
   </div>

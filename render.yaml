@@ -56,6 +56,18 @@ services:
         sync: false
       - key: VAPID_PRIVATE_KEY
         sync: false
+      - key: EMAIL_HOST            # e.g. smtp.zoho.com or mail.getkelhonic.com; without it no email is sent
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
       - key: GOOGLE_SITE_VERIFICATION   # Search Console -> HTML tag -> the content="..." code
         sync: false
       - key: BING_SITE_VERIFICATION
